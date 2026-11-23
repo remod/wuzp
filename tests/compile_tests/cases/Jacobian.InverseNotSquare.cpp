@@ -12,7 +12,7 @@
 
 using namespace wuzp;  // NOLINT
 
-using JacobianBA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 3, 2, Dimensionless>;
+using JacobianBA = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless>;
 
 int main() {
   const JacobianBA jacobian{1.0, 0.0, 0.0, 0.0, 1.0, 0.0};

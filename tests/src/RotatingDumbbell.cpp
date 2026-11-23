@@ -59,10 +59,10 @@ using CartesianMassMatrix =
 // The Jacobians of the Cartesian coordinates of both masses, and of the first mass, with respect to the minimal coordinates. The
 // units of their elements are [x_i] / [q_j]: 1 for the derivatives by x and y, and m / rad for those by phi.
 using LengthOverAngle = wuzp::Division<Length, Angle>::type;
-using MassesJacobian = wuzp::Jacobian<ValueMatrix, double, MinimalCoordinateSystem, MassesCoordinateSystem, 3, 4, Dimensionless,
+using MassesJacobian = wuzp::Jacobian<3, 4, ValueMatrix, double, MinimalCoordinateSystem, MassesCoordinateSystem, Dimensionless,
                                       Dimensionless, LengthOverAngle, Dimensionless, Dimensionless, LengthOverAngle, Dimensionless,
                                       Dimensionless, LengthOverAngle, Dimensionless, Dimensionless, LengthOverAngle>;
-using FirstMassJacobian = wuzp::Jacobian<ValueMatrix, double, MinimalCoordinateSystem, CartesianCoordinateSystem, 3, 2, Dimensionless,
+using FirstMassJacobian = wuzp::Jacobian<3, 2, ValueMatrix, double, MinimalCoordinateSystem, CartesianCoordinateSystem, Dimensionless,
                                          Dimensionless, LengthOverAngle, Dimensionless, Dimensionless, LengthOverAngle>;
 
 // The change of coordinates from the minimal coordinates to the positions of both masses. It maps points, which a Jacobian, its

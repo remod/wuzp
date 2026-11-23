@@ -16,7 +16,7 @@ using namespace wuzp;  // NOLINT
 
 TEST(TestPassiveProperRigidTransformation2, TransformPosition) {  // NOLINT
   using Object = PositionPoint2<ValueMatrix, double, CoordinateSystemA>;
-  using Transformation = PassiveProperRigidTransformation2<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+  using Transformation = PassiveProperRigidTransformation2<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   using TransformedObject = PositionPoint2<ValueMatrix, double, CoordinateSystemB>;
   const Object object{1.0, 2.0};
   const TransformedObject transformedObject{4.0, 2.0};
@@ -28,7 +28,7 @@ TEST(TestPassiveProperRigidTransformation2, TransformPosition) {  // NOLINT
 
 TEST(TestPassiveProperRigidTransformation3, TransformVector) {  // NOLINT
   using Object = PositionVector3<ValueMatrix, double, CoordinateSystemA>;
-  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   using TransformedObject = PositionVector3<ValueMatrix, double, CoordinateSystemB>;
   const Object object{1.0, 2.0, 3.0};
   const TransformedObject transformedObject{1.0, 3.0, -2.0};
@@ -40,7 +40,7 @@ TEST(TestPassiveProperRigidTransformation3, TransformVector) {  // NOLINT
 
 TEST(TestPassiveProperRigidTransformation3, TransformPosition) {  // NOLINT
   using Object = PositionPoint3<ValueMatrix, double, CoordinateSystemA>;
-  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   using TransformedObject = PositionPoint3<ValueMatrix, double, CoordinateSystemB>;
   const Object object{1.0, 2.0, 3.0};
   const TransformedObject transformedObject{1.0, 3.0, -3.0};
@@ -52,7 +52,7 @@ TEST(TestPassiveProperRigidTransformation3, TransformPosition) {  // NOLINT
 
 TEST(TestPassiveProperRigidTransformation3, TransformVelocityVector) {  // NOLINT
   using Object = VelocityVector3<ValueMatrix, double, CoordinateSystemA>;
-  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   using TransformedObject = VelocityVector3<ValueMatrix, double, CoordinateSystemB>;
   const Object object{1.0, 2.0, 3.0};
   const TransformedObject transformedObject{1.0, 3.0, -2.0};
@@ -66,7 +66,7 @@ TEST(TestPassiveProperRigidTransformation3, TransformVelocityVector) {  // NOLIN
 // covector w into w R^T, with the same components as the vector, since R^-T = R, and a covariance S into R S R^T. The covector
 // still pairs with the vectors like before.
 TEST(TestPassiveProperRigidTransformation3, TransformCovector) {  // NOLINT
-  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   const Transformation::Rotation rotation{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};  // To is From rotated by pi/2 around x.
   const Transformation::Translation translation{0.0, 0.0, -1.0};                          // Passive translation of 1 along z.
   const Transformation transformation{rotation, translation};
@@ -79,7 +79,7 @@ TEST(TestPassiveProperRigidTransformation3, TransformCovector) {  // NOLINT
 }
 
 TEST(TestPassiveProperRigidTransformation3, TransformCovariance) {  // NOLINT
-  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   using QuantitiesT = Quantities<ValueMatrix<double, 3, 3>, TypeMatrix<3, 3, Area>>;
   const Transformation::Rotation rotation{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};  // To is From rotated by pi/2 around x.
   const Transformation::Translation translation{0.0, 0.0, -1.0};                          // Passive translation of 1 along z.
@@ -93,7 +93,7 @@ TEST(TestPassiveProperRigidTransformation3, TransformPointCloud) {  // NOLINT
   using MyValueMatrix = ValueMatrix<double, 3, 2>;
   using MyQuantityMatrix = Quantities<MyValueMatrix, TypeMatrix<3, 2, Length>>;
   using Object = Tensor<Indices<Up>, MyQuantityMatrix, CoordinateSystemA, Absolute>;
-  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   using TransformedObject = Tensor<Indices<Up>, MyQuantityMatrix, CoordinateSystemB, Absolute>;
   const Object object{1.0, 4.0, 2.0, 5.0, 3.0, 6.0};
   const TransformedObject transformedObject{1.0, 4.0, 3.0, 6.0, -3.0, -6.0};
@@ -105,16 +105,16 @@ TEST(TestPassiveProperRigidTransformation3, TransformPointCloud) {  // NOLINT
 
 TEST(TestPassiveProperRigidTransformation, TranslationIsExpressedInTo) {  // NOLINT
   // The rotation transforms into an intermediate coordinate system with the axes of To, so the translation is expressed in To.
-  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+  using Transformation = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   EXPECT_TRUE((std::is_same_v<GetCoordinateSystem<Transformation::Translation::TensorT>::type, CoordinateSystemB>));
 }
 
 namespace {
 
-using TransformationBA = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
-using TransformationCB = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemB, CoordinateSystemC, double>;
-using TransformationCA = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemC, double>;
-using TransformationAB = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemB, CoordinateSystemA, double>;
+using TransformationBA = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
+using TransformationCB = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC>;
+using TransformationCA = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemC>;
+using TransformationAB = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemB, CoordinateSystemA>;
 using PointInA = PositionPoint3<ValueMatrix, double, CoordinateSystemA>;
 
 // B is A rotated by pi/2 around x, and the origin of A is at (0, 0, -1) in B.
@@ -148,7 +148,7 @@ TEST(TestPassiveProperRigidTransformation3, ComposeWithTranslation) {  // NOLINT
   const PointInA point{1.0, 2.0, 3.0};
   const PassiveSpatialTranslation3<ValueMatrix, double, CoordinateSystemD, CoordinateSystemA> translationAD{1.0, 2.0, 3.0};
   const PassiveSpatialTranslation3<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC> translationCB{1.0, 2.0, 3.0};
-  const PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemD, CoordinateSystemB, double> rigidBD = rigidBA * translationAD;
+  const PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemD, CoordinateSystemB> rigidBD = rigidBA * translationAD;
   const TransformationCA rigidCA = translationCB * rigidBA;
   const PositionPoint3<ValueMatrix, double, CoordinateSystemD> pointInD{1.0, 2.0, 3.0};
   EXPECT_EQ(rigidBD.transform(pointInD), rigidBA.transform(translationAD.transform(pointInD)));
@@ -183,8 +183,8 @@ TEST(TestPassiveProperRigidTransformation3, Inverse) {  // NOLINT
   EXPECT_EQ(rigidAB.transform(rigidBA.transform(point)), point);
   const PositionPoint3<ValueMatrix, double, CoordinateSystemB> pointInB{1.0, 2.0, 3.0};
   EXPECT_EQ(rigidBA.transform(rigidAB.transform(pointInB)), pointInB);
-  using TransformationAA = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemA, double>;
-  using TransformationBB = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemB, CoordinateSystemB, double>;
+  using TransformationAA = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemA>;
+  using TransformationBB = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemB, CoordinateSystemB>;
   const TransformationAA identity = rigidAB * rigidBA;
   EXPECT_EQ(identity.transform(point), point);
   EXPECT_EQ(identity.getRotation(), (TransformationAA::Rotation{1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0}));

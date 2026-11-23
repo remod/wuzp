@@ -217,8 +217,8 @@ std::ostream& operator<<(std::ostream& lhs, const SpatialVector<DerivedT_, Rotat
 // A passive rotation from E to F re-expresses a spatial vector in F: it rotates both parts, like vectors.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, typename SpatialVectorT_>
   requires AnySpatialVector<SpatialVectorT_>
-struct TransformationTraits<PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, 3>, SpatialVectorT_> {
-  static auto transform(const PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, 3>& rotation, const SpatialVectorT_& spatialVector) {
+struct TransformationTraits<PassiveSpatialRotation<3, ValuesT_, ValueT_, FromT_, ToT_>, SpatialVectorT_> {
+  static auto transform(const PassiveSpatialRotation<3, ValuesT_, ValueT_, FromT_, ToT_>& rotation, const SpatialVectorT_& spatialVector) {
     return internal::reexpress<ToT_>(rotation, spatialVector);
   }
 };
@@ -226,11 +226,11 @@ struct TransformationTraits<PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, To
 // A passive translation leaves a spatial vector unchanged, like a vector: its point is a tag, not the origin of a coordinate
 // system. It only changes the coordinate system, to To, so that a passive proper rigid transformation re-expresses it by its
 // rotation alone.
-template <template <typename, int, int> typename ValuesT_, int DimensionV_, typename ValueT_, typename FromT_, typename ToT_,
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_,
           typename... UnitsT_, typename SpatialVectorT_>
   requires AnySpatialVector<SpatialVectorT_>
-struct TransformationTraits<PassiveTranslation<ValuesT_, DimensionV_, ValueT_, FromT_, ToT_, UnitsT_...>, SpatialVectorT_> {
-  static auto transform(const PassiveTranslation<ValuesT_, DimensionV_, ValueT_, FromT_, ToT_, UnitsT_...>& translation,
+struct TransformationTraits<PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>, SpatialVectorT_> {
+  static auto transform(const PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>& translation,
                         const SpatialVectorT_& spatialVector) {
     return internal::reexpress<ToT_>(translation, spatialVector);
   }

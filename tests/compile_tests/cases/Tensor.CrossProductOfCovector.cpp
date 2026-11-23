@@ -6,7 +6,7 @@
 #include "compile_test_types.hpp"
 
 int main() {
-  using Lhs = wuzp::HomogeneousCovector<3, ValueMatrix, double, Length, CoordinateSystemA>;
+  using Lhs = wuzp::HomogeneousCovector<3, ValueMatrix, double, CoordinateSystemA, Length>;
   using Rhs = wuzp::PositionVector3<ValueMatrix, double, CoordinateSystemA>;
   [[maybe_unused]] const auto result = Lhs::zero().crossProduct(Rhs::zero());
   return 0;

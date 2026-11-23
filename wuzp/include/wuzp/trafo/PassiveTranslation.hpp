@@ -27,11 +27,11 @@ namespace wuzp {
  * notation of Drake (https://drake.mit.edu/doxygen_cxx/group__multibody__notation.html) for From = B and To = A. From and To have
  * the same axes, so it has the same components in From.
  */
-template <template <typename, int, int> typename ValuesT_, int DimensionV_, typename ValueT_, AnyCoordinateSystem FromT_,
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, AnyCoordinateSystem FromT_,
           AnyCoordinateSystem ToT_, typename... UnitsT_>
   requires AnyValueMatrix<ValuesT_>
 class PassiveTranslation
-    : public PassiveTransformation<PassiveTranslation<ValuesT_, DimensionV_, ValueT_, FromT_, ToT_, UnitsT_...>, FromT_, ToT_> {
+    : public PassiveTransformation<PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>, FromT_, ToT_> {
  public:
   using ValueT = ValueT_;
   using ValuesT = ValuesT_<ValueT_, DimensionV_, 1>;
@@ -54,9 +54,9 @@ class PassiveTranslation
 
   //! Whether both translations, which must transform between the same coordinate systems, are approximately equal: their vectors
   //! are compared like tensors (see Tensor::isApprox()).
-  template <template <typename, int, int> typename ValuesOtherT_, int DimensionOtherV_, typename ValueOtherT_, typename FromOtherT_,
+  template <int DimensionOtherV_, template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_, typename FromOtherT_,
             typename ToOtherT_, typename... UnitsOtherT_>
-  bool isApprox(const PassiveTranslation<ValuesOtherT_, DimensionOtherV_, ValueOtherT_, FromOtherT_, ToOtherT_, UnitsOtherT_...>& other,
+  bool isApprox(const PassiveTranslation<DimensionOtherV_, ValuesOtherT_, ValueOtherT_, FromOtherT_, ToOtherT_, UnitsOtherT_...>& other,
                 const ValueT precision = Precision<ValueT>::value()) const {
     static_assert(internal::SameFrames<PassiveTranslation, std::remove_cvref_t<decltype(other)>>::value);
     return tensor_.isApprox(other.getTensor(), precision);
@@ -69,10 +69,10 @@ class PassiveTranslation
 
 namespace internal {
 
-template <template <typename, int, int> typename ValuesT_, int DimensionV_, typename ValueT_, typename FromT_, typename ToT_,
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_,
           typename... UnitsT_, typename NewFromT_, typename NewToT_>
-struct WithFrames<PassiveTranslation<ValuesT_, DimensionV_, ValueT_, FromT_, ToT_, UnitsT_...>, NewFromT_, NewToT_> {
-  using type = PassiveTranslation<ValuesT_, DimensionV_, ValueT_, NewFromT_, NewToT_, UnitsT_...>;
+struct WithFrames<PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>, NewFromT_, NewToT_> {
+  using type = PassiveTranslation<DimensionV_, ValuesT_, ValueT_, NewFromT_, NewToT_, UnitsT_...>;
 };
 
 }  // namespace internal
@@ -80,15 +80,15 @@ struct WithFrames<PassiveTranslation<ValuesT_, DimensionV_, ValueT_, FromT_, ToT
 // A passive translation moves points, leaves vectors, covectors and tensors with two upper indices unchanged, and rejects the
 // other tensors (see internal::translate()). It takes the object by a forwarding reference, so that a temporary vector is moved
 // rather than copied.
-template <template <typename, int, int> typename ValuesT_, int DimensionV_, typename ValueT_, typename FromT_, typename ToT_,
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_,
           typename... UnitsT_, typename IndicesOtherT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_,
           typename AbsoluteOtherT_>
-struct TransformationTraits<PassiveTranslation<ValuesT_, DimensionV_, ValueT_, FromT_, ToT_, UnitsT_...>,
+struct TransformationTraits<PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>,
                             Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>> {
   using ObjectT = Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>;
   template <typename ObjectT_>
     requires std::is_same_v<std::remove_cvref_t<ObjectT_>, ObjectT>
-  static auto transform(const PassiveTranslation<ValuesT_, DimensionV_, ValueT_, FromT_, ToT_, UnitsT_...>& transformation,
+  static auto transform(const PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>& transformation,
                         ObjectT_&& object) {
     // The object is expressed in From (see PassiveTransformation::transform()), whose axes are those of To, in which the vector of
     // the translation is expressed.
@@ -98,49 +98,49 @@ struct TransformationTraits<PassiveTranslation<ValuesT_, DimensionV_, ValueT_, F
 
 // The composition X_AB * X_BC = X_AC of two translations is the translation by the sum of their vectors, p_AoCo_A = p_AoBo_A +
 // p_BoCo_B: A, B and C have the same axes, so the components of p_BoCo are the same in B and A.
-template <template <typename, int, int> typename ValuesLhsT_, int DimensionLhsV_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
-          typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_, int DimensionRhsV_, typename ValueRhsT_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          typename... UnitsLhsT_, int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_,
           typename FromRhsT_, typename ToRhsT_, typename... UnitsRhsT_>
-struct CompositionTraits<PassiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
-                         PassiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>> {
-  using LhsT = PassiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>;
+struct CompositionTraits<PassiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
+                         PassiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>> {
+  using LhsT = PassiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>;
   static auto compose(const LhsT& lhs,
-                      const PassiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
+                      const PassiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
     return typename internal::WithFrames<LhsT, FromRhsT_, ToLhsT_>::type{lhs.getQuantities() + rhs.getQuantities()};
   }
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, int DimensionLhsV_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
-          typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_, int DimensionRhsV_, typename ValueRhsT_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          typename... UnitsLhsT_, int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_,
           typename FromRhsT_, typename ToRhsT_, typename... UnitsRhsT_>
-bool operator==(const PassiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>& lhs,
-                const PassiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
+bool operator==(const PassiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>& lhs,
+                const PassiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
   static_assert(internal::SameFrames<std::remove_cvref_t<decltype(lhs)>, std::remove_cvref_t<decltype(rhs)>>::value);
   return lhs.getTensor() == rhs.getTensor();
 }
 
-template <template <typename, int, int> typename ValuesLhsT_, int DimensionLhsV_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
-          typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_, int DimensionRhsV_, typename ValueRhsT_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          typename... UnitsLhsT_, int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_,
           typename FromRhsT_, typename ToRhsT_, typename... UnitsRhsT_>
-bool operator!=(const PassiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>& lhs,
-                const PassiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
+bool operator!=(const PassiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>& lhs,
+                const PassiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
   return !(lhs == rhs);
 }
 
-template <template <typename, int, int> typename ValuesT_, int DimensionV_, typename ValueT_, typename FromT_, typename ToT_,
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_,
           typename... UnitsT_>
-std::ostream& operator<<(std::ostream& lhs, const PassiveTranslation<ValuesT_, DimensionV_, ValueT_, FromT_, ToT_, UnitsT_...>& rhs) {
+std::ostream& operator<<(std::ostream& lhs, const PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>& rhs) {
   lhs << rhs.getTensor();
   return lhs;
 }
 
-template <template <typename, int, int> typename ValuesT_, int DimensionV_, typename ValueT_, typename FromT_, typename ToT_>
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using PassiveSpatialTranslation =
-    PassiveTranslation<ValuesT_, DimensionV_, ValueT_, FromT_, ToT_, typename AccessUnits<AccessImplementation<ValueT_>>::Length>;
+    PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, typename AccessUnits<AccessImplementation<ValueT_>>::Length>;
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
-using PassiveSpatialTranslation2 = PassiveSpatialTranslation<ValuesT_, 2, ValueT_, FromT_, ToT_>;
+using PassiveSpatialTranslation2 = PassiveSpatialTranslation<2, ValuesT_, ValueT_, FromT_, ToT_>;
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
-using PassiveSpatialTranslation3 = PassiveSpatialTranslation<ValuesT_, 3, ValueT_, FromT_, ToT_>;
+using PassiveSpatialTranslation3 = PassiveSpatialTranslation<3, ValuesT_, ValueT_, FromT_, ToT_>;
 
 // v == 0 -> Translation
 // a == 0 -> Uniform motion

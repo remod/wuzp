@@ -67,7 +67,7 @@ TEST(TestPassiveTranslation, TransformPointCloud) {  // NOLINT
 // units of every component (#58).
 TEST(TestPassiveTranslation, TransformPointCloudWithHeterogeneousUnits) {  // NOLINT
   using Units = TypeMatrix<2, 3, Length, Length, Length, Angle, Angle, Angle>;
-  using Transformation = PassiveTranslation<ValueMatrix, 2, double, CoordinateSystemA, CoordinateSystemB, Length, Angle>;
+  using Transformation = PassiveTranslation<2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Length, Angle>;
   const Point<Quantities<ValueMatrix<double, 2, 3>, Units>, CoordinateSystemA> object{1.0, 2.0, 3.0, 0.5, 1.0, 1.5};
   const Transformation transformation{0.5, 0.25};
   EXPECT_EQ(transformation.transform(object),

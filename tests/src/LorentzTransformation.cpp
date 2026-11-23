@@ -28,7 +28,7 @@ using SpacetimeVectorA = SpacetimeVector4<ValueMatrix, double, SpacetimeA>;
 using SpacetimeVectorB = SpacetimeVector4<ValueMatrix, double, SpacetimeB>;
 
 LorentzBoost createBoost(const Velocity3& velocity) {
-  return createBoostMatrix<ValueMatrix, double, SpacetimeA, SpacetimeB, 4>(velocity);
+  return createBoostMatrix<4, ValueMatrix, double, SpacetimeA, SpacetimeB>(velocity);
 }
 
 TEST(TestLorentzTransformation, TransformSpacetimeVector) {  // NOLINT
@@ -106,7 +106,7 @@ TEST(TestLorentzTransformation, VelocityOfToRelativeToFrom) {  // NOLINT
 TEST(TestLorentzTransformation, BoostOfFloats) {  // NOLINT
   using LorentzBoostF = LorentzTransformation4<ValueMatrix, float, SpacetimeA, SpacetimeB>;
   const float c = getSpeedOfLight<ValueMatrix, float>().getValue();
-  const LorentzBoostF transformation{createBoostMatrix<ValueMatrix, float, SpacetimeA, SpacetimeB, 4>(
+  const LorentzBoostF transformation{createBoostMatrix<4, ValueMatrix, float, SpacetimeA, SpacetimeB>(
       VelocityVector3<ValueMatrix, float, SpacetimeA>{0.6F * c, 0.0F, 0.0F})};
   const LorentzBoostF expected{1.25F, -0.75F, 0.0F, 0.0F, -0.75F, 1.25F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F};
   EXPECT_TRUE(transformation.isApprox(expected, 1e-5F));
@@ -118,10 +118,10 @@ TEST(TestLorentzTransformation, ComposeCollinearBoosts) {  // NOLINT
   const double c = getSpeedOfLight<ValueMatrix, double>().getValue();
   const LorentzBoost boostBA{createBoost(Velocity3{0.5 * c, 0.0, 0.0})};
   const LorentzTransformation4<ValueMatrix, double, SpacetimeB, SpacetimeC> boostCB{
-      createBoostMatrix<ValueMatrix, double, SpacetimeB, SpacetimeC, 4>(
+      createBoostMatrix<4, ValueMatrix, double, SpacetimeB, SpacetimeC>(
           VelocityVector3<ValueMatrix, double, SpacetimeB>{0.5 * c, 0.0, 0.0})};
   const LorentzTransformation4<ValueMatrix, double, SpacetimeA, SpacetimeC> boostCA{
-      createBoostMatrix<ValueMatrix, double, SpacetimeA, SpacetimeC, 4>(Velocity3{0.8 * c, 0.0, 0.0})};
+      createBoostMatrix<4, ValueMatrix, double, SpacetimeA, SpacetimeC>(Velocity3{0.8 * c, 0.0, 0.0})};
   static_assert(std::is_same_v<decltype(boostCB * boostBA), LorentzTransformation4<ValueMatrix, double, SpacetimeA, SpacetimeC>>);
   EXPECT_TRUE((boostCB * boostBA).isApprox(boostCA, 1e-12));
   // With gamma = 5/3 for 0.8 c: x'^0 = gamma (5 m - 0.8 * 4 m) = 3 m, and x' = gamma (4 m - 0.8 * 5 m) = 0.
@@ -158,7 +158,7 @@ TEST(TestLorentzTransformation, Inverse) {  // NOLINT
   static_assert(std::is_same_v<decltype(boost.inverse()), LorentzBoostAB>);
   const LorentzBoostAB inverse = boost.inverse();
   EXPECT_EQ(inverse.getQuantities(), (innerProduct(eta, innerProduct(boost.getQuantities().transpose(), eta))));
-  EXPECT_TRUE(inverse.isApprox(createBoostMatrix<ValueMatrix, double, SpacetimeB, SpacetimeA, 4>(
+  EXPECT_TRUE(inverse.isApprox(createBoostMatrix<4, ValueMatrix, double, SpacetimeB, SpacetimeA>(
                                    VelocityVector3<ValueMatrix, double, SpacetimeB>{-0.1 * c, -0.2 * c, -0.3 * c}),
                                1e-12));
   const SpacetimeVectorA event{1.0, 2.0, 3.0, 4.0};
@@ -175,8 +175,8 @@ TEST(TestLorentzTransformation, Inverse) {  // NOLINT
 // A Lorentz transformation transforms covectors with its inverse eta Lambda^T eta: w' = w Lambda^-1. It needs no matrix inverse,
 // so it adds no rounding errors, and also works for integer matrices, whose matrix inverse is rejected.
 TEST(TestLorentzTransformation, TransformCovector) {  // NOLINT
-  using CovectorA = HomogeneousCovector<4, ValueMatrix, double, Length, SpacetimeA>;
-  using CovectorB = HomogeneousCovector<4, ValueMatrix, double, Length, SpacetimeB>;
+  using CovectorA = HomogeneousCovector<4, ValueMatrix, double, SpacetimeA, Length>;
+  using CovectorB = HomogeneousCovector<4, ValueMatrix, double, SpacetimeB, Length>;
   // The boost with v = 0.6 c along x, with gamma = 1.25 and beta gamma = 0.75. Its inverse is the boost with -v, so (1, 2, 3, 4)
   // gives (1.25 + 2 * 0.75, 0.75 + 2 * 1.25, 3, 4).
   const LorentzBoost boost{1.25, -0.75, 0.0, 0.0, -0.75, 1.25, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
@@ -195,8 +195,8 @@ TEST(TestLorentzTransformation, TransformCovector) {  // NOLINT
   // The spatial rotation by pi/2 around z, an integer Lorentz transformation: the components of w Lambda^T are the products of w
   // with the rows of Lambda.
   const LorentzTransformation4<ValueMatrix, int, SpacetimeA, SpacetimeB> rotation{1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1};
-  EXPECT_EQ(rotation.transform(HomogeneousCovector<4, ValueMatrix, int, Length, SpacetimeA>{1, 2, 3, 4}),
-            (HomogeneousCovector<4, ValueMatrix, int, Length, SpacetimeB>{1, -3, 2, 4}));
+  EXPECT_EQ(rotation.transform(HomogeneousCovector<4, ValueMatrix, int, SpacetimeA, Length>{1, 2, 3, 4}),
+            (HomogeneousCovector<4, ValueMatrix, int, SpacetimeB, Length>{1, -3, 2, 4}));
 }
 
 // The Minkowski metric eta_mu nu, a tensor with two lower indices, is invariant under Lorentz transformations, which transform it
@@ -216,7 +216,7 @@ TEST(TestLorentzTransformation, MetricIsInvariant) {  // NOLINT
 // getInvariant(). The transpose of the metric, a tensor of rank 2, needs no metric.
 TEST(TestLorentzTransformation, LowerIndexWithMetric) {  // NOLINT
   using MetricA = Tensor<Indices<Down, Down>, MetricQuantities, SpacetimeA, Relative>;
-  using CovectorA = HomogeneousCovector<4, ValueMatrix, double, Length, SpacetimeA>;
+  using CovectorA = HomogeneousCovector<4, ValueMatrix, double, SpacetimeA, Length>;
   const MetricA metric{eta};
   EXPECT_EQ(metric.transpose(), metric);
   const SpacetimeVectorA event{5.0, 4.0, 1.0, 2.0};
@@ -267,10 +267,10 @@ TEST(TestLorentzTransformation, IsValid) {  // NOLINT
 // A Lorentz transformation is a linear transformation: it composes with linear transformations into linear transformations, in
 // both orders.
 TEST(TestLorentzTransformation, ComposeWithLinearTransformation) {  // NOLINT
-  using ScalingCB = PassiveLinearTransformation<ValueMatrix, double, SpacetimeB, SpacetimeC, 4, Dimensionless>;
-  using ScalingAD = PassiveLinearTransformation<ValueMatrix, double, SpacetimeD, SpacetimeA, 4, Dimensionless>;
-  using ScalingCA = PassiveLinearTransformation<ValueMatrix, double, SpacetimeA, SpacetimeC, 4, Dimensionless>;
-  using ScalingBD = PassiveLinearTransformation<ValueMatrix, double, SpacetimeD, SpacetimeB, 4, Dimensionless>;
+  using ScalingCB = PassiveLinearTransformation<4, ValueMatrix, double, SpacetimeB, SpacetimeC, Dimensionless>;
+  using ScalingAD = PassiveLinearTransformation<4, ValueMatrix, double, SpacetimeD, SpacetimeA, Dimensionless>;
+  using ScalingCA = PassiveLinearTransformation<4, ValueMatrix, double, SpacetimeA, SpacetimeC, Dimensionless>;
+  using ScalingBD = PassiveLinearTransformation<4, ValueMatrix, double, SpacetimeD, SpacetimeB, Dimensionless>;
   const double c = getSpeedOfLight<ValueMatrix, double>().getValue();
   const LorentzBoost boost{createBoost(Velocity3{0.6 * c, 0.0, 0.0})};
   const ScalingCB scalingCB{2.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};

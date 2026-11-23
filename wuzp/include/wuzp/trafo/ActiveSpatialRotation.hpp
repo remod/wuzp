@@ -40,15 +40,15 @@ namespace wuzp {
  * dR/dt = [w]x R, which is expressed in its coordinate system, and the time derivatives of its matrix, its quaternion and its
  * Euler angles (see "Parameterizations of rotations" in DESIGN.md and docs/conventions.md). These need floating-point values.
  */
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, EuclideanCoordinateSystem CoordinateSystemT_, int DimensionV_>
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, EuclideanCoordinateSystem CoordinateSystemT_>
   requires AnyValueMatrix<ValuesT_>
-class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, DimensionV_>> {
+class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>> {
   using ParameterizationsT = internal::RotationParameterizationTypes<ValuesT_, ValueT_>;
   using RequireParameterizableT = internal::RequireParameterizable<DimensionV_, ValueT_>;
 
  public:
   //! The active linear transformation with the matrix of the rotation, whose transformations the rotation shares.
-  using LinearTransformationT = ActiveLinearTransformation<ValuesT_, ValueT_, CoordinateSystemT_, DimensionV_, DimensionV_,
+  using LinearTransformationT = ActiveLinearTransformation<DimensionV_, DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_,
                                                            typename AccessUnits<AccessImplementation<ValueT_>>::Dimensionless>;
   using ValueT = ValueT_;
   using ValuesT = typename LinearTransformationT::ValuesT;
@@ -127,9 +127,9 @@ class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<
 
   //! Whether both rotations, which must be expressed in the same coordinate system, are approximately equal: their matrices are
   //! compared like the components of tensors (see Tensor::isApprox()).
-  template <template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_, typename CoordinateSystemOtherT_,
-            int DimensionOtherV_>
-  bool isApprox(const ActiveSpatialRotation<ValuesOtherT_, ValueOtherT_, CoordinateSystemOtherT_, DimensionOtherV_>& other,
+  template <int DimensionOtherV_, template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_,
+            typename CoordinateSystemOtherT_>
+  bool isApprox(const ActiveSpatialRotation<DimensionOtherV_, ValuesOtherT_, ValueOtherT_, CoordinateSystemOtherT_>& other,
                 const ValueT precision = Precision<ValueT>::value()) const {
     static_assert(std::is_same_v<CoordinateSystemT_, CoordinateSystemOtherT_>, "Coordinate systems do not match.");
     return quantities_.isApprox(other.getQuantities(), precision);
@@ -258,7 +258,7 @@ class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<
   //! The rotation vector R (-) S = Log(R S^T), expressed in the coordinate system, which rotates the other rotation S into this
   //! one: other.boxPlus(boxMinus(other)) is this rotation. The left minus of Solà et al. (eq. 28), like kindr's boxMinus().
   template <typename CoordinateSystemOtherT_>
-  RotationVectorT boxMinus(const ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemOtherT_, DimensionV_>& other) const {
+  RotationVectorT boxMinus(const ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemOtherT_>& other) const {
     static_assert(std::is_same_v<CoordinateSystemT_, CoordinateSystemOtherT_>, "Coordinate systems do not match.");
     static_assert(RequireParameterizableT::value);
     return internal::fromElements<RotationVectorT>(internal::boxMinus(quantities_.getValues(), other.getQuantities().getValues()));
@@ -267,7 +267,7 @@ class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<
   //! The angle in [0, pi] of the rotation between this and the other rotation, the norm of boxMinus(other), like kindr's
   //! getDisparityAngle() and Eigen's Quaternion::angularDistance().
   template <typename CoordinateSystemOtherT_>
-  AngleT angularDistance(const ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemOtherT_, DimensionV_>& other) const {
+  AngleT angularDistance(const ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemOtherT_>& other) const {
     static_assert(std::is_same_v<CoordinateSystemT_, CoordinateSystemOtherT_>, "Coordinate systems do not match.");
     static_assert(RequireParameterizableT::value);
     return AngleT{internal::norm(internal::boxMinus(quantities_.getValues(), other.getQuantities().getValues()))};
@@ -368,37 +368,38 @@ class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<
 };
 
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
-using ActiveSpatialRotation2 = ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, 2>;
+using ActiveSpatialRotation2 = ActiveSpatialRotation<2, ValuesT_, ValueT_, CoordinateSystemT_>;
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
-using ActiveSpatialRotation3 = ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, 3>;
+using ActiveSpatialRotation3 = ActiveSpatialRotation<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
 namespace internal {
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_, int DimensionV_>
-struct IsRotation<ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, DimensionV_>> : std::true_type {};
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
+struct IsRotation<ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>> : std::true_type {};
 
 }  // namespace internal
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_, int DimensionV_>
-struct GetCoordinateSystem<ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, DimensionV_>> {
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
+struct GetCoordinateSystem<ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>> {
   using type = CoordinateSystemT_;
 };
 
 // A rotation transforms tensors, and conjugates translations and linear transformations, like the active linear transformation
 // with its matrix, but with its transpose as the inverse, e.g. for covectors.
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_, int DimensionV_, typename Object>
-struct TransformationTraits<ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, DimensionV_>, Object>
-    : TransformationTraits<typename ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, DimensionV_>::LinearTransformationT,
-                           Object> {};
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_,
+          typename ObjectT_>
+struct TransformationTraits<ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>, ObjectT_>
+    : TransformationTraits<typename ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>::LinearTransformationT,
+                           ObjectT_> {};
 
 // The conjugation R Q R^T of a rotation Q by a rotation R is a rotation.
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_, int DimensionV_,
-          template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_, typename CoordinateSystemOtherT_,
-          int DimensionOtherV_>
-struct TransformationTraits<ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, DimensionV_>,
-                            ActiveSpatialRotation<ValuesOtherT_, ValueOtherT_, CoordinateSystemOtherT_, DimensionOtherV_>> {
-  using ObjectT = ActiveSpatialRotation<ValuesOtherT_, ValueOtherT_, CoordinateSystemOtherT_, DimensionOtherV_>;
-  static ObjectT transform(const ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, DimensionV_>& transformation,
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_,
+          int DimensionOtherV_, template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_,
+          typename CoordinateSystemOtherT_>
+struct TransformationTraits<ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>,
+                            ActiveSpatialRotation<DimensionOtherV_, ValuesOtherT_, ValueOtherT_, CoordinateSystemOtherT_>> {
+  using ObjectT = ActiveSpatialRotation<DimensionOtherV_, ValuesOtherT_, ValueOtherT_, CoordinateSystemOtherT_>;
+  static ObjectT transform(const ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>& transformation,
                            const ObjectT& object) {
     static_assert(std::is_same_v<CoordinateSystemT_, CoordinateSystemOtherT_>, "Coordinate systems do not match.");
     const auto& rotation = transformation.getQuantities();
@@ -407,104 +408,104 @@ struct TransformationTraits<ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateS
 };
 
 // The composition of two rotations is the rotation R_lhs R_rhs.
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_, int DimensionRhsV_>
-struct CompositionTraits<ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>,
-                         ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>> {
-  using ResultT = ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>;
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_>
+struct CompositionTraits<ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>,
+                         ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>> {
+  using ResultT = ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>;
   static ResultT compose(const ResultT& lhs,
-                         const ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>& rhs) {
+                         const ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>& rhs) {
     return ResultT::makeUnchecked(innerProduct(lhs.getQuantities(), rhs.getQuantities()));
   }
 };
 
 // A rotation is a linear transformation: its compositions with linear transformations are those of the linear transformation with
 // its matrix, the products of the matrices.
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_, int DimensionFromRhsV_,
-          int DimensionToRhsV_, typename... UnitsRhsT_>
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
+          int DimensionFromRhsV_, int DimensionToRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_,
+          typename CoordinateSystemRhsT_, typename... UnitsRhsT_>
 struct CompositionTraits<
-    ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>,
-    ActiveLinearTransformation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionFromRhsV_, DimensionToRhsV_, UnitsRhsT_...>>
+    ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>,
+    ActiveLinearTransformation<DimensionFromRhsV_, DimensionToRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>>
     : CompositionTraits<
-          typename ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>::LinearTransformationT,
-          ActiveLinearTransformation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionFromRhsV_, DimensionToRhsV_, UnitsRhsT_...>> {
+          typename ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>::LinearTransformationT,
+          ActiveLinearTransformation<DimensionFromRhsV_, DimensionToRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>> {
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_, int DimensionFromLhsV_,
-          int DimensionToLhsV_, typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_,
-          typename CoordinateSystemRhsT_, int DimensionRhsV_>
+template <int DimensionFromLhsV_, int DimensionToLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_,
+          typename CoordinateSystemLhsT_, typename... UnitsLhsT_, int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_,
+          typename ValueRhsT_, typename CoordinateSystemRhsT_>
 struct CompositionTraits<
-    ActiveLinearTransformation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionFromLhsV_, DimensionToLhsV_, UnitsLhsT_...>,
-    ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>>
+    ActiveLinearTransformation<DimensionFromLhsV_, DimensionToLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>,
+    ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>>
     : CompositionTraits<
-          ActiveLinearTransformation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionFromLhsV_, DimensionToLhsV_, UnitsLhsT_...>,
-          typename ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>::LinearTransformationT> {};
+          ActiveLinearTransformation<DimensionFromLhsV_, DimensionToLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>,
+          typename ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>::LinearTransformationT> {};
 
 // The compositions of a rotation with a translation or a proper rigid transformation are proper rigid transformations: of the
 // rotation and the translation, or of the type of the proper rigid operand (see internal/rigid.hpp).
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, int DimensionRhsV_, typename ValueRhsT_, typename CoordinateSystemRhsT_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_,
           typename... UnitsRhsT_>
-struct CompositionTraits<ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>,
-                         ActiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>> {
-  using LhsT = ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>;
-  using RhsT = ActiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>;
+struct CompositionTraits<ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>,
+                         ActiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>> {
+  using LhsT = ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>;
+  using RhsT = ActiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>;
   using ResultT = ActiveProperRigidTransformationTemplate<CoordinateSystemLhsT_, LhsT, RhsT>;
   static ResultT compose(const LhsT& lhs, const RhsT& rhs) { return internal::composeRotationAndTranslation<ResultT>(lhs, rhs); }
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, int DimensionLhsV_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
-          typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_,
-          int DimensionRhsV_>
-struct CompositionTraits<ActiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>,
-                         ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>> {
-  using LhsT = ActiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>;
-  using RhsT = ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>;
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
+          typename... UnitsLhsT_, int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_,
+          typename CoordinateSystemRhsT_>
+struct CompositionTraits<ActiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>,
+                         ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>> {
+  using LhsT = ActiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>;
+  using RhsT = ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>;
   using ResultT = ActiveProperRigidTransformationTemplate<CoordinateSystemRhsT_, RhsT, LhsT>;
   static ResultT compose(const LhsT& lhs, const RhsT& rhs) { return internal::composeTranslationAndRotation<ResultT>(lhs, rhs); }
 };
 
-template <typename CoordinateSystemT_, typename RotationT_, typename TranslationT_, template <typename, int, int> typename ValuesRhsT_,
-          typename ValueRhsT_, typename CoordinateSystemRhsT_, int DimensionRhsV_>
+template <typename CoordinateSystemT_, typename RotationT_, typename TranslationT_, int DimensionRhsV_,
+          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_>
 struct CompositionTraits<ActiveProperRigidTransformationTemplate<CoordinateSystemT_, RotationT_, TranslationT_>,
-                         ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>> {
+                         ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>> {
   using ResultT = ActiveProperRigidTransformationTemplate<CoordinateSystemT_, RotationT_, TranslationT_>;
   static ResultT compose(const ResultT& lhs,
-                         const ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>& rhs) {
+                         const ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>& rhs) {
     return internal::composeRigidAndRotation<ResultT>(lhs, rhs);
   }
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_, int DimensionLhsV_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
           typename CoordinateSystemT_, typename RotationT_, typename TranslationT_>
-struct CompositionTraits<ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>,
+struct CompositionTraits<ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>,
                          ActiveProperRigidTransformationTemplate<CoordinateSystemT_, RotationT_, TranslationT_>> {
   using ResultT = ActiveProperRigidTransformationTemplate<CoordinateSystemT_, RotationT_, TranslationT_>;
-  static ResultT compose(const ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>& lhs,
+  static ResultT compose(const ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>& lhs,
                          const ResultT& rhs) {
     return internal::composeRotationAndRigid<ResultT>(lhs, rhs);
   }
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_, int DimensionRhsV_>
-bool operator==(const ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>& lhs,
-                const ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>& rhs) {
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_>
+bool operator==(const ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>& lhs,
+                const ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>& rhs) {
   static_assert(std::is_same_v<CoordinateSystemLhsT_, CoordinateSystemRhsT_>, "Coordinate systems do not match.");
   return lhs.getQuantities() == rhs.getQuantities();
 }
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_, int DimensionRhsV_>
-bool operator!=(const ActiveSpatialRotation<ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, DimensionLhsV_>& lhs,
-                const ActiveSpatialRotation<ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, DimensionRhsV_>& rhs) {
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_>
+bool operator!=(const ActiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_>& lhs,
+                const ActiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_>& rhs) {
   return !(lhs == rhs);
 }
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_, int DimensionV_>
-std::ostream& operator<<(std::ostream& lhs, const ActiveSpatialRotation<ValuesT_, ValueT_, CoordinateSystemT_, DimensionV_>& rhs) {
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
+std::ostream& operator<<(std::ostream& lhs, const ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>& rhs) {
   lhs << rhs.getQuantities();
   return lhs;
 }

@@ -6,7 +6,7 @@
 #include "compile_test_types.hpp"
 
 int main() {
-  using Vector = wuzp::HomogeneousVector<3, ValueMatrix, double, Length, SpacetimeA>;
+  using Vector = wuzp::HomogeneousVector<3, ValueMatrix, double, SpacetimeA, Length>;
   [[maybe_unused]] const auto result = Vector::zero().crossProduct(Vector::zero());
   return 0;
 }

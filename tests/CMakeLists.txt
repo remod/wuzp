@@ -102,6 +102,7 @@ add_executable(wuzp_tests
     src/PassiveProperRigidTransformation.cpp
     src/ActiveAndPassiveProperRigidTransformation.cpp
     src/LorentzTransformation.cpp
+    src/TemplateParameterOrder.cpp
     src/SpatialVelocity.cpp
     src/SpatialAcceleration.cpp
     src/SpatialForce.cpp

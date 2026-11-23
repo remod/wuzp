@@ -10,6 +10,6 @@
 
 int main() {
   [[maybe_unused]] constexpr auto size =
-      sizeof(wuzp::Jacobian<NotAValueMatrixBackend, double, CoordinateSystemA, CoordinateSystemB, 3, 2, Dimensionless>);
+      sizeof(wuzp::Jacobian<3, 2, NotAValueMatrixBackend, double, CoordinateSystemA, CoordinateSystemB, Dimensionless>);
   return 0;
 }

@@ -27,7 +27,7 @@ namespace {
 
 using SpatialForceBpA = SpatialForceD<CoordinateSystemB, PointP, CoordinateSystemA>;
 using SpatialForceBqA = SpatialForceD<CoordinateSystemB, PointQ, CoordinateSystemA>;
-using RigidAB = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemB, CoordinateSystemA, double>;
+using RigidAB = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemB, CoordinateSystemA>;
 
 const SpatialForceBpA forceAtP{TorqueInA{0.3, -1.2, 0.5}, ForceInA{2.0, 0.4, -0.7}};
 

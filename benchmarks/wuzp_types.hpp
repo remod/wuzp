@@ -27,6 +27,6 @@ using Force = wuzp::ForceVector3<ValueMatrix, double, CoordinateSystemA>;
 using Mass = QuantityD<wuzp_units::Mass>;
 using Speed = QuantityD<wuzp_units::Velocity>;
 template <typename FromT_, typename ToT_>
-using Transformation = wuzp::PassiveProperRigidTransformation3<ValueMatrix, FromT_, ToT_, double>;
+using Transformation = wuzp::PassiveProperRigidTransformation3<ValueMatrix, double, FromT_, ToT_>;
 
 }  // namespace wuzp_benchmarks

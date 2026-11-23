@@ -12,6 +12,6 @@
 using namespace wuzp;  // NOLINT
 
 int main() {
-  [[maybe_unused]] constexpr auto size = sizeof(Jacobian<ValueMatrix, double, CoordinateSystemAId, CoordinateSystemB, 3, 2, Dimensionless>);
+  [[maybe_unused]] constexpr auto size = sizeof(Jacobian<3, 2, ValueMatrix, double, CoordinateSystemAId, CoordinateSystemB, Dimensionless>);
   return 0;
 }

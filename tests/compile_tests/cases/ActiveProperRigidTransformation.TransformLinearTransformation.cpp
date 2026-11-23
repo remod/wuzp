@@ -13,7 +13,7 @@
 
 using namespace wuzp;  // NOLINT
 
-using RigidTransformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+using RigidTransformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
 
 int main() {
   const RigidTransformation transformation{RigidTransformation::Rotation{1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0},

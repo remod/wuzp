@@ -3,6 +3,14 @@
 This page collects the conventions *wuzp* follows, with their sources.
 The [design notes](https://github.com/remod/wuzp/blob/master/DESIGN.md) explain the decisions behind them.
 
+## Template parameters
+
+Every type takes the dimensions first, then the value matrix and its value type, then the coordinate systems, e.g. `PassiveSpatialRotation<3, wuzp_eigen::ValueMatrix, double, From, To>`, and last the units, if it takes any, e.g. `HomogeneousVector<3, wuzp_eigen::ValueMatrix, double, World, Length>`.
+A fixed-dimension alias drops the leading dimension: `PassiveSpatialRotation3<wuzp_eigen::ValueMatrix, double, From, To>` is the same type, and so are `PositionPoint3<wuzp_eigen::ValueMatrix, double, World>` and `PositionPoint<3, wuzp_eigen::ValueMatrix, double, World>`.
+`Jacobian<DimensionFrom, DimensionTo, ...>` and `ActiveLinearTransformation<DimensionFrom, DimensionTo, ...>` take the number of columns of their matrix first, then the number of rows, and the units row by row, or one unit for every element.
+`<From, To>` is the direction of the map (see [Active and passive transformations](#active-and-passive-transformations)).
+The value matrix backend is the exception: its interface, e.g. `wuzp_eigen::ValueMatrix<double, Rows, Cols>`, keeps the order of Eigen's `Matrix<Scalar, Rows, Cols>`, the value type before the sizes.
+
 ## Index placement
 
 *wuzp* follows chapter 1 of Carroll's [Lecture Notes on General Relativity](https://arxiv.org/abs/gr-qc/9712019), on which his book Spacetime and Geometry is based:

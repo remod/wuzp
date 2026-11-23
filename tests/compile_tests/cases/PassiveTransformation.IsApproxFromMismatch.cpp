@@ -12,8 +12,8 @@
 
 using namespace wuzp;  // NOLINT
 
-using Lhs = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 3, 2, Dimensionless>;
-using Rhs = Jacobian<ValueMatrix, double, CoordinateSystemC, CoordinateSystemB, 3, 2, Dimensionless>;
+using Lhs = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless>;
+using Rhs = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemC, CoordinateSystemB, Dimensionless>;
 
 int main() {
   const Lhs lhs{1.0, 2.0, 3.0, 4.0, 5.0, 6.0};

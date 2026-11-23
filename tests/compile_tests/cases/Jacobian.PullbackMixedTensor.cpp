@@ -13,7 +13,7 @@
 
 using namespace wuzp;  // NOLINT
 
-using JacobianBA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 3, 2, Dimensionless>;
+using JacobianBA = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless>;
 using VelocityGradient =
     Tensor<Indices<Up, Down>, Quantities<ValueMatrix<double, 2, 2>, TypeMatrix<2, 2, Frequency>>, CoordinateSystemB, Relative>;
 

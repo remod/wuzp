@@ -12,7 +12,7 @@
 
 using namespace wuzp;  // NOLINT
 
-using RigidTransformationBA = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+using RigidTransformationBA = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
 using Inertia = Tensor<Indices<Down, Down>, Quantities<ValueMatrix<double, 3, 3>, TypeMatrix<3, 3, Product<Mass, Area>::type>>,
                        CoordinateSystemA, Relative>;
 

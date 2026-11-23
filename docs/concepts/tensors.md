@@ -13,7 +13,7 @@
 | `Indices<Up, Up>` | `S^ij` | square matrix | a covariance |
 
 The first index of a tensor of rank 2 is the row of its matrix, the second the column, like `M^i_j` in Carroll's eq. 1.54, with vectors as columns and covectors as rows (eq. 1.39).
-The aliases cover the common cases, e.g. `Vector<Quantities, CoordinateSystem>`, `Covector`, `Point`, `HomogeneousVector<Dimension, ValueMatrix, Value, Unit, CoordinateSystem>`, `PositionVector3`, `VelocityVector3`, `ForceCovector3` (see the [API reference](../api/index.html)).
+The aliases cover the common cases, e.g. `Vector<Quantities, CoordinateSystem>`, `Covector`, `Point`, `HomogeneousVector<Dimension, ValueMatrix, Value, CoordinateSystem, Unit>`, `PositionVector3`, `VelocityVector3`, `ForceCovector3` (see the [API reference](../api/index.html)).
 
 ## Products
 

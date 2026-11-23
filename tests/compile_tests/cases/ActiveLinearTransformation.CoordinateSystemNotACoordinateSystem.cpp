@@ -12,6 +12,6 @@
 using namespace wuzp;  // NOLINT
 
 int main() {
-  [[maybe_unused]] constexpr auto size = sizeof(ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemAId, 3, 3, Dimensionless>);
+  [[maybe_unused]] constexpr auto size = sizeof(ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemAId, Dimensionless>);
   return 0;
 }

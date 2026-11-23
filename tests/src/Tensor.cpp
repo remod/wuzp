@@ -85,7 +85,7 @@ TEST(TestTensor, IndicesOfAliases) {  // NOLINT
   using CS = CoordinateSystemA;
   static_assert(std::is_same_v<PositionVector3<ValueMatrix, double, CS>::IndicesT, Indices<Up>>);
   static_assert(std::is_same_v<PositionPoint3<ValueMatrix, double, CS>::IndicesT, Indices<Up>>);
-  static_assert(std::is_same_v<HomogeneousCovector<3, ValueMatrix, double, Force, CS>::IndicesT, Indices<Down>>);
+  static_assert(std::is_same_v<HomogeneousCovector<3, ValueMatrix, double, CS, Force>::IndicesT, Indices<Down>>);
   static_assert(std::is_same_v<ForceCovector3<ValueMatrix, double, CS>::IndicesT, Indices<Down>>);
   static_assert(Indices<>::RankV == 0);
   static_assert(Indices<Up, Down>::RankV == 2);

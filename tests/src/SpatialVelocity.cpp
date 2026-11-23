@@ -36,8 +36,8 @@ namespace {
 using SpatialVelocityABpA = SpatialVelocityD<CoordinateSystemA, CoordinateSystemB, PointP, CoordinateSystemA>;
 // R_BA, from A to B, and X_AB = (R_AB, p_AoBo_A), from B to A, in the monogram notation of Drake.
 using RotationBA = PassiveSpatialRotation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
-using RigidAB = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemB, CoordinateSystemA, double>;
-using RigidBC = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemC, CoordinateSystemB, double>;
+using RigidAB = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemB, CoordinateSystemA>;
+using RigidBC = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemC, CoordinateSystemB>;
 template <typename CoordinateSystemT_>
 using AngularVelocityLinearMap =
     Tensor<Indices<Up, Down>, Quantities<ValueMatrix<double, 3, 3>, TypeMatrix<3, 3, AngularVelocity>>, CoordinateSystemT_, Relative>;

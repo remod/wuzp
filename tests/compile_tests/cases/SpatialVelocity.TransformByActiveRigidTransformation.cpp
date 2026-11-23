@@ -11,7 +11,7 @@
 #include "spatial_vector_types.hpp"
 
 int main() {
-  const wuzp::ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double> transformation{};
+  const wuzp::ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA> transformation{};
   const SpatialVelocityD<CoordinateSystemC, CoordinateSystemD, PointP, CoordinateSystemA> velocity{AngularVelocityInA{0.0, 0.0, 1.0},
                                                                                                    VelocityInA{1.0, 0.0, 0.0}};
   [[maybe_unused]] const auto transformed = transformation.transform(velocity);

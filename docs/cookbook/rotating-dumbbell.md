@@ -86,7 +86,7 @@ The Jacobian `J = d(x1, y1, x2, y2) / d(x, y, φ)` maps from the 3 minimal coord
 Its elements have the units `[x_i] / [q_j]`: `1` for the derivatives by `x` and `y`, and `m/rad` for those by `φ`:
 
 ```cpp
-using MassesJacobian = wuzp::Jacobian<ValueMatrix, double, MinimalFrame, MassesFrame, 3, 4,
+using MassesJacobian = wuzp::Jacobian<3, 4, ValueMatrix, double, MinimalFrame, MassesFrame,
                                       Dimensionless, Dimensionless, LengthPerAngle,
                                       Dimensionless, Dimensionless, LengthPerAngle,
                                       Dimensionless, Dimensionless, LengthPerAngle,
@@ -116,7 +116,7 @@ The inertia that a force at the first mass feels is the operational space inerti
 It needs no operation of its own: the inverse of the mass matrix has two upper indices, so the Jacobian pushes it forward, and the inverse of that has two lower indices again:
 
 ```cpp
-using FirstMassJacobian = wuzp::Jacobian<ValueMatrix, double, MinimalFrame, CartesianFrame, 3, 2, Dimensionless, Dimensionless,
+using FirstMassJacobian = wuzp::Jacobian<3, 2, ValueMatrix, double, MinimalFrame, CartesianFrame, Dimensionless, Dimensionless,
                                          LengthPerAngle, Dimensionless, Dimensionless, LengthPerAngle>;
 using CartesianMassMatrix = wuzp::Tensor<wuzp::Indices<wuzp::Down, wuzp::Down>,
                                          wuzp::Quantities<ValueMatrix<double, 2, 2>, wuzp::TypeMatrix<2, 2, Mass>>, CartesianFrame, wuzp::Relative>;

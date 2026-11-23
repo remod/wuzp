@@ -26,7 +26,7 @@ using ForceVectorInB = ForceVector<CoordinateSystemB>;
 // The passive transformation from From to To. In the monogram notation of Drake, TransformationFromAToB is X_BA: it maps the
 // coordinates of a point in A to its coordinates in B.
 template <typename From, typename To>
-using RigidTransformation = wuzp::PassiveProperRigidTransformation3<wuzp_eigen::ValueMatrix, From, To, double>;
+using RigidTransformation = wuzp::PassiveProperRigidTransformation3<wuzp_eigen::ValueMatrix, double, From, To>;
 using TransformationFromAToB = RigidTransformation<CoordinateSystemA, CoordinateSystemB>;
 using TransformationFromBToC = RigidTransformation<CoordinateSystemB, CoordinateSystemC>;
 

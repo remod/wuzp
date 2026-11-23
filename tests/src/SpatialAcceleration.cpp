@@ -127,7 +127,7 @@ TEST(TestSpatialAcceleration, Reexpress) {  // NOLINT
 
 // A passive rigid transformation X_AB re-expresses a spatial acceleration in A by its rotation alone, about the same point.
 TEST(TestSpatialAcceleration, TransformByRigidTransformation) {  // NOLINT
-  using RigidAB = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemB, CoordinateSystemA, double>;
+  using RigidAB = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemB, CoordinateSystemA>;
   const RigidAB transformationAB{RigidAB::Rotation::fromEulerAnglesZyx(RigidAB::Rotation::EulerAnglesT{0.3, -0.4, 1.2}),
                                  RigidAB::Translation{0.5, -1.0, 2.0}};
   const SpatialAccelerationD<CoordinateSystemD, CoordinateSystemC, PointP, CoordinateSystemB> acceleration{

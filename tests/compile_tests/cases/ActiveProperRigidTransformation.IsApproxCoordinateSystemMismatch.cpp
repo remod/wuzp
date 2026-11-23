@@ -11,8 +11,8 @@
 
 using namespace wuzp;  // NOLINT
 
-using TransformationInA = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
-using TransformationInB = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemB, double>;
+using TransformationInA = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
+using TransformationInB = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemB>;
 
 int main() {
   const TransformationInA lhs{TransformationInA::Rotation{1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0},

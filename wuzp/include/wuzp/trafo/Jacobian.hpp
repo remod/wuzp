@@ -20,8 +20,8 @@
 
 namespace wuzp {
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, AnyCoordinateSystem FromT_, AnyCoordinateSystem ToT_,
-          int DimensionFromV_, int DimensionToV_, typename... UnitsT_>
+template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_,
+          AnyCoordinateSystem FromT_, AnyCoordinateSystem ToT_, typename... UnitsT_>
   requires AnyValueMatrix<ValuesT_>
 class Jacobian;
 
@@ -33,7 +33,7 @@ template <template <typename, int, int> typename ValuesT_, typename FromT_, type
 struct JacobianOf {
   template <typename... UnitsT_>
   using WithUnits =
-      Jacobian<ValuesT_, typename QuantitiesT_::ValueT, FromT_, ToT_, Cols<QuantitiesT_>::value, Rows<QuantitiesT_>::value, UnitsT_...>;
+      Jacobian<Cols<QuantitiesT_>::value, Rows<QuantitiesT_>::value, ValuesT_, typename QuantitiesT_::ValueT, FromT_, ToT_, UnitsT_...>;
   using type = typename ApplyUnits<typename QuantitiesT_::UnitsT, WithUnits>::type;
 };
 
@@ -78,12 +78,16 @@ auto composeJacobians(const LhsT_& lhs, const RhsT_& rhs) {
  * space Jacobian J_W in E instead of W. Only a square Jacobian has an inverse, the Jacobian of the inverse change of coordinates. The
  * matrix maps one coordinate system into another, so it is not a tensor in one coordinate system: getQuantities() returns it,
  * and there is no getTensor().
+ * The dimensions come first, like in every template (see "Order of template parameters" in DESIGN.md):
+ * @tparam DimensionFromV_ The dimension of From, the number of columns of the matrix.
+ * @tparam DimensionToV_ The dimension of To, the number of rows of the matrix.
+ * @tparam UnitsT_ The units of the matrix, row by row, or a single unit for every element (see TypeMatrix).
  */
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, AnyCoordinateSystem FromT_, AnyCoordinateSystem ToT_,
-          int DimensionFromV_, int DimensionToV_, typename... UnitsT_>
+template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_,
+          AnyCoordinateSystem FromT_, AnyCoordinateSystem ToT_, typename... UnitsT_>
   requires AnyValueMatrix<ValuesT_>
 class Jacobian
-    : public PassiveTransformation<Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionFromV_, DimensionToV_, UnitsT_...>, FromT_, ToT_> {
+    : public PassiveTransformation<Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>, FromT_, ToT_> {
  public:
   using ValueT = ValueT_;
   using ValuesT = ValuesT_<ValueT_, DimensionToV_, DimensionFromV_>;
@@ -133,10 +137,10 @@ class Jacobian
 
   //! Whether both Jacobians, which must transform between the same coordinate systems, are approximately equal: their matrices
   //! are compared like the components of tensors (see Tensor::isApprox()), also those that are not square.
-  template <template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_, typename FromOtherT_, typename ToOtherT_,
-            int DimensionFromOtherV_, int DimensionToOtherV_, typename... UnitsOtherT_>
+  template <int DimensionFromOtherV_, int DimensionToOtherV_, template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_,
+            typename FromOtherT_, typename ToOtherT_, typename... UnitsOtherT_>
   bool isApprox(
-      const Jacobian<ValuesOtherT_, ValueOtherT_, FromOtherT_, ToOtherT_, DimensionFromOtherV_, DimensionToOtherV_, UnitsOtherT_...>& other,
+      const Jacobian<DimensionFromOtherV_, DimensionToOtherV_, ValuesOtherT_, ValueOtherT_, FromOtherT_, ToOtherT_, UnitsOtherT_...>& other,
       const ValueT precision = Precision<ValueT>::value()) const {
     static_assert(internal::SameFrames<Jacobian, std::remove_cvref_t<decltype(other)>>::value);
     return quantities_.isApprox(other.getQuantities(), precision);
@@ -151,21 +155,21 @@ class Jacobian
 // relative vectors, v' = J v, and tensors with two upper indices, T' = J T J^T, like a passive linear transformation (see
 // internal::pushForward()), and rejects every other tensor.
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionFromV_,
-          int DimensionToV_, typename... UnitsT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_>
-struct TransformationTraits<Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionFromV_, DimensionToV_, UnitsT_...>,
+template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_,
+          typename ToT_, typename... UnitsT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_>
+struct TransformationTraits<Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>,
                             Tensor<Indices<Up>, QuantitiesOtherT_, CoordinateSystemOtherT_, Relative>> {
-  static auto transform(const Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionFromV_, DimensionToV_, UnitsT_...>& jacobian,
+  static auto transform(const Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>& jacobian,
                         const Tensor<Indices<Up>, QuantitiesOtherT_, CoordinateSystemOtherT_, Relative>& object) {
     return internal::pushForward<FromT_, ToT_>(jacobian.getQuantities(), object);
   }
 };
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionFromV_,
-          int DimensionToV_, typename... UnitsT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_>
-struct TransformationTraits<Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionFromV_, DimensionToV_, UnitsT_...>,
+template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_,
+          typename ToT_, typename... UnitsT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_>
+struct TransformationTraits<Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>,
                             Tensor<Indices<Up, Up>, QuantitiesOtherT_, CoordinateSystemOtherT_, Relative>> {
-  static auto transform(const Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionFromV_, DimensionToV_, UnitsT_...>& jacobian,
+  static auto transform(const Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>& jacobian,
                         const Tensor<Indices<Up, Up>, QuantitiesOtherT_, CoordinateSystemOtherT_, Relative>& object) {
     return internal::pushForward<FromT_, ToT_>(jacobian.getQuantities(), object);
   }
@@ -173,18 +177,18 @@ struct TransformationTraits<Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionF
 
 // A point is mapped by the change of coordinates itself, which is not linear in general: e.g. the Jacobian of the Cartesian
 // coordinates with respect to the polar coordinates at (2 m, pi/2) would map that point to (-3.14, 2) m instead of (0, 2) m.
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionFromV_,
-          int DimensionToV_, typename... UnitsT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_>
-struct TransformationTraits<Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionFromV_, DimensionToV_, UnitsT_...>,
+template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_,
+          typename ToT_, typename... UnitsT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_>
+struct TransformationTraits<Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>,
                             Tensor<Indices<Up>, QuantitiesOtherT_, CoordinateSystemOtherT_, Absolute>> {
   static_assert(FailOnInstantiation<QuantitiesOtherT_>::value,
                 "A Jacobian maps vectors, not points: the change of coordinates whose derivative it is maps the points.");
 };
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionFromV_,
-          int DimensionToV_, typename... UnitsT_, typename IndicesOtherT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_,
+template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_,
+          typename ToT_, typename... UnitsT_, typename IndicesOtherT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_,
           typename AbsoluteOtherT_>
-struct TransformationTraits<Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionFromV_, DimensionToV_, UnitsT_...>,
+struct TransformationTraits<Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>,
                             Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>> {
   static_assert(FailOnInstantiation<IndicesOtherT_>::value,
                 "A Jacobian pushes forward vectors and tensors with two upper indices. Use pullback() for covectors and tensors with two "
@@ -192,14 +196,15 @@ struct TransformationTraits<Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionF
 };
 
 // The composition J_AB * J_BC = J_AC of two Jacobians is the chain rule, the product of their matrices.
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
-          int DimensionFromLhsV_, int DimensionToLhsV_, typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_,
-          typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionFromRhsV_, int DimensionToRhsV_, typename... UnitsRhsT_>
-struct CompositionTraits<Jacobian<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionFromLhsV_, DimensionToLhsV_, UnitsLhsT_...>,
-                         Jacobian<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionFromRhsV_, DimensionToRhsV_, UnitsRhsT_...>> {
+template <int DimensionFromLhsV_, int DimensionToLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_,
+          typename FromLhsT_, typename ToLhsT_, typename... UnitsLhsT_, int DimensionFromRhsV_, int DimensionToRhsV_,
+          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_,
+          typename... UnitsRhsT_>
+struct CompositionTraits<Jacobian<DimensionFromLhsV_, DimensionToLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
+                         Jacobian<DimensionFromRhsV_, DimensionToRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>> {
   static auto compose(
-      const Jacobian<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionFromLhsV_, DimensionToLhsV_, UnitsLhsT_...>& lhs,
-      const Jacobian<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionFromRhsV_, DimensionToRhsV_, UnitsRhsT_...>& rhs) {
+      const Jacobian<DimensionFromLhsV_, DimensionToLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>& lhs,
+      const Jacobian<DimensionFromRhsV_, DimensionToRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
     return internal::composeJacobians<ValuesLhsT_>(lhs, rhs);
   }
 };
@@ -207,50 +212,52 @@ struct CompositionTraits<Jacobian<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, D
 // A change of basis, i.e. a passive linear transformation, a rotation or a Lorentz transformation, is the Jacobian of the identity
 // map between two coordinate systems, so its compositions with Jacobians, in both orders, are Jacobians, by the chain rule: e.g.
 // R_EW * J_W expresses the task space Jacobian J_W in E instead of W.
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
-          int DimensionFromLhsV_, int DimensionToLhsV_, typename... UnitsLhsT_, typename RhsT_>
+template <int DimensionFromLhsV_, int DimensionToLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_,
+          typename FromLhsT_, typename ToLhsT_, typename... UnitsLhsT_, typename RhsT_>
   requires internal::IsChangeOfBasis<RhsT_>::value
-struct CompositionTraits<Jacobian<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionFromLhsV_, DimensionToLhsV_, UnitsLhsT_...>,
+struct CompositionTraits<Jacobian<DimensionFromLhsV_, DimensionToLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
                          RhsT_> {
-  static auto compose(const Jacobian<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionFromLhsV_, DimensionToLhsV_, UnitsLhsT_...>& lhs,
+  static auto compose(const Jacobian<DimensionFromLhsV_, DimensionToLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>& lhs,
                       const RhsT_& rhs) {
     return internal::composeJacobians<ValuesLhsT_>(lhs, rhs);
   }
 };
 
-template <typename LhsT_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_,
-          int DimensionFromRhsV_, int DimensionToRhsV_, typename... UnitsRhsT_>
+template <typename LhsT_, int DimensionFromRhsV_, int DimensionToRhsV_, template <typename, int, int> typename ValuesRhsT_,
+          typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, typename... UnitsRhsT_>
   requires internal::IsChangeOfBasis<LhsT_>::value
 struct CompositionTraits<LhsT_,
-                         Jacobian<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionFromRhsV_, DimensionToRhsV_, UnitsRhsT_...>> {
+                         Jacobian<DimensionFromRhsV_, DimensionToRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>> {
   static auto compose(
       const LhsT_& lhs,
-      const Jacobian<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionFromRhsV_, DimensionToRhsV_, UnitsRhsT_...>& rhs) {
+      const Jacobian<DimensionFromRhsV_, DimensionToRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
     return internal::composeJacobians<ValuesRhsT_>(lhs, rhs);
   }
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
-          int DimensionFromLhsV_, int DimensionToLhsV_, typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_,
-          typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionFromRhsV_, int DimensionToRhsV_, typename... UnitsRhsT_>
-bool operator==(const Jacobian<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionFromLhsV_, DimensionToLhsV_, UnitsLhsT_...>& lhs,
-                const Jacobian<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionFromRhsV_, DimensionToRhsV_, UnitsRhsT_...>& rhs) {
+template <int DimensionFromLhsV_, int DimensionToLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_,
+          typename FromLhsT_, typename ToLhsT_, typename... UnitsLhsT_, int DimensionFromRhsV_, int DimensionToRhsV_,
+          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_,
+          typename... UnitsRhsT_>
+bool operator==(const Jacobian<DimensionFromLhsV_, DimensionToLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>& lhs,
+                const Jacobian<DimensionFromRhsV_, DimensionToRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
   static_assert(internal::SameFrames<std::remove_cvref_t<decltype(lhs)>, std::remove_cvref_t<decltype(rhs)>>::value);
   return lhs.getQuantities() == rhs.getQuantities();
 }
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
-          int DimensionFromLhsV_, int DimensionToLhsV_, typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_,
-          typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionFromRhsV_, int DimensionToRhsV_, typename... UnitsRhsT_>
-bool operator!=(const Jacobian<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionFromLhsV_, DimensionToLhsV_, UnitsLhsT_...>& lhs,
-                const Jacobian<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionFromRhsV_, DimensionToRhsV_, UnitsRhsT_...>& rhs) {
+template <int DimensionFromLhsV_, int DimensionToLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_,
+          typename FromLhsT_, typename ToLhsT_, typename... UnitsLhsT_, int DimensionFromRhsV_, int DimensionToRhsV_,
+          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_,
+          typename... UnitsRhsT_>
+bool operator!=(const Jacobian<DimensionFromLhsV_, DimensionToLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>& lhs,
+                const Jacobian<DimensionFromRhsV_, DimensionToRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>& rhs) {
   return !(lhs == rhs);
 }
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionFromV_,
-          int DimensionToV_, typename... UnitsT_>
+template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_,
+          typename ToT_, typename... UnitsT_>
 std::ostream& operator<<(std::ostream& lhs,
-                         const Jacobian<ValuesT_, ValueT_, FromT_, ToT_, DimensionFromV_, DimensionToV_, UnitsT_...>& rhs) {
+                         const Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>& rhs) {
   lhs << rhs.getQuantities();
   return lhs;
 }

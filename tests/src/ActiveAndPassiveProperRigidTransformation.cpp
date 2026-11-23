@@ -19,8 +19,8 @@ using namespace wuzp;  // NOLINT
 
 namespace {
 
-using ActiveRigidTransformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
-using PassiveRigidTransformation = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+using ActiveRigidTransformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
+using PassiveRigidTransformation = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
 
 // An active rotation of pi/2 around x, then a translation of 1 along z.
 const ActiveRigidTransformation activeTransformation{ActiveRigidTransformation::Rotation{1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0},

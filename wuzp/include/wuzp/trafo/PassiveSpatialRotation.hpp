@@ -47,11 +47,11 @@ namespace wuzp {
  * local (From) angular velocities (see "Parameterizations of rotations" in DESIGN.md and docs/conventions.md). These need
  * floating-point values.
  */
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, EuclideanCoordinateSystem FromT_,
-          EuclideanCoordinateSystem ToT_, int DimensionV_>
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, EuclideanCoordinateSystem FromT_,
+          EuclideanCoordinateSystem ToT_>
   requires AnyValueMatrix<ValuesT_>
 class PassiveSpatialRotation
-    : public PassiveTransformation<PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>, FromT_, ToT_> {
+    : public PassiveTransformation<PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>, FromT_, ToT_> {
   using ParameterizationsT = internal::RotationParameterizationTypes<ValuesT_, ValueT_>;
   using RequireParameterizableT = internal::RequireParameterizable<DimensionV_, ValueT_>;
   using AngleUnitT = typename ParameterizationsT::UnitsT::Angle;
@@ -59,7 +59,7 @@ class PassiveSpatialRotation
 
  public:
   //! The passive linear transformation with the matrix of the rotation, whose transformations the rotation shares.
-  using LinearTransformationT = PassiveLinearTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_,
+  using LinearTransformationT = PassiveLinearTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_,
                                                             typename AccessUnits<AccessImplementation<ValueT_>>::Dimensionless>;
   using ValueT = ValueT_;
   using ValuesT = typename LinearTransformationT::ValuesT;
@@ -130,9 +130,9 @@ class PassiveSpatialRotation
 
   //! Whether both rotations, which must transform between the same coordinate systems, are approximately equal: their matrices
   //! are compared like the components of tensors (see Tensor::isApprox()).
-  template <template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_, typename FromOtherT_, typename ToOtherT_,
-            int DimensionOtherV_>
-  bool isApprox(const PassiveSpatialRotation<ValuesOtherT_, ValueOtherT_, FromOtherT_, ToOtherT_, DimensionOtherV_>& other,
+  template <int DimensionOtherV_, template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_, typename FromOtherT_,
+            typename ToOtherT_>
+  bool isApprox(const PassiveSpatialRotation<DimensionOtherV_, ValuesOtherT_, ValueOtherT_, FromOtherT_, ToOtherT_>& other,
                 const ValueT precision = Precision<ValueT>::value()) const {
     static_assert(internal::SameFrames<PassiveSpatialRotation, std::remove_cvref_t<decltype(other)>>::value);
     return quantities_.isApprox(other.getQuantities(), precision);
@@ -252,7 +252,7 @@ class PassiveSpatialRotation
   //! The rotation vector Log(R S^T) of the matrices R of this rotation and S of the other one, expressed in To or, with the template
   //! argument From, in From: other.boxPlus(boxMinus(other)) is this rotation, like kindr's boxMinus() of C_TF in To.
   template <typename CoordinateSystemT_ = ToT_, typename FromOtherT_, typename ToOtherT_>
-  auto boxMinus(const PassiveSpatialRotation<ValuesT_, ValueT_, FromOtherT_, ToOtherT_, DimensionV_>& other) const {
+  auto boxMinus(const PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromOtherT_, ToOtherT_>& other) const {
     static_assert(internal::SameFrames<PassiveSpatialRotation, std::remove_cvref_t<decltype(other)>>::value);
     static_assert(RequireParameterizableT::value);
     const ValuesT& matrix = quantities_.getValues();
@@ -262,7 +262,7 @@ class PassiveSpatialRotation
   //! The angle in [0, pi] of the rotation between this and the other rotation, the norm of boxMinus(other), like kindr's
   //! getDisparityAngle().
   template <typename FromOtherT_, typename ToOtherT_>
-  AngleT angularDistance(const PassiveSpatialRotation<ValuesT_, ValueT_, FromOtherT_, ToOtherT_, DimensionV_>& other) const {
+  AngleT angularDistance(const PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromOtherT_, ToOtherT_>& other) const {
     static_assert(internal::SameFrames<PassiveSpatialRotation, std::remove_cvref_t<decltype(other)>>::value);
     static_assert(RequireParameterizableT::value);
     return AngleT{internal::norm(internal::boxMinus(quantities_.getValues(), other.getQuantities().getValues()))};
@@ -383,7 +383,7 @@ class PassiveSpatialRotation
     using CoordinateSystemOtherT = typename GetCoordinateSystem<VectorT_>::type;
     // Rejects other coordinate systems than From and To.
     static_cast<void>(internal::IsInFrom<FromT_, ToT_, CoordinateSystemOtherT>::value);
-    return internal::elements3(HomogeneousVector<3, ValuesT_, ValueT_, UnitT_, CoordinateSystemOtherT>{vector});
+    return internal::elements3(HomogeneousVector<3, ValuesT_, ValueT_, CoordinateSystemOtherT, UnitT_>{vector});
   }
 
   //! The components in To of a vector of the tangent space, e.g. an angular velocity, expressed in To or in From, which is
@@ -399,7 +399,7 @@ class PassiveSpatialRotation
   template <typename CoordinateSystemT_, typename UnitT_>
   static auto vectorFromTo(const ValuesT& matrix, const internal::Elements3<ValueT_>& elementsInTo) {
     constexpr bool inFrom = internal::IsInFrom<FromT_, ToT_, CoordinateSystemT_>::value;
-    return internal::fromElements<HomogeneousVector<3, ValuesT_, ValueT_, UnitT_, CoordinateSystemT_>>(
+    return internal::fromElements<HomogeneousVector<3, ValuesT_, ValueT_, CoordinateSystemT_, UnitT_>>(
         internal::TangentComponents<inFrom>::fromTo(matrix, elementsInTo));
   }
 
@@ -411,128 +411,129 @@ class PassiveSpatialRotation
 };
 
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
-using PassiveSpatialRotation2 = PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, 2>;
+using PassiveSpatialRotation2 = PassiveSpatialRotation<2, ValuesT_, ValueT_, FromT_, ToT_>;
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
-using PassiveSpatialRotation3 = PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, 3>;
+using PassiveSpatialRotation3 = PassiveSpatialRotation<3, ValuesT_, ValueT_, FromT_, ToT_>;
 
 namespace internal {
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionV_>
-struct IsRotation<PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>> : std::true_type {};
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
+struct IsRotation<PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>> : std::true_type {};
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionV_>
-struct IsChangeOfBasis<PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>> : std::true_type {};
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
+struct IsChangeOfBasis<PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>> : std::true_type {};
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionV_,
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_,
           typename NewFromT_, typename NewToT_>
-struct WithFrames<PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>, NewFromT_, NewToT_> {
-  using type = PassiveSpatialRotation<ValuesT_, ValueT_, NewFromT_, NewToT_, DimensionV_>;
+struct WithFrames<PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>, NewFromT_, NewToT_> {
+  using type = PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, NewFromT_, NewToT_>;
 };
 
 }  // namespace internal
 
 // A rotation transforms tensors like the passive linear transformation with its matrix, but with its transpose as the inverse,
 // e.g. for covectors.
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionV_,
-          typename Object>
-struct TransformationTraits<PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>, Object>
-    : TransformationTraits<typename PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>::LinearTransformationT, Object> {};
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_,
+          typename ObjectT_>
+struct TransformationTraits<PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>, ObjectT_>
+    : TransformationTraits<typename PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>::LinearTransformationT, ObjectT_> {
+};
 
 // The composition X_AB * X_BC = X_AC of two rotations is the rotation R_AB R_BC.
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionRhsV_>
-struct CompositionTraits<PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>,
-                         PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>> {
-  using LhsT = PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>;
-  static auto compose(const LhsT& lhs, const PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>& rhs) {
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_>
+struct CompositionTraits<PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>,
+                         PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>> {
+  using LhsT = PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>;
+  static auto compose(const LhsT& lhs, const PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>& rhs) {
     return internal::WithFrames<LhsT, FromRhsT_, ToLhsT_>::type::makeUnchecked(innerProduct(lhs.getQuantities(), rhs.getQuantities()));
   }
 };
 
 // A rotation is a linear transformation: its compositions with linear transformations are those of the linear transformation with
 // its matrix, the products of the matrices.
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionRhsV_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_,
           typename... UnitsRhsT_>
-struct CompositionTraits<PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>,
-                         PassiveLinearTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_, UnitsRhsT_...>>
-    : CompositionTraits<typename PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>::LinearTransformationT,
-                        PassiveLinearTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_, UnitsRhsT_...>> {};
+struct CompositionTraits<PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>,
+                         PassiveLinearTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>>
+    : CompositionTraits<typename PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>::LinearTransformationT,
+                        PassiveLinearTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>> {};
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_,
-          typename ToRhsT_, int DimensionRhsV_>
-struct CompositionTraits<PassiveLinearTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_, UnitsLhsT_...>,
-                         PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>>
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          typename... UnitsLhsT_, int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_,
+          typename FromRhsT_, typename ToRhsT_>
+struct CompositionTraits<PassiveLinearTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
+                         PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>>
     : CompositionTraits<
-          PassiveLinearTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_, UnitsLhsT_...>,
-          typename PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>::LinearTransformationT> {};
+          PassiveLinearTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
+          typename PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>::LinearTransformationT> {};
 
 // The compositions X_AB * X_BC = X_AC of a rotation with a translation or a proper rigid transformation are proper rigid
 // transformations, with a rotation and a translation of the kinds of the operands, or of those of the proper rigid operand (see
 // internal/rigid.hpp).
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, int DimensionRhsV_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_,
           typename... UnitsRhsT_>
-struct CompositionTraits<PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>,
-                         PassiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>> {
-  using LhsT = PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>;
-  using RhsT = PassiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>;
+struct CompositionTraits<PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>,
+                         PassiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>> {
+  using LhsT = PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>;
+  using RhsT = PassiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>;
   static auto compose(const LhsT& lhs, const RhsT& rhs) {
     return internal::composeRotationAndTranslation<internal::PassiveRigidOf<LhsT, RhsT, FromRhsT_, ToLhsT_>>(lhs, rhs);
   }
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, int DimensionLhsV_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
-          typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_,
-          typename ToRhsT_, int DimensionRhsV_>
-struct CompositionTraits<PassiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
-                         PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>> {
-  using LhsT = PassiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>;
-  using RhsT = PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>;
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          typename... UnitsLhsT_, int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_,
+          typename FromRhsT_, typename ToRhsT_>
+struct CompositionTraits<PassiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
+                         PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>> {
+  using LhsT = PassiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>;
+  using RhsT = PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>;
   static auto compose(const LhsT& lhs, const RhsT& rhs) {
     return internal::composeTranslationAndRotation<internal::PassiveRigidOf<RhsT, LhsT, FromRhsT_, ToLhsT_>>(lhs, rhs);
   }
 };
 
-template <typename FromLhsT_, typename ToLhsT_, typename RotationLhsT_, typename TranslationLhsT_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionRhsV_>
+template <typename FromLhsT_, typename ToLhsT_, typename RotationLhsT_, typename TranslationLhsT_, int DimensionRhsV_,
+          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_>
 struct CompositionTraits<PassiveProperRigidTransformationTemplate<FromLhsT_, ToLhsT_, RotationLhsT_, TranslationLhsT_>,
-                         PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>> {
+                         PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>> {
   using LhsT = PassiveProperRigidTransformationTemplate<FromLhsT_, ToLhsT_, RotationLhsT_, TranslationLhsT_>;
-  static auto compose(const LhsT& lhs, const PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>& rhs) {
+  static auto compose(const LhsT& lhs, const PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>& rhs) {
     return internal::composeRigidAndRotation<internal::PassiveRigidWithFrames<LhsT, FromRhsT_, ToLhsT_>>(lhs, rhs);
   }
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
           typename FromRhsT_, typename ToRhsT_, typename RotationRhsT_, typename TranslationRhsT_>
-struct CompositionTraits<PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>,
+struct CompositionTraits<PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>,
                          PassiveProperRigidTransformationTemplate<FromRhsT_, ToRhsT_, RotationRhsT_, TranslationRhsT_>> {
   using RhsT = PassiveProperRigidTransformationTemplate<FromRhsT_, ToRhsT_, RotationRhsT_, TranslationRhsT_>;
-  static auto compose(const PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>& lhs, const RhsT& rhs) {
+  static auto compose(const PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>& lhs, const RhsT& rhs) {
     return internal::composeRotationAndRigid<internal::PassiveRigidWithFrames<RhsT, FromRhsT_, ToLhsT_>>(lhs, rhs);
   }
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionRhsV_>
-bool operator==(const PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>& lhs,
-                const PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>& rhs) {
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_>
+bool operator==(const PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>& lhs,
+                const PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>& rhs) {
   static_assert(internal::SameFrames<std::remove_cvref_t<decltype(lhs)>, std::remove_cvref_t<decltype(rhs)>>::value);
   return lhs.getQuantities() == rhs.getQuantities();
 }
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionRhsV_>
-bool operator!=(const PassiveSpatialRotation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>& lhs,
-                const PassiveSpatialRotation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>& rhs) {
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_>
+bool operator!=(const PassiveSpatialRotation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>& lhs,
+                const PassiveSpatialRotation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>& rhs) {
   return !(lhs == rhs);
 }
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionV_>
-std::ostream& operator<<(std::ostream& lhs, const PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>& rhs) {
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
+std::ostream& operator<<(std::ostream& lhs, const PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>& rhs) {
   lhs << rhs.getQuantities();
   return lhs;
 }

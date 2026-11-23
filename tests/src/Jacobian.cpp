@@ -24,7 +24,7 @@ TEST(TestJacobian, TransformVelocityVector) {  // NOLINT
              CoordinateSystemA>;
   using AngleOverLength = Division<Angle, Length>::type;
   using LengthOverAngle = Inverse<AngleOverLength>::type;
-  using Transformation = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, FromDimension, ToDimension, AngleOverLength,
+  using Transformation = Jacobian<FromDimension, ToDimension, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, AngleOverLength,
                                   AngleOverLength, Dimensionless, Dimensionless, Dimensionless, LengthOverAngle>;
   using TransformedObject =
       Vector<Quantities<ValueMatrix<double, ToDimension, 1>, TypeMatrix<ToDimension, 1, AngularVelocity, Velocity>>, CoordinateSystemB>;
@@ -44,8 +44,8 @@ concept HasGetTensor = requires(const TransformationT_& transformation) { transf
 // The matrix of a Jacobian maps one coordinate system into another, possibly of another dimension: it is not a tensor in one
 // coordinate system, also if it is square, so there is no getTensor(), only getQuantities().
 TEST(TestJacobian, MatrixIsNotATensor) {  // NOLINT
-  using NonSquare = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 3, 2, Dimensionless>;
-  using Square = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 2, 2, Dimensionless>;
+  using NonSquare = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless>;
+  using Square = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless>;
   static_assert(!HasGetTensor<NonSquare>);
   static_assert(!HasGetTensor<Square>);
   const NonSquare jacobian{1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
@@ -56,14 +56,14 @@ TEST(TestJacobian, MatrixIsNotATensor) {  // NOLINT
 }
 
 TEST(TestJacobian, StreamOperator) {  // NOLINT
-  const Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 3, 2, Dimensionless> jacobian{1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  const Jacobian<3, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless> jacobian{1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
   EXPECT_EQ(toString(jacobian), toString(jacobian.getQuantities()));
 }
 
 // The matrices of transformations are compared as quantities, also those of Jacobians between coordinate systems of different
 // dimensions, which are not tensors. isApprox is const and takes a precision, like that of tensors (#68).
 TEST(TestJacobian, IsApprox) {  // NOLINT
-  using NonSquare = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 3, 2, Dimensionless>;
+  using NonSquare = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless>;
   const NonSquare jacobian{1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
   EXPECT_TRUE(jacobian.isApprox(NonSquare{1.0, 2.0, 3.0, 4.0, 5.0, 6.0 + 1e-14}));
   EXPECT_FALSE(jacobian.isApprox(NonSquare{1.0, 2.0, 3.0, 4.0, 5.0, 7.0}));
@@ -78,7 +78,7 @@ namespace {
 // x = r cos(phi) and y = r sin(phi), at r = 2 m and phi = pi/2: (cos(phi), -r sin(phi); sin(phi), r cos(phi)). Its units are
 // [x_i] / [q_j], i.e. m / m and m / rad.
 using LengthOverAngle = Division<Length, Angle>::type;
-using JacobianBA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 2, 2, Dimensionless, LengthOverAngle, Dimensionless,
+using JacobianBA = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless, LengthOverAngle, Dimensionless,
                             LengthOverAngle>;
 using VelocityInA = Vector<Quantities<ValueMatrix<double, 2, 1>, TypeMatrix<2, 1, Velocity, AngularVelocity>>, CoordinateSystemA>;
 using VelocityInB = VelocityVector2<ValueMatrix, double, CoordinateSystemB>;
@@ -164,8 +164,8 @@ TEST(TestJacobian, PullbackMassMatrix) {  // NOLINT
 // The composition of Jacobians is the chain rule, J_CA = J_CB J_BA, e.g. of polar coordinates (r, phi) in A, Cartesian coordinates
 // (x, y) in B, and the coordinates (x + y, x - y) in C.
 TEST(TestJacobian, ChainRule) {  // NOLINT
-  using JacobianCB = Jacobian<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, 2, 2, Dimensionless>;
-  using JacobianCA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, 2, 2, Dimensionless, LengthOverAngle,
+  using JacobianCB = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, Dimensionless>;
+  using JacobianCA = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, Dimensionless, LengthOverAngle,
                               Dimensionless, LengthOverAngle>;
   using VelocityInC = VelocityVector2<ValueMatrix, double, CoordinateSystemC>;
   const JacobianCB jacobianCB{1.0, 1.0, 1.0, -1.0};
@@ -183,9 +183,9 @@ TEST(TestJacobian, ChainRule) {  // NOLINT
 // coordinates in B with respect to three joint coordinates in A, followed by the Jacobian J_CB of their sum: J_CA = J_CB J_BA, from
 // three coordinates to one.
 TEST(TestJacobian, ChainRuleNonSquare) {  // NOLINT
-  using TaskJacobianBA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 3, 2, Dimensionless>;
-  using SumJacobianCB = Jacobian<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, 2, 1, Dimensionless>;
-  using SumJacobianCA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, 3, 1, Dimensionless>;
+  using TaskJacobianBA = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless>;
+  using SumJacobianCB = Jacobian<2, 1, ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, Dimensionless>;
+  using SumJacobianCA = Jacobian<3, 1, ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, Dimensionless>;
   const TaskJacobianBA taskJacobianBA{1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
   const SumJacobianCB sumJacobianCB{1.0, 1.0};
   const SumJacobianCA sumJacobianCA = sumJacobianCB * taskJacobianBA;
@@ -202,9 +202,9 @@ TEST(TestJacobian, ChainRuleNonSquare) {  // NOLINT
 // space Jacobian J_BA above: the passive rotation R_CB by -pi/2 expresses it in C, R_CB J_BA = J_CA, and the passive rotation R_AD
 // by pi/2 around x gives the Jacobian with respect to the joint coordinates of D, J_BA R_AD = J_BD.
 TEST(TestJacobian, ComposeNonSquareWithRotations) {  // NOLINT
-  using TaskJacobianBA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 3, 2, Dimensionless>;
-  using TaskJacobianCA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, 3, 2, Dimensionless>;
-  using TaskJacobianBD = Jacobian<ValueMatrix, double, CoordinateSystemD, CoordinateSystemB, 3, 2, Dimensionless>;
+  using TaskJacobianBA = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless>;
+  using TaskJacobianCA = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, Dimensionless>;
+  using TaskJacobianBD = Jacobian<3, 2, ValueMatrix, double, CoordinateSystemD, CoordinateSystemB, Dimensionless>;
   const TaskJacobianBA taskJacobianBA{1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
   const PassiveSpatialRotation2<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC> rotationCB{0.0, 1.0, -1.0, 0.0};
   const TaskJacobianCA taskJacobianCA = rotationCB * taskJacobianBA;
@@ -222,7 +222,7 @@ TEST(TestJacobian, ComposeNonSquareWithRotations) {  // NOLINT
 // Jacobians by the chain rule, in both orders. E.g. the passive rotation R_CB by -pi/2 expresses J_BA in C, R_CB J_BA = J_CA.
 TEST(TestJacobian, ComposeWithRotation) {  // NOLINT
   using RotationCB = PassiveSpatialRotation2<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC>;
-  using JacobianCA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, 2, 2, Dimensionless, LengthOverAngle,
+  using JacobianCA = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, Dimensionless, LengthOverAngle,
                               Dimensionless, LengthOverAngle>;
   const RotationCB rotationCB{0.0, 1.0, -1.0, 0.0};
   const JacobianCA jacobianCA = rotationCB * jacobianBA;
@@ -230,8 +230,8 @@ TEST(TestJacobian, ComposeWithRotation) {  // NOLINT
   EXPECT_EQ(jacobianCA.transform(velocityInA), rotationCB.transform(jacobianBA.transform(velocityInA)));
   // A rotation of the coordinates of A, R_AD, on the right: J_BD = J_BA R_AD, e.g. of Cartesian coordinates rotated by -pi/2.
   using RotationBD = PassiveSpatialRotation2<ValueMatrix, double, CoordinateSystemD, CoordinateSystemB>;
-  using JacobianCD = Jacobian<ValueMatrix, double, CoordinateSystemD, CoordinateSystemC, 2, 2, Dimensionless>;
-  const Jacobian<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, 2, 2, Dimensionless> jacobianCB{1.0, 1.0, 1.0, -1.0};
+  using JacobianCD = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemD, CoordinateSystemC, Dimensionless>;
+  const Jacobian<2, 2, ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, Dimensionless> jacobianCB{1.0, 1.0, 1.0, -1.0};
   const RotationBD rotationBD{0.0, 1.0, -1.0, 0.0};
   const JacobianCD jacobianCD = jacobianCB * rotationBD;
   EXPECT_EQ(jacobianCD, (JacobianCD{-1.0, 1.0, 1.0, 1.0}));
@@ -245,9 +245,9 @@ TEST(TestJacobian, ComposeWithRotation) {  // NOLINT
 // by 2 gives J_CA = S_CB J_BA.
 TEST(TestJacobian, ComposeWithLinearTransformation) {  // NOLINT
   using AngleOverLength = Inverse<LengthOverAngle>::type;
-  using LinearTransformationAD = PassiveLinearTransformation<ValueMatrix, double, CoordinateSystemD, CoordinateSystemA, 2, LengthOverAngle,
+  using LinearTransformationAD = PassiveLinearTransformation<2, ValueMatrix, double, CoordinateSystemD, CoordinateSystemA, LengthOverAngle,
                                                              Dimensionless, Dimensionless, AngleOverLength>;
-  using JacobianBD = Jacobian<ValueMatrix, double, CoordinateSystemD, CoordinateSystemB, 2, 2, LengthOverAngle, Dimensionless,
+  using JacobianBD = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemD, CoordinateSystemB, LengthOverAngle, Dimensionless,
                               LengthOverAngle, Dimensionless>;
   const LinearTransformationAD linearTransformationAD{0.0, 1.0, 1.0, 0.0};
   const JacobianBD jacobianBD = jacobianBA * linearTransformationAD;
@@ -255,8 +255,8 @@ TEST(TestJacobian, ComposeWithLinearTransformation) {  // NOLINT
   const Vector<Quantities<ValueMatrix<double, 2, 1>, TypeMatrix<2, 1, AngularVelocity, Velocity>>, CoordinateSystemD> velocityInD{0.5, 1.0};
   EXPECT_EQ(jacobianBD.transform(velocityInD), jacobianBA.transform(linearTransformationAD.transform(velocityInD)));
 
-  using ScalingCB = PassiveLinearTransformation<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, 2, Dimensionless>;
-  using JacobianCA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, 2, 2, Dimensionless, LengthOverAngle,
+  using ScalingCB = PassiveLinearTransformation<2, ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, Dimensionless>;
+  using JacobianCA = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemC, Dimensionless, LengthOverAngle,
                               Dimensionless, LengthOverAngle>;
   const ScalingCB scalingCB{2.0, 0.0, 0.0, 2.0};
   const JacobianCA jacobianCA = scalingCB * jacobianBA;
@@ -272,16 +272,16 @@ TEST(TestJacobian, ComposeWithLorentzTransformation) {  // NOLINT
   // A holds the light cone coordinates, whose actual metric, ds^2 = du dv, is neither Euclidean nor eta. wuzp only distinguishes
   // these two, so A has the default, Euclidean, which does not matter here: the test only composes Jacobians and pushes vectors
   // forward, which needs no metric.
-  using LightConeJacobianBA = Jacobian<ValueMatrix, double, CoordinateSystemA, SpacetimeB, 2, 2, Dimensionless>;
-  using LightConeJacobianCA = Jacobian<ValueMatrix, double, CoordinateSystemA, SpacetimeC, 2, 2, Dimensionless>;
+  using LightConeJacobianBA = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, SpacetimeB, Dimensionless>;
+  using LightConeJacobianCA = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, SpacetimeC, Dimensionless>;
   const LightConeJacobianBA lightConeJacobianBA{0.5, 0.5, 0.5, -0.5};
   const LorentzTransformation2<ValueMatrix, double, SpacetimeB, SpacetimeC> reflectionCB{1.0, 0.0, 0.0, -1.0};
   const LightConeJacobianCA lightConeJacobianCA = reflectionCB * lightConeJacobianBA;
   EXPECT_EQ(lightConeJacobianCA, (LightConeJacobianCA{0.5, 0.5, -0.5, 0.5}));
   // On the right: the reflection P_BD of x before the Jacobian J_AB of (u, v) with respect to (c t, x), the inverse of J_BA, gives
   // J_AD = J_AB P_BD, i.e. u = c t - x and v = c t + x for the coordinates (c t, x) of D.
-  using LightConeJacobianAB = Jacobian<ValueMatrix, double, SpacetimeB, CoordinateSystemA, 2, 2, Dimensionless>;
-  using LightConeJacobianAD = Jacobian<ValueMatrix, double, SpacetimeD, CoordinateSystemA, 2, 2, Dimensionless>;
+  using LightConeJacobianAB = Jacobian<2, 2, ValueMatrix, double, SpacetimeB, CoordinateSystemA, Dimensionless>;
+  using LightConeJacobianAD = Jacobian<2, 2, ValueMatrix, double, SpacetimeD, CoordinateSystemA, Dimensionless>;
   const LightConeJacobianAB lightConeJacobianAB{1.0, 1.0, 1.0, -1.0};
   const LorentzTransformation2<ValueMatrix, double, SpacetimeD, SpacetimeB> reflectionBD{1.0, 0.0, 0.0, -1.0};
   const LightConeJacobianAD lightConeJacobianAD = lightConeJacobianAB * reflectionBD;
@@ -296,11 +296,11 @@ TEST(TestJacobian, ComposeWithLorentzTransformation) {  // NOLINT
 // cos(phi) / r). It is the matrix inverse.
 TEST(TestJacobian, Inverse) {  // NOLINT
   using AngleOverLength = Inverse<LengthOverAngle>::type;
-  using JacobianAB = Jacobian<ValueMatrix, double, CoordinateSystemB, CoordinateSystemA, 2, 2, Dimensionless, Dimensionless,
+  using JacobianAB = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemB, CoordinateSystemA, Dimensionless, Dimensionless,
                               AngleOverLength, AngleOverLength>;
-  using JacobianAA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemA, 2, 2, Dimensionless, LengthOverAngle,
+  using JacobianAA = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemA, Dimensionless, LengthOverAngle,
                               AngleOverLength, Dimensionless>;
-  using JacobianBB = Jacobian<ValueMatrix, double, CoordinateSystemB, CoordinateSystemB, 2, 2, Dimensionless>;
+  using JacobianBB = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemB, CoordinateSystemB, Dimensionless>;
   const JacobianAB jacobianAB = jacobianBA.inverse();
   EXPECT_TRUE(jacobianAB.isApprox(JacobianAB{0.0, 1.0, -0.5, 0.0}, 1e-12));
   EXPECT_TRUE((jacobianAB * jacobianBA).isApprox(JacobianAA{1.0, 0.0, 0.0, 1.0}, 1e-12));
@@ -317,11 +317,11 @@ TEST(TestJacobian, PseudoInverse) {  // NOLINT
   using TaskSpace = CoordinateSystemB;
   using JointVelocities = Vector<Quantities<ValueMatrix<double, 3, 1>, TypeMatrix<3, 1, AngularVelocity>>, JointSpace>;
   using TaskVelocity = VelocityVector2<ValueMatrix, double, TaskSpace>;
-  using TaskJacobian = Jacobian<ValueMatrix, double, JointSpace, TaskSpace, 3, 2, Length>;
+  using TaskJacobian = Jacobian<3, 2, ValueMatrix, double, JointSpace, TaskSpace, Length>;
   const TaskJacobian jacobian{1.0, 2.0, 3.0, -1.0, 0.5, 2.0};
   const auto pseudoInverse = jacobian.pseudoInverse();
   static_assert(std::is_same_v<std::remove_cvref_t<decltype(pseudoInverse)>,
-                               Jacobian<ValueMatrix, double, TaskSpace, JointSpace, 2, 3, Inverse<Length>::type>>);
+                               Jacobian<2, 3, ValueMatrix, double, TaskSpace, JointSpace, Inverse<Length>::type>>);
   const TaskVelocity taskVelocity{0.3, -0.4};
   const JointVelocities jointVelocities = pseudoInverse.transform(taskVelocity);
   EXPECT_TRUE(jacobian.transform(jointVelocities).isApprox(taskVelocity, 1e-14));

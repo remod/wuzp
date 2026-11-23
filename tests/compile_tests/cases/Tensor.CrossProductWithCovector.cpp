@@ -7,7 +7,7 @@
 
 int main() {
   using Lhs = wuzp::PositionVector3<ValueMatrix, double, CoordinateSystemA>;
-  using Rhs = wuzp::HomogeneousCovector<3, ValueMatrix, double, Length, CoordinateSystemA>;
+  using Rhs = wuzp::HomogeneousCovector<3, ValueMatrix, double, CoordinateSystemA, Length>;
   [[maybe_unused]] const auto result = Lhs::zero().crossProduct(Rhs::zero());
   return 0;
 }

@@ -84,23 +84,23 @@ struct CompositionTraits<ActiveProperRigidTransformationTemplate<CoordinateSyste
   }
 };
 
-template <typename CoordinateSystemT_, typename RotationT_, typename TranslationT_, template <typename, int, int> typename ValuesRhsT_,
-          int DimensionRhsV_, typename ValueRhsT_, typename CoordinateSystemRhsT_, typename... UnitsRhsT_>
+template <typename CoordinateSystemT_, typename RotationT_, typename TranslationT_, int DimensionRhsV_,
+          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename CoordinateSystemRhsT_, typename... UnitsRhsT_>
 struct CompositionTraits<ActiveProperRigidTransformationTemplate<CoordinateSystemT_, RotationT_, TranslationT_>,
-                         ActiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>> {
+                         ActiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>> {
   using ResultT = ActiveProperRigidTransformationTemplate<CoordinateSystemT_, RotationT_, TranslationT_>;
   static ResultT compose(const ResultT& lhs,
-                         const ActiveTranslation<ValuesRhsT_, DimensionRhsV_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>& rhs) {
+                         const ActiveTranslation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, CoordinateSystemRhsT_, UnitsRhsT_...>& rhs) {
     return internal::composeRigidAndTranslation<ResultT>(lhs, rhs);
   }
 };
 
-template <template <typename, int, int> typename ValuesLhsT_, int DimensionLhsV_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename CoordinateSystemLhsT_,
           typename... UnitsLhsT_, typename CoordinateSystemT_, typename RotationT_, typename TranslationT_>
-struct CompositionTraits<ActiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>,
+struct CompositionTraits<ActiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>,
                          ActiveProperRigidTransformationTemplate<CoordinateSystemT_, RotationT_, TranslationT_>> {
   using ResultT = ActiveProperRigidTransformationTemplate<CoordinateSystemT_, RotationT_, TranslationT_>;
-  static ResultT compose(const ActiveTranslation<ValuesLhsT_, DimensionLhsV_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>& lhs,
+  static ResultT compose(const ActiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, CoordinateSystemLhsT_, UnitsLhsT_...>& lhs,
                          const ResultT& rhs) {
     return internal::composeTranslationAndRigid<ResultT>(lhs, rhs);
   }

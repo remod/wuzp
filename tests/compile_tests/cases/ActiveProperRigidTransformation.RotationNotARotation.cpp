@@ -13,7 +13,7 @@
 
 using namespace wuzp;  // NOLINT
 
-using LinearTransformation = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 3, Dimensionless>;
+using LinearTransformation = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Dimensionless>;
 using Translation = ActiveSpatialTranslation3<ValueMatrix, double, CoordinateSystemA>;
 
 int main() {

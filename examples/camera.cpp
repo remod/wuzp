@@ -20,7 +20,7 @@ using Position = wuzp::PositionPoint3<ValueMatrix, double, Frame>;  // A point, 
 template <typename Frame>
 using Velocity = wuzp::VelocityVector3<ValueMatrix, double, Frame>;                        // A vector, in m/s.
 using Duration = wuzp_eigen::QuantityD<wuzp_units::Time>;                                  // In s.
-using CameraToWorld = wuzp::PassiveProperRigidTransformation3<ValueMatrix, C, W, double>;  // X_WC in Drake's notation.
+using CameraToWorld = wuzp::PassiveProperRigidTransformation3<ValueMatrix, double, C, W>;  // X_WC in Drake's notation.
 
 int main() {
   // The camera is 1.5 m above the origin of the world, turned by 90 degrees around z.

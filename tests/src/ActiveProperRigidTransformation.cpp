@@ -14,7 +14,7 @@ using namespace wuzp;  // NOLINT
 
 TEST(TestActiveProperRigidTransformation2, TransformPositionPoint) {  // NOLINT
   using Object = PositionPoint2<ValueMatrix, double, CoordinateSystemA>;
-  using Transformation = ActiveProperRigidTransformation2<ValueMatrix, CoordinateSystemA, double>;
+  using Transformation = ActiveProperRigidTransformation2<ValueMatrix, double, CoordinateSystemA>;
   const Object object{1.0, 2.0};
   const Object transformedObject{0.0, 4.0};
   const Transformation::Rotation rotation{0.0, -1.0, 1.0, 0.0};  // Active rotation of pi/2.
@@ -25,7 +25,7 @@ TEST(TestActiveProperRigidTransformation2, TransformPositionPoint) {  // NOLINT
 
 TEST(TestActiveProperRigidTransformation3, TransformPositionVector) {  // NOLINT
   using Object = PositionVector3<ValueMatrix, double, CoordinateSystemA>;
-  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
   using TransformedObject = PositionVector3<ValueMatrix, double, CoordinateSystemA>;
   const Object object{1.0, 2.0, 3.0};
   const TransformedObject transformedObject{1.0, -3.0, 2.0};
@@ -37,7 +37,7 @@ TEST(TestActiveProperRigidTransformation3, TransformPositionVector) {  // NOLINT
 
 TEST(TestActiveProperRigidTransformation3, TransformPositionPoint) {  // NOLINT
   using Object = PositionPoint3<ValueMatrix, double, CoordinateSystemA>;
-  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
   using TransformedObject = PositionPoint3<ValueMatrix, double, CoordinateSystemA>;
   const Object object{1.0, 2.0, 3.0};
   const TransformedObject transformedObject{1.0, -3.0, 3.0};
@@ -49,7 +49,7 @@ TEST(TestActiveProperRigidTransformation3, TransformPositionPoint) {  // NOLINT
 
 TEST(TestActiveProperRigidTransformation3, TransformVelocityVector) {  // NOLINT
   using Object = VelocityVector3<ValueMatrix, double, CoordinateSystemA>;
-  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
   using TransformedObject = VelocityVector3<ValueMatrix, double, CoordinateSystemA>;
   const Object object{1.0, 2.0, 3.0};
   const TransformedObject transformedObject{1.0, -3.0, 2.0};
@@ -63,7 +63,7 @@ TEST(TestActiveProperRigidTransformation3, TransformVelocityVector) {  // NOLINT
 // covector w into w R^T, with the same components as the vector, since R^-T = R, and a covariance S into R S R^T. The covector
 // still pairs with the vectors like before.
 TEST(TestActiveProperRigidTransformation3, TransformCovector) {  // NOLINT
-  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
   using Object = ForceCovector3<ValueMatrix, double, CoordinateSystemA>;
   const Transformation::Rotation rotation{1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0};  // Active rotation of pi/2 around x.
   const Transformation::Translation translation{0.0, 0.0, 1.0};                           // Active translation of 1 along z.
@@ -75,7 +75,7 @@ TEST(TestActiveProperRigidTransformation3, TransformCovector) {  // NOLINT
 }
 
 TEST(TestActiveProperRigidTransformation3, TransformCovariance) {  // NOLINT
-  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
   using Object = Tensor<Indices<Up, Up>, Quantities<ValueMatrix<double, 3, 3>, TypeMatrix<3, 3, Area>>, CoordinateSystemA, Relative>;
   const Transformation::Rotation rotation{1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0};  // Active rotation of pi/2 around x.
   const Transformation::Translation translation{0.0, 0.0, 1.0};                           // Active translation of 1 along z.
@@ -88,7 +88,7 @@ TEST(TestActiveProperRigidTransformation3, TransformPointCloud) {  // NOLINT
   using MyValueMatrix = ValueMatrix<double, 3, 2>;
   using MyQuantityMatrix = Quantities<MyValueMatrix, TypeMatrix<3, 2, Length>>;
   using Object = Tensor<Indices<Up>, MyQuantityMatrix, CoordinateSystemA, Absolute>;
-  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
   using TransformedObject = Tensor<Indices<Up>, MyQuantityMatrix, CoordinateSystemA, Absolute>;
   const Object object{1.0, 4.0, 2.0, 5.0, 3.0, 6.0};
   const TransformedObject transformedObject{1.0, 4.0, -3.0, -6.0, 3.0, 6.0};
@@ -100,7 +100,7 @@ TEST(TestActiveProperRigidTransformation3, TransformPointCloud) {  // NOLINT
 
 TEST(TestActiveProperRigidTransformation3, TransformActiveTranslation) {  // NOLINT
   using Object = ActiveSpatialTranslation3<ValueMatrix, double, CoordinateSystemA>;
-  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+  using Transformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
   using TransformedObject = ActiveSpatialTranslation3<ValueMatrix, double, CoordinateSystemA>;
   const Object object{1.0, 2.0, 3.0};
   const TransformedObject transformedObject{1.0, -3.0, 2.0};
@@ -112,7 +112,7 @@ TEST(TestActiveProperRigidTransformation3, TransformActiveTranslation) {  // NOL
 
 namespace {
 
-using Transformation3 = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+using Transformation3 = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
 using Point3 = PositionPoint3<ValueMatrix, double, CoordinateSystemA>;
 using Vector3 = PositionVector3<ValueMatrix, double, CoordinateSystemA>;
 

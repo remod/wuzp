@@ -15,7 +15,7 @@ using namespace wuzp;  // NOLINT
 
 int main() {
   const ActiveSpatialTranslation3<ValueMatrix, double, CoordinateSystemA> translation{0.0, 0.0, 1.0};
-  const ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 3, Dimensionless> scaling{2.0, 0.0, 0.0, 0.0, 2.0,
+  const ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Dimensionless> scaling{2.0, 0.0, 0.0, 0.0, 2.0,
                                                                                                         0.0, 0.0, 0.0, 2.0};
   [[maybe_unused]] const auto result = translation * scaling;
   return 0;

@@ -9,6 +9,6 @@
 #include "compile_test_types.hpp"
 
 int main() {
-  [[maybe_unused]] constexpr auto size = sizeof(wuzp::HomogeneousCovector<3, NotAValueMatrixBackend, double, Length, CoordinateSystemA>);
+  [[maybe_unused]] constexpr auto size = sizeof(wuzp::HomogeneousCovector<3, NotAValueMatrixBackend, double, CoordinateSystemA, Length>);
   return 0;
 }

@@ -13,7 +13,7 @@
 
 using namespace wuzp;  // NOLINT
 
-using JacobianCB = Jacobian<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, 2, 2, Dimensionless>;
+using JacobianCB = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, Dimensionless>;
 using TranslationBA = PassiveSpatialTranslation2<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
 
 int main() {

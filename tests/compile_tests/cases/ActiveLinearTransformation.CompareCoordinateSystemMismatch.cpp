@@ -12,7 +12,7 @@
 using namespace wuzp;  // NOLINT
 
 template <typename CoordinateSystemT>
-using Scaling = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemT, 3, 3, Dimensionless>;
+using Scaling = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemT, Dimensionless>;
 
 int main() {
   const Scaling<CoordinateSystemA> scalingInA{2.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0};

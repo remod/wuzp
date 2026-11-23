@@ -167,7 +167,7 @@ TEST(TestActiveRotation, TransformCovector) {  // NOLINT
 // It conjugates a linear transformation A into R A R^T, like a linear map, also for integer matrices.
 TEST(TestActiveRotation, TransformMassMatrixAndLinearTransformationWithTranspose) {  // NOLINT
   using MassMatrixI = Tensor<Indices<Down, Down>, Quantities<ValueMatrix<int, 3, 3>, TypeMatrix<3, 3, Mass>>, CoordinateSystemA, Relative>;
-  using LinearTransformationI = ActiveLinearTransformation<ValueMatrix, int, CoordinateSystemA, 3, 3, Dimensionless>;
+  using LinearTransformationI = ActiveLinearTransformation<3, 3, ValueMatrix, int, CoordinateSystemA, Dimensionless>;
   using RotationI = ActiveSpatialRotation3<ValueMatrix, int, CoordinateSystemA>;
   const RotationI rotationI{1, 0, 0, 0, 0, -1, 0, 1, 0};  // Active rotation of pi/2 around x.
   // R swaps the rows and the columns of y and z, and negates the new rows and columns of y.
@@ -284,7 +284,7 @@ TEST(TestActiveRotation, IsValidForIntegers) {  // NOLINT
 // dimensions that of the value matrix backend.
 TEST(TestActiveRotation, IsValidInOtherDimensions) {  // NOLINT
   using Rotation2 = ActiveSpatialRotation2<ValueMatrix, double, CoordinateSystemA>;
-  using Rotation4 = ActiveSpatialRotation<ValueMatrix, double, CoordinateSystemA, 4>;
+  using Rotation4 = ActiveSpatialRotation<4, ValueMatrix, double, CoordinateSystemA>;
   EXPECT_TRUE((Rotation2{0.0, -1.0, 1.0, 0.0}.isValid()));
   EXPECT_FALSE((Rotation2::makeUnchecked(0.0, 1.0, 1.0, 0.0).isValid()));
   // A rotation by pi/2 in the plane of x and y, and one by pi/2 in the plane of z and w.
@@ -331,7 +331,7 @@ TEST(TestActiveRotation, ProjectToRotationRejectsMatricesFarFromRotations) {  //
 // A rotation is a linear transformation: it composes with linear transformations into linear transformations, e.g. with a
 // scaling, in both orders.
 TEST(TestActiveRotation, ComposeWithLinearTransformation) {  // NOLINT
-  using Scaling = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 3, Dimensionless>;
+  using Scaling = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Dimensionless>;
   const Scaling scaling{2.0, 0.0, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0, 8.0};
   const Rotation3 rotation{1.0, 0.0, 0.0, 0.0, 0.0, -1.0, 0.0, 1.0, 0.0};  // Active rotation of pi/2 around x.
   static_assert(std::is_same_v<decltype(scaling * rotation), Scaling>);

@@ -137,6 +137,22 @@ A parameter of the wrong kind fails with a constraint error, whose notes name th
 Invalid combinations of valid types, e.g. matrix sizes that do not match, are rejected with a `static_assert` and a clear message instead.
 A function that rejects its arguments this way has a deduced return type, so that the message is the first error, also with MSVC, which reported a use of a `void` result instead (see `FailOnInstantiation`, [#85](https://github.com/remod/wuzp/issues/85)).
 
+### Order of template parameters
+
+The template parameters of the public types followed no single order.
+The dimension came first in the tensor aliases (`PositionPoint<Dimension, ValuesT, ValueT, CoordinateSystem>`), last in the rotations and Lorentz transformations, between the value matrix and the value type in the translations and rigid transformations, and after the coordinate systems in the Jacobian.
+The fixed-dimension aliases of the rigid transformations took the value type last (`PassiveProperRigidTransformation3<ValuesT, From, To, ValueT>`).
+The unit came before the coordinate system in the homogeneous tensor aliases (`HomogeneousVector<Dimension, ValuesT, ValueT, Unit, CoordinateSystem>`), but after it in the translations, linear transformations and the Jacobian.
+Users and AI assistants wrote them in the order of the other types, which failed with a raw constraint error, and strict semantic versioning freezes the order at 1.0.
+
+Decision ([#86](https://github.com/remod/wuzp/issues/86)): every template takes the dimensions first, then the value matrix and its value type, which always stay adjacent, then the coordinate systems, and last the units, in every template that takes them, e.g. `Jacobian<DimensionFrom, DimensionTo, ValuesT, ValueT, From, To, Units...>` and `HomogeneousVector<Dimension, ValuesT, ValueT, CoordinateSystem, Unit>`.
+
+* A fixed-dimension alias drops the leading dimension: `PassiveSpatialRotation3<ValuesT, ValueT, From, To>` is `PassiveSpatialRotation<3, ValuesT, ValueT, From, To>`, and `PositionPoint3<ValuesT, ValueT, CoordinateSystem>` is `PositionPoint<3, ValuesT, ValueT, CoordinateSystem>`.
+* `<From, To>` keeps the direction of the map: `PassiveTransformation<From = B, To = A>` is Drake's `X_AB` (see [Conventions](#conventions)).
+* The two dimensions of a Jacobian, those of `From` and `To`, and of an active linear transformation are the number of columns and of rows of the matrix, whose units are given row by row, or as a single unit for every element (see `TypeMatrix`).
+* The value matrix backend keeps the order of Eigen's `Matrix<Scalar, Rows, Cols>`: its interface, `ValueMatrix<ValueT, Rows, Cols>`, `ValueVector<ValueT, Rows>`, `Rebind`, `ImplementationOf` and `ScalarValues`, takes the value type before the sizes.
+* `tests/src/TemplateParameterOrder.cpp` checks that every fixed-dimension alias is its template with the dimension in front, and that the homogeneous tensor aliases take the unit last.
+
 ### The backend interface
 
 The backends adapt other libraries by specializing the traits of the core (`wuzp/core/traits.hpp`), e.g. `Sum` or `Transpose`, for `AccessImplementation<ImplementationT_>`.
@@ -430,7 +446,7 @@ It transformed covectors and tensors with two lower indices with its inverse, `w
 A Jacobian `J = d(To)/d(From)` of a change of coordinates, e.g. of the task space coordinates of a robot with respect to its joint coordinates, is its linearization at one point, possibly between coordinate systems of different dimensions.
 It maps the tangent objects at that point, not the points: contravariant tensors are pushed forward from `From` to `To`, covariant ones are pulled back from `To` to `From` (Lee, Introduction to Smooth Manifolds, 2nd ed., Springer, 2013, chapters 3, 11 and 12; [Pullback (differential geometry)](https://en.wikipedia.org/wiki/Pullback_(differential_geometry))).
 
-Decision: `Jacobian<ValuesT, ValueT, From, To, DimensionFrom, DimensionTo, Units...>` is a class of its own, with the template parameters of the alias, which maps the tensors as in the table in [Conventions](#conventions).
+Decision: `Jacobian<DimensionFrom, DimensionTo, ValuesT, ValueT, From, To, Units...>` is a class of its own, with the template parameters of the alias, in the order of [Order of template parameters](#order-of-template-parameters), which maps the tensors as in the table in [Conventions](#conventions).
 Its matrix `J_ij = dx_i / dq_j`, for the coordinates `q` of `From` and `x` of `To`, is stored as quantities with the units `[x_i] / [q_j]`.
 
 * `transform()` is the pushforward of relative vectors, `v' = J v`, also of batches, and of tensors with two upper indices, `T' = J T J^T`, e.g. of a covariance `S_x = J S_q J^T`, like the passive linear transformation with the matrix of the Jacobian.
@@ -445,7 +461,7 @@ Its matrix `J_ij = dx_i / dq_j`, for the coordinates `q` of `From` and `x` of `T
   A change of basis, i.e. a passive linear transformation, a rotation or a Lorentz transformation, is the Jacobian of the identity map between two coordinate systems, so its compositions with Jacobians, in both orders, are Jacobians too, by the chain rule: e.g. `R_EW * J_W` expresses the task space Jacobian `J_W` in the coordinate system `E` instead of `W`.
   The trait `internal::IsChangeOfBasis` marks the changes of basis.
   Jacobians do not compose with translations or proper rigid transformations, which move points: "These transformations cannot be composed.".
-* A passive linear transformation is a change of basis, so its matrix is square: `PassiveLinearTransformation<ValuesT, ValueT, From, To, Dimension, Units...>` has one dimension, like the rotations and the Lorentz transformations, instead of the two of the alias of the Jacobian.
+* A passive linear transformation is a change of basis, so its matrix is square: `PassiveLinearTransformation<Dimension, ValuesT, ValueT, From, To, Units...>` has one dimension, like the rotations and the Lorentz transformations, instead of the two of the alias of the Jacobian.
   A linear map between coordinate systems of different dimensions is a Jacobian.
   Jacobians and linear transformations, active and passive, share the pushforward of vectors and tensors with two upper indices (`internal::pushForward()`), which linear transformations also apply to points, and the pullback of covectors and tensors with two lower indices (`internal::pullBack()`): a linear transformation `A` transforms them by pulling them back by its inverse, `w A^-1` and `A^-T M A^-1`, which for a change of basis maps `To` into `From`, so the formulas exist once.
 * `inverse()`, the Jacobian of the inverse change of coordinates, is the matrix inverse, which both value matrix backends provide (see [Backend support for inverses](#backend-support-for-inverses)).

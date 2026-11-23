@@ -85,7 +85,7 @@ TEST(TestActiveTranslation, TransformPointCloud) {  // NOLINT
 TEST(TestActiveTranslation, TransformPointCloudWithHeterogeneousUnits) {  // NOLINT
   using Object =
       Point<Quantities<ValueMatrix<double, 2, 3>, TypeMatrix<2, 3, Length, Length, Length, Angle, Angle, Angle>>, CoordinateSystemA>;
-  const ActiveTranslation<ValueMatrix, 2, double, CoordinateSystemA, Length, Angle> transformation{0.5, 0.25};
+  const ActiveTranslation<2, ValueMatrix, double, CoordinateSystemA, Length, Angle> transformation{0.5, 0.25};
   EXPECT_EQ(transformation.transform(Object{1.0, 2.0, 3.0, 0.5, 1.0, 1.5}), (Object{1.5, 2.5, 3.5, 0.75, 1.25, 1.75}));
 }
 
@@ -104,7 +104,7 @@ TEST(TestActiveTranslation, TransformActiveTranslation) {  // NOLINT
 // (0, 0, 1) is mapped onto itself, while Q maps it to (0, 0, -1).
 TEST(TestActiveTranslation, ConjugateRotation) {  // NOLINT
   using Translation = ActiveSpatialTranslation3<ValueMatrix, double, CoordinateSystemA>;
-  using RigidTransformation = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
+  using RigidTransformation = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
   using Point = PositionPoint3<ValueMatrix, double, CoordinateSystemA>;
   const Translation translation{0.0, 0.0, 1.0};                                                 // Active translation of 1 along z.
   const RigidTransformation::Rotation rotation{1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0, -1.0};  // Active rotation of pi around x.
@@ -188,7 +188,7 @@ TEST(TestActiveTranslation, CopyFromNonConstObject) {  // NOLINT
 // A point is translated by adding the translation, so its components may have different units, e.g. a point in space and time.
 TEST(TestActiveTranslation, TransformPointWithMixedUnits) {  // NOLINT
   using Object = Tensor<Indices<Up>, Quantities<ValueMatrix<double, 2, 1>, TypeMatrix<2, 1, Length, Time>>, CoordinateSystemA, Absolute>;
-  using Transformation = ActiveTranslation<ValueMatrix, 2, double, CoordinateSystemA, Length, Time>;
+  using Transformation = ActiveTranslation<2, ValueMatrix, double, CoordinateSystemA, Length, Time>;
   const Object object{1.0, 2.0};
   const Transformation transformation{3.0, 4.0};
   EXPECT_EQ(transformation.transform(object), (Object{4.0, 6.0}));

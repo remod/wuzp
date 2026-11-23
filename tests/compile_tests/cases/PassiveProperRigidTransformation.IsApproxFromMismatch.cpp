@@ -12,8 +12,8 @@
 
 using namespace wuzp;  // NOLINT
 
-using TransformationAB = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemB, CoordinateSystemA, double>;
-using TransformationAC = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemC, CoordinateSystemA, double>;
+using TransformationAB = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemB, CoordinateSystemA>;
+using TransformationAC = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemC, CoordinateSystemA>;
 
 int main() {
   const TransformationAB lhs{TransformationAB::Rotation{1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0},

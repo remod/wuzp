@@ -22,7 +22,7 @@ template <typename FromT_, typename ToT_>
 class RigidMotion {
  public:
   using RotationT = wuzp::PassiveSpatialRotation3<ValueMatrix, double, FromT_, ToT_>;
-  using RigidT = wuzp::PassiveProperRigidTransformation3<ValueMatrix, FromT_, ToT_, double>;
+  using RigidT = wuzp::PassiveProperRigidTransformation3<ValueMatrix, double, FromT_, ToT_>;
   using AxisT = wuzp::DirectionVector3<ValueMatrix, double, ToT_>;
   using PositionT = wuzp::PositionVector3<ValueMatrix, double, ToT_>;
   using VelocityT = wuzp::VelocityVector3<ValueMatrix, double, ToT_>;

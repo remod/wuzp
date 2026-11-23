@@ -40,8 +40,8 @@ TEST(TestTransformation, HasNoVirtualTable) {  // NOLINT
 // common empty base, the rotation could not start at the address of the transformation, since two objects of the same type cannot
 // have the same address (https://en.cppreference.com/w/cpp/language/ebo), and the transformation was 8 bytes larger with Eigen.
 TEST(TestTransformation, ProperRigidTransformationIsAsLargeAsItsRotationAndTranslation) {  // NOLINT
-  using ActiveRigid = ActiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, double>;
-  using PassiveRigid = PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>;
+  using ActiveRigid = ActiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA>;
+  using PassiveRigid = PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   EXPECT_EQ(sizeof(ActiveRigid), sizeof(ActiveRigid::Rotation) + sizeof(ActiveRigid::Translation));
   EXPECT_EQ(sizeof(PassiveRigid), sizeof(PassiveRigid::Rotation) + sizeof(PassiveRigid::Translation));
 #if VALUES_IMPLEMENTATION == VALUES_IMPLEMENTATION_EIGEN
@@ -59,7 +59,7 @@ TEST(TestTransformation, AnyTransformation) {  // NOLINT
   using Rotation = PassiveSpatialRotation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
   struct DerivedRotation : Rotation {};
   static_assert(AnyTransformation<Rotation>);
-  static_assert(AnyTransformation<PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double>>);
+  static_assert(AnyTransformation<PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>>);
   static_assert(AnyTransformation<ActiveSpatialTranslation3<ValueMatrix, double, CoordinateSystemA>>);
   static_assert(AnyTransformation<DerivedRotation>);
   static_assert(!AnyTransformation<PositionVector3<ValueMatrix, double, CoordinateSystemA>>);

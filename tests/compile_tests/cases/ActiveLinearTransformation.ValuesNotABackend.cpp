@@ -10,6 +10,6 @@
 
 int main() {
   [[maybe_unused]] constexpr auto size =
-      sizeof(wuzp::ActiveLinearTransformation<NotAValueMatrixBackend, double, CoordinateSystemA, 3, 3, Dimensionless>);
+      sizeof(wuzp::ActiveLinearTransformation<3, 3, NotAValueMatrixBackend, double, CoordinateSystemA, Dimensionless>);
   return 0;
 }

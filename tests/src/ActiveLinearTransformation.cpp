@@ -15,7 +15,7 @@
 using namespace wuzp;  // NOLINT
 
 // A general linear scaling, which is not orthogonal: A^-1 != A^T.
-using Scaling = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 3, Dimensionless>;
+using Scaling = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Dimensionless>;
 
 template <typename CoordinateSystemT>
 using Covariance = Tensor<Indices<Up, Up>, Quantities<ValueMatrix<double, 3, 3>, TypeMatrix<3, 3, Area>>, CoordinateSystemT, Relative>;
@@ -74,7 +74,7 @@ TEST(TestActiveLinearTransformation, TransformWithHeterogeneousUnits) {  // NOLI
   using LengthAngle = Product<Length, Angle>::type;
   using MassLength = Product<Mass, LengthOverAngle>::type;
   using MassLength2 = Product<MassLength, LengthOverAngle>::type;
-  using PolarMap = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 2, 2, Dimensionless, LengthOverAngle, AngleOverLength,
+  using PolarMap = ActiveLinearTransformation<2, 2, ValueMatrix, double, CoordinateSystemA, Dimensionless, LengthOverAngle, AngleOverLength,
                                               Dimensionless>;
   using PolarPoint = Point<Quantities<ValueMatrix<double, 2, 1>, TypeMatrix<2, 1, Length, Angle>>, CoordinateSystemA>;
   using PolarVelocity = Vector<Quantities<ValueMatrix<double, 2, 1>, TypeMatrix<2, 1, Velocity, AngularVelocity>>, CoordinateSystemA>;
@@ -122,7 +122,7 @@ TEST(TestActiveLinearTransformation, TransformOuterProductOfVectors) {  // NOLIN
 // product (see Tensor::crossProduct()).
 TEST(TestActiveLinearTransformation, CrossProductIsAPseudovector) {  // NOLINT
   using Position = PositionVector3<ValueMatrix, double, CoordinateSystemA>;
-  using AreaVector = HomogeneousVector<3, ValueMatrix, double, Area, CoordinateSystemA>;
+  using AreaVector = HomogeneousVector<3, ValueMatrix, double, CoordinateSystemA, Area>;
   const Position lhs{1.0, 2.0, 3.0};
   const Position rhs{-1.0, 3.0, 4.0};
   const AreaVector crossProduct = lhs.crossProduct(rhs);
@@ -150,7 +150,7 @@ concept HasGetTensor = requires(const TransformationT_& transformation) { transf
 // The matrix of an active linear transformation is a linear map, a tensor with an upper and a lower index in its coordinate
 // system, if it is square: getTensor() only exists for square matrices, getQuantities() for all.
 TEST(TestActiveLinearTransformation, MatrixIsALinearMapOnlyIfSquare) {  // NOLINT
-  using NonSquare = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 2, Dimensionless>;
+  using NonSquare = ActiveLinearTransformation<3, 2, ValueMatrix, double, CoordinateSystemA, Dimensionless>;
   static_assert(!HasGetTensor<NonSquare>);
   static_assert(HasGetTensor<Scaling>);
   const NonSquare nonSquare{1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
@@ -179,8 +179,8 @@ TEST(TestActiveLinearTransformation, IsApprox) {  // NOLINT
 // The composition is the product of the matrices, and applies the right-hand side first. The units of the product follow from
 // those of the factors, e.g. a velocity gradient times a time is dimensionless.
 TEST(TestActiveLinearTransformation, Compose) {  // NOLINT
-  using FrequencyMap = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 3, Frequency>;
-  using TimeMap = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 3, Time>;
+  using FrequencyMap = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Frequency>;
+  using TimeMap = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Time>;
   const FrequencyMap frequencyMap{1.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 3.0};
   const TimeMap timeMap{0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0};
   const PositionVector3<ValueMatrix, double, CoordinateSystemA> vector{1.0, 2.0, 3.0};
@@ -191,10 +191,10 @@ TEST(TestActiveLinearTransformation, Compose) {  // NOLINT
 
 // Non-square matrices compose if their dimensions match: a map from 3 to 2 dimensions after one from 2 to 3 dimensions.
 TEST(TestActiveLinearTransformation, ComposeNonSquare) {  // NOLINT
-  using Projection = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 2, Dimensionless>;
-  using Embedding = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 2, 3, Dimensionless>;
-  using Square2 = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 2, 2, Dimensionless>;
-  using Square3 = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 3, Dimensionless>;
+  using Projection = ActiveLinearTransformation<3, 2, ValueMatrix, double, CoordinateSystemA, Dimensionless>;
+  using Embedding = ActiveLinearTransformation<2, 3, ValueMatrix, double, CoordinateSystemA, Dimensionless>;
+  using Square2 = ActiveLinearTransformation<2, 2, ValueMatrix, double, CoordinateSystemA, Dimensionless>;
+  using Square3 = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Dimensionless>;
   const Projection projection{1.0, 0.0, 0.0, 0.0, 1.0, 0.0};
   const Embedding embedding{1.0, 0.0, 0.0, 1.0, 0.0, 0.0};
   EXPECT_EQ(projection * embedding, (Square2{1.0, 0.0, 0.0, 1.0}));
@@ -253,8 +253,8 @@ TEST(TestActiveLinearTransformation, Inverse) {  // NOLINT
 
 // The units of the inverse are the inverse units of the transposed matrix (see Inverse<TypeMatrixImpl<...>>).
 TEST(TestActiveLinearTransformation, InverseOfUnits) {  // NOLINT
-  using FrequencyMap = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 3, Frequency>;
-  using TimeMap = ActiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, 3, 3, Time>;
+  using FrequencyMap = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Frequency>;
+  using TimeMap = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Time>;
   const FrequencyMap frequencyMap{2.0, 0.0, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0, 8.0};
   const TimeMap inverse = frequencyMap.inverse();
   EXPECT_TRUE(inverse.isApprox(TimeMap{0.5, 0.0, 0.0, 0.0, 0.25, 0.0, 0.0, 0.0, 0.125}, 1e-12));

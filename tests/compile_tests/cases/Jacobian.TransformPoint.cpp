@@ -13,7 +13,7 @@
 
 using namespace wuzp;  // NOLINT
 
-using JacobianBA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, 2, 2, Dimensionless, Length, Dimensionless, Length>;
+using JacobianBA = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemB, Dimensionless, Length, Dimensionless, Length>;
 using PolarPoint = Point<Quantities<ValueMatrix<double, 2, 1>, TypeMatrix<2, 1, Length, Angle>>, CoordinateSystemA>;
 
 int main() {

@@ -48,14 +48,14 @@ ValuesT_ minkowskiMetric() {
  * constructors check that the matrix preserves the metric (see isValid()), and throw std::invalid_argument if it does not, like those of
  * the rotations (see ActiveSpatialRotation). Release builds do not check. makeUnchecked() skips the check, e.g. in hot paths.
  */
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, MinkowskiCoordinateSystem FromT_,
-          MinkowskiCoordinateSystem ToT_, int DimensionV_>
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, MinkowskiCoordinateSystem FromT_,
+          MinkowskiCoordinateSystem ToT_>
   requires AnyValueMatrix<ValuesT_>
 class LorentzTransformation
-    : public PassiveTransformation<LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>, FromT_, ToT_> {
+    : public PassiveTransformation<LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>, FromT_, ToT_> {
  public:
   //! The passive linear transformation with the matrix of the Lorentz transformation, whose transformations it shares.
-  using LinearTransformationT = PassiveLinearTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_,
+  using LinearTransformationT = PassiveLinearTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_,
                                                             typename AccessUnits<AccessImplementation<ValueT_>>::Dimensionless>;
   using ValueT = ValueT_;
   using ValuesT = typename LinearTransformationT::ValuesT;
@@ -87,7 +87,7 @@ class LorentzTransformation
   //! The inverse Lorentz transformation, from To to From, whose matrix is eta Lambda^T eta = Lambda^-1: it needs no matrix inverse.
   auto inverse() const {
     const QuantitiesT metric{internal::minkowskiMetric<ValuesT>()};
-    return LorentzTransformation<ValuesT_, ValueT_, ToT_, FromT_, DimensionV_>::makeUnchecked(
+    return LorentzTransformation<DimensionV_, ValuesT_, ValueT_, ToT_, FromT_>::makeUnchecked(
         innerProduct(metric, innerProduct(quantities_.transpose(), metric)));
   }
 
@@ -103,9 +103,9 @@ class LorentzTransformation
 
   //! Whether both Lorentz transformations, which must transform between the same inertial frames, are approximately equal: their
   //! matrices are compared like the components of tensors (see Tensor::isApprox()).
-  template <template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_, typename FromOtherT_, typename ToOtherT_,
-            int DimensionOtherV_>
-  bool isApprox(const LorentzTransformation<ValuesOtherT_, ValueOtherT_, FromOtherT_, ToOtherT_, DimensionOtherV_>& other,
+  template <int DimensionOtherV_, template <typename, int, int> typename ValuesOtherT_, typename ValueOtherT_, typename FromOtherT_,
+            typename ToOtherT_>
+  bool isApprox(const LorentzTransformation<DimensionOtherV_, ValuesOtherT_, ValueOtherT_, FromOtherT_, ToOtherT_>& other,
                 const ValueT precision = Precision<ValueT>::value()) const {
     static_assert(internal::SameFrames<LorentzTransformation, std::remove_cvref_t<decltype(other)>>::value);
     return quantities_.isApprox(other.getQuantities(), precision);
@@ -121,73 +121,74 @@ class LorentzTransformation
 
 namespace internal {
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionV_>
-struct IsChangeOfBasis<LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>> : std::true_type {};
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
+struct IsChangeOfBasis<LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>> : std::true_type {};
 
 }  // namespace internal
 
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
-using LorentzTransformation2 = LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, 2>;
+using LorentzTransformation2 = LorentzTransformation<2, ValuesT_, ValueT_, FromT_, ToT_>;
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
-using LorentzTransformation3 = LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, 3>;
+using LorentzTransformation3 = LorentzTransformation<3, ValuesT_, ValueT_, FromT_, ToT_>;
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
-using LorentzTransformation4 = LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, 4>;
+using LorentzTransformation4 = LorentzTransformation<4, ValuesT_, ValueT_, FromT_, ToT_>;
 
 // A Lorentz transformation transforms tensors like the passive linear transformation with its matrix, but with eta Lambda^T eta
 // as the inverse, e.g. for covectors.
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionV_,
-          typename Object>
-struct TransformationTraits<LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>, Object>
-    : TransformationTraits<typename LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>::LinearTransformationT, Object> {};
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_,
+          typename ObjectT_>
+struct TransformationTraits<LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>, ObjectT_>
+    : TransformationTraits<typename LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>::LinearTransformationT, ObjectT_> {
+};
 
 // The composition X_AB * X_BC = X_AC of two Lorentz transformations is the Lorentz transformation Lambda_AB Lambda_BC.
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionRhsV_>
-struct CompositionTraits<LorentzTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>,
-                         LorentzTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>> {
-  static auto compose(const LorentzTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>& lhs,
-                      const LorentzTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>& rhs) {
-    return LorentzTransformation<ValuesLhsT_, ValueLhsT_, FromRhsT_, ToLhsT_, DimensionLhsV_>::makeUnchecked(
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_>
+struct CompositionTraits<LorentzTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>,
+                         LorentzTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>> {
+  static auto compose(const LorentzTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>& lhs,
+                      const LorentzTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>& rhs) {
+    return LorentzTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromRhsT_, ToLhsT_>::makeUnchecked(
         innerProduct(lhs.getQuantities(), rhs.getQuantities()));
   }
 };
 
 // A Lorentz transformation is a linear transformation: its compositions with linear transformations are those of the linear
 // transformation with its matrix, the products of the matrices.
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionRhsV_,
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_,
           typename... UnitsRhsT_>
-struct CompositionTraits<LorentzTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>,
-                         PassiveLinearTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_, UnitsRhsT_...>>
-    : CompositionTraits<typename LorentzTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>::LinearTransformationT,
-                        PassiveLinearTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_, UnitsRhsT_...>> {};
+struct CompositionTraits<LorentzTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>,
+                         PassiveLinearTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>>
+    : CompositionTraits<typename LorentzTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>::LinearTransformationT,
+                        PassiveLinearTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, UnitsRhsT_...>> {};
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          typename... UnitsLhsT_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_,
-          typename ToRhsT_, int DimensionRhsV_>
-struct CompositionTraits<PassiveLinearTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_, UnitsLhsT_...>,
-                         LorentzTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>>
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          typename... UnitsLhsT_, int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_,
+          typename FromRhsT_, typename ToRhsT_>
+struct CompositionTraits<PassiveLinearTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
+                         LorentzTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>>
     : CompositionTraits<
-          PassiveLinearTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_, UnitsLhsT_...>,
-          typename LorentzTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>::LinearTransformationT> {};
+          PassiveLinearTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, UnitsLhsT_...>,
+          typename LorentzTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>::LinearTransformationT> {};
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionRhsV_>
-bool operator==(const LorentzTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>& lhs,
-                const LorentzTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>& rhs) {
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_>
+bool operator==(const LorentzTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>& lhs,
+                const LorentzTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>& rhs) {
   static_assert(internal::SameFrames<std::remove_cvref_t<decltype(lhs)>, std::remove_cvref_t<decltype(rhs)>>::value);
   return lhs.getQuantities() == rhs.getQuantities();
 }
 
-template <template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_, int DimensionLhsV_,
-          template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_, int DimensionRhsV_>
-bool operator!=(const LorentzTransformation<ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_, DimensionLhsV_>& lhs,
-                const LorentzTransformation<ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_, DimensionRhsV_>& rhs) {
+template <int DimensionLhsV_, template <typename, int, int> typename ValuesLhsT_, typename ValueLhsT_, typename FromLhsT_, typename ToLhsT_,
+          int DimensionRhsV_, template <typename, int, int> typename ValuesRhsT_, typename ValueRhsT_, typename FromRhsT_, typename ToRhsT_>
+bool operator!=(const LorentzTransformation<DimensionLhsV_, ValuesLhsT_, ValueLhsT_, FromLhsT_, ToLhsT_>& lhs,
+                const LorentzTransformation<DimensionRhsV_, ValuesRhsT_, ValueRhsT_, FromRhsT_, ToRhsT_>& rhs) {
   return !(lhs == rhs);
 }
 
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionV_>
-std::ostream& operator<<(std::ostream& lhs, const LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>& rhs) {
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
+std::ostream& operator<<(std::ostream& lhs, const LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>& rhs) {
   lhs << rhs.getQuantities();
   return lhs;
 }
@@ -234,10 +235,10 @@ auto getInvariant(const Vector<QuantitiesT_, CoordinateSystemT_>& vector) {
  * @throws std::invalid_argument If the magnitude of the velocity is not smaller than the speed of light, for which there is no
  * Lorentz boost (the Lorentz factor is infinite or not real).
  */
-template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_, int DimensionV_>
-LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_> createBoostMatrix(
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
+LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_> createBoostMatrix(
     const VelocityVector<DimensionV_ - 1, ValuesT_, ValueT_, FromT_>& velocity) {
-  using QuantitiesT = typename LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>::QuantitiesT;
+  using QuantitiesT = typename LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>::QuantitiesT;
   using QuantityT = Quantity<ValuesT_<ValueT_, 1, 1>, typename AccessUnits<AccessImplementation<ValueT_>>::Dimensionless>;
   // The velocity is expressed in From, a Minkowski coordinate system, in which squaredNorm() of a vector is rejected. The spatial
   // part of the Minkowski metric is -I, so the squared magnitude of the velocity is the squared norm of its components.
@@ -277,7 +278,7 @@ LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_> createBoostM
   }
   // The boost preserves the metric by construction: it is not checked, which would fail for Lorentz factors so large that the
   // rounding errors of gamma^2 exceed the tolerance.
-  return LorentzTransformation<ValuesT_, ValueT_, FromT_, ToT_, DimensionV_>::makeUnchecked(std::move(quantities));
+  return LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>::makeUnchecked(std::move(quantities));
 }
 
 }  // namespace wuzp

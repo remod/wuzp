@@ -13,8 +13,8 @@
 
 using namespace wuzp;  // NOLINT
 
-using ScalingCB = PassiveLinearTransformation<ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, 2, Dimensionless>;
-using JacobianDA = Jacobian<ValueMatrix, double, CoordinateSystemA, CoordinateSystemD, 2, 2, Dimensionless>;
+using ScalingCB = PassiveLinearTransformation<2, ValueMatrix, double, CoordinateSystemB, CoordinateSystemC, Dimensionless>;
+using JacobianDA = Jacobian<2, 2, ValueMatrix, double, CoordinateSystemA, CoordinateSystemD, Dimensionless>;
 
 int main() {
   const ScalingCB scalingCB{2.0, 0.0, 0.0, 2.0};

@@ -10,7 +10,7 @@
 #include "spatial_vector_types.hpp"
 
 int main() {
-  const wuzp::PassiveProperRigidTransformation3<ValueMatrix, CoordinateSystemA, CoordinateSystemB, double> transformation{};
+  const wuzp::PassiveProperRigidTransformation3<ValueMatrix, double, CoordinateSystemA, CoordinateSystemB> transformation{};
   const SpatialVelocityD<CoordinateSystemC, CoordinateSystemD, PointP, CoordinateSystemA> velocity{AngularVelocityInA{0.0, 0.0, 1.0},
                                                                                                    VelocityInA{1.0, 0.0, 0.0}};
   [[maybe_unused]] const auto mapped = wuzp::adjoint(transformation, velocity);

@@ -9,13 +9,13 @@ namespace wuzp {
 
 //! The passive proper rigid transformation of a rotation and a spatial translation from From to To, which first rotates, then
 //! translates: p -> R p + t (see PassiveProperRigidTransformationTemplate).
-template <template <typename, int, int> typename ValuesT_, int DimensionV_, typename FromT_, typename ToT_, typename ValueT_>
+template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using PassiveProperRigidTransformation = PassiveProperRigidTransformationTemplate<
-    FromT_, ToT_, PassiveSpatialRotation<ValuesT_, ValueT_, FromT_, internal::Intermediate<FromT_, ToT_>, DimensionV_>,
-    PassiveSpatialTranslation<ValuesT_, DimensionV_, ValueT_, internal::Intermediate<FromT_, ToT_>, ToT_>>;
-template <template <typename, int, int> typename ValuesT_, typename FromT_, typename ToT_, typename ValueT_>
-using PassiveProperRigidTransformation2 = PassiveProperRigidTransformation<ValuesT_, 2, FromT_, ToT_, ValueT_>;
-template <template <typename, int, int> typename ValuesT_, typename FromT_, typename ToT_, typename ValueT_>
-using PassiveProperRigidTransformation3 = PassiveProperRigidTransformation<ValuesT_, 3, FromT_, ToT_, ValueT_>;
+    FromT_, ToT_, PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromT_, internal::Intermediate<FromT_, ToT_>>,
+    PassiveSpatialTranslation<DimensionV_, ValuesT_, ValueT_, internal::Intermediate<FromT_, ToT_>, ToT_>>;
+template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
+using PassiveProperRigidTransformation2 = PassiveProperRigidTransformation<2, ValuesT_, ValueT_, FromT_, ToT_>;
+template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
+using PassiveProperRigidTransformation3 = PassiveProperRigidTransformation<3, ValuesT_, ValueT_, FromT_, ToT_>;
 
 }  // namespace wuzp

@@ -16,7 +16,7 @@ A **passive** transformation from `From` to `To` expresses the objects of `From`
 
 ```cpp
 template <typename From, typename To>
-using RigidTransformation = wuzp::PassiveProperRigidTransformation3<wuzp_eigen::ValueMatrix, From, To, double>;
+using RigidTransformation = wuzp::PassiveProperRigidTransformation3<wuzp_eigen::ValueMatrix, double, From, To>;
 using TransformationFromAToB = RigidTransformation<CoordinateSystemA, CoordinateSystemB>;
 
 const TransformationFromAToB::Rotation rotation{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};  // B is A rotated by pi/2 around x.

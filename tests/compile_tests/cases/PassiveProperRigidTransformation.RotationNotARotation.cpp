@@ -14,7 +14,7 @@
 using namespace wuzp;  // NOLINT
 
 using Intermediate = wuzp::internal::Intermediate<CoordinateSystemA, CoordinateSystemB>;
-using LinearTransformation = PassiveLinearTransformation<ValueMatrix, double, CoordinateSystemA, Intermediate, 3, Dimensionless>;
+using LinearTransformation = PassiveLinearTransformation<3, ValueMatrix, double, CoordinateSystemA, Intermediate, Dimensionless>;
 using Translation = PassiveSpatialTranslation3<ValueMatrix, double, Intermediate, CoordinateSystemB>;
 
 int main() {
