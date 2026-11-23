@@ -17,7 +17,10 @@ Every feature works with every combination of a units and a value matrix backend
 
 **Units.**
 *wuzp*'s own units need no dependency and are the default.
-Use Boost.Units or mp-units if your code already uses them: the units of *wuzp* then wrap the units of that library, e.g. `wuzp_boost::Length` is `wuzp::Unit<boost::units::si::length>`.
+Use Boost.Units or mp-units if your code already uses them: the units of *wuzp* then wrap the units of that library, e.g. `wuzp_boost::Length` is `wuzp::Unit<boost::units::si::length>`, and `<wuzp_boost/conversions.hpp>` and `<wuzp_mp_units/conversions.hpp>` convert the quantities of that library, in any of its units, e.g. degrees, from and into those of *wuzp* (see [Non-coherent units at the boundary](concepts/units.md#non-coherent-units-at-the-boundary)).
+Like the constructors, `fromQuantity()` rejects a quantity whose value would narrow into the value type of the target, e.g. a quantity of `double` values into a target of `float` values.
+These quantities are differences, also in a unit with an offset, e.g. a temperature difference in `°C`: absolute values in such units, mp-units' quantity points and Boost.Units' `absolute<>` quantities, are not converted, but converted by your code into the quantities from the origin that *wuzp* means, e.g. absolute zero.
+For the same reason, `toQuantity()` takes a `wuzp::Quantity`, not a tensor: converting a point into a difference would lose that it is a point, so its components are converted explicitly, e.g. `toQuantity(timePoint.getQuantity(), si::minute)`, while `fromQuantity()` builds any tensor of a single element, also a point, whose type states what the difference means, e.g. a time point that far from its epoch.
 mp-units needs newer compilers (GCC 12 or Clang 16, but not 19), and is tested on Linux only.
 
 A program uses exactly one units backend: using two of them, also in different translation units, violates the [one definition rule](https://en.cppreference.com/w/cpp/language/definition#One_Definition_Rule).

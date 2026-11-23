@@ -108,6 +108,8 @@ A units backend:
   E.g. `wuzp_mp_units` normalizes the named units of mp-units, such as `si::newton`, to the units built from the base units.
 * Specializes `AccessUnits<AccessImplementation<ValueT_>>` for every arithmetic value type with the units that the core and its aliases use, e.g. `Length` and `Force`, in which angles are dimensionless and torque is the unit of energy (see "Angles are dimensionless" in [DESIGN.md](DESIGN.md#angles-are-dimensionless)).
   A program uses exactly one units backend, since the specializations of `AccessUnits` of two backends would be the same.
+* Needs no scales: the scales of the core, e.g. `wuzp::scales::degree`, select their units by the names of `UnitSystem`, so they work with every units backend.
+  A backend of a units library whose quantities have other units, e.g. degrees, may convert them from and into the quantities of *wuzp* with the conversions of that library, like `fromQuantity()` and `toQuantity()` in `wuzp_mp_units/conversions.hpp` and `wuzp_boost/conversions.hpp` (see "Coherent units inside, conversions at the boundary" in [DESIGN.md](DESIGN.md#coherent-units-inside-conversions-at-the-boundary)).
 
 ### Checking a backend
 

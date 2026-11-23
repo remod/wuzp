@@ -30,7 +30,10 @@ At the gimbal lock of Euler angles, their derivatives are not defined, and the r
 `pseudoInverse()` only takes matrices of full rank, and rejects units for which the pseudo-inverse would depend on the choice of units: use a weighted pseudo-inverse for them.
 
 **Unit conversions.**
-*wuzp* does not convert units: quantities with different units, e.g. `m` and `km`, cannot be added.
+*wuzp* only uses coherent SI units inside, e.g. `m` and `rad`, not `km` or degrees, so that sums and matrix products need no factors: values in other units are converted where they enter and leave, with `wuzp::fromUnit()` and `wuzp::toUnit()` and a scale, e.g. `wuzp::scales::degree`, or with the conversions of mp-units and Boost.Units (see [Non-coherent units at the boundary](concepts/units.md#non-coherent-units-at-the-boundary)).
+A scale converts values that all have its unit, with floating-point values, and only multiplies, so units with an offset, e.g. the degree Celsius, are not supported.
+`fromQuantity()` of mp-units and Boost.Units converts quantities, i.e. differences, so a quantity in `°C` converts as a temperature difference: absolute values in units with an offset, mp-units' quantity points and Boost.Units' `absolute<>` quantities, are converted by your code.
+Since angles are dimensionless, `Hz` and `rad/s` are the same unit, so the conversions cannot catch a missing factor of `2π`, e.g. `wuzp::scales::revolutionPerMinute` converts into an angular velocity in `rad/s`, also into a quantity meant as a frequency.
 With mp-units, `wuzp_mp_units::UnitType` accepts named units such as `si::newton`, but only coherent SI units, e.g. not kilometres, grams or degrees.
 
 **Expressions of the value matrix libraries.**

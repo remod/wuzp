@@ -1,8 +1,9 @@
 // wuzp-expect: error
 // wuzp-requires: units=mp_units
-// wuzp-static-assert: Only coherent SI units are supported, e\.g\. m, kg and rad but not km, g or deg: wuzp does not convert units\.
+// wuzp-static-assert: Only coherent SI units are supported, e\.g\. m, kg and rad but not km, g or deg: convert quantities in other units with wuzp_mp_units::fromQuantity and toQuantity\.
 
-// wuzp has no unit conversions, so the mp-units adapter rejects units that are not coherent SI units, e.g. km (#65).
+// wuzp only uses coherent SI units inside, so the mp-units adapter rejects units that are not coherent SI units, e.g. km (#65),
+// whose quantities are converted at the boundary instead (#89).
 
 #include "wuzp_mp_units/Unit.hpp"
 

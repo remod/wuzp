@@ -83,6 +83,7 @@ add_executable(wuzp_tests
     src/Quantity.cpp
     src/Quantities.cpp
     src/Tensor.cpp
+    src/Scale.cpp
     src/ValueMatrixBackends.cpp
     src/Transformation.cpp
     src/ActiveLinearTransformation.cpp

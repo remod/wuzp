@@ -128,6 +128,46 @@ The price, the known risks of treating angles as quantities with the unit one:
 * Torque cannot be told apart from energy, both `N m`, although "the joule is never used for expressing torque" (section 2.3.4).
 * `sin()`, `cos()` and `tan()` take any dimensionless quantity, e.g. also a ratio of two lengths, not only an angle, and `asin()`, `acos()`, `atan()` and `atan2()` return dimensionless quantities, which only their meaning makes angles.
 
+### Coherent units inside, conversions at the boundary
+
+Encoders, IMUs and CAD files deliver values in degrees, degrees per second, millimetres or revolutions per minute, which had no checked way into *wuzp*: code converted degrees by hand, with `pi / 180` ([#89](https://github.com/remod/wuzp/issues/89)).
+
+Options:
+
+1. Units that are not coherent inside, e.g. quantities in `mm` or degrees, like the quantities of mp-units and Boost.Units.
+1. Coherent SI units inside, and conversions where values enter and leave.
+
+Decision: 2.
+Every element of quantities has its unit as a type, and with coherent units, "equations between the numerical values of quantities take exactly the same form as the equations between the quantities themselves" ([SI Brochure](https://www.bipm.org/en/publications/si-brochure), 9th edition, section 2.3.4).
+So the values of sums and matrix products need no factors: the checks cost nothing at run time, and the linear algebra is that of the value matrix backend, without hidden multiplications or rounding.
+With option 1, a matrix product of elements in different scales, e.g. `m` and `mm`, would need a factor per summand at run time, which the kernels of Eigen and Blitz++ cannot apply, and so would mp-units and Boost.Units, which convert between the scales of a unit with a multiplication at run time.
+Conversions at the boundary happen once per value, and are visible in the code.
+
+* A *scale* (`wuzp/core/Scale.hpp`) is a coherent unit and a factor, a `std::ratio`, times π or not, e.g. `π/180` and `Angle` for the degree.
+  It selects its unit by its name in `UnitSystem` with a *unit selector*, an alias template, e.g. `scales::AngleOf`, so that one set of scales works with every units backend, also the archetype, and the units backends contain no factors.
+  The SI prefixes are the `std::ratio`s of the same names, e.g. `std::milli`, so the core lists only the scales that robotics uses most (YAGNI): `degree`, `turn`, `degreePerSecond`, `revolutionPerMinute`, `millimetre`, `centimetre`, `kilometre`, `gram`, `minute`, `hour` and `kilometrePerHour`.
+  Users declare others like them, with the public unit selectors of all units of `UnitSystem` in `wuzp::scales`, e.g. the micrometre as `Scale<scales::LengthOf, std::micro>`, without writing a selector or naming internals.
+  They are in the namespace `wuzp::scales`, so that `using namespace wuzp;` does not bring their common names into scope, where local variables of the same names, e.g. `hour`, would hide them, which Clang's `-Wshadow` reports.
+* `fromUnit<TargetT>(values, scale)` builds quantities or a tensor of any size and value matrix backend from a value or the value matrix of the values in the scale, and `toUnit(object, scale)` returns the values in the scale, a value for a single element and the value matrix of the backend otherwise.
+  Every element must have the unit of the scale, which a `static_assert` checks ("Units do not match: ..."): a vector of different units, e.g. a pose in millimetres and degrees, is built from its converted quantities.
+* The conversions need floating-point values: the factors are not integers in general, e.g. `π/180`, and integer values would be truncated.
+  A factor is a numerator, the numerator of the `std::ratio`, times `π` or not, and a denominator, that of the `std::ratio`: `fromUnit()` computes `value * numerator / denominator`, and `toUnit()` computes `value * denominator / numerator`.
+  So a conversion whose numerator or denominator is one, and the other one exact in the value type, rounds once and is correctly rounded, e.g. `1500 mm` is exactly `1.5 m`, which multiplying by the rounded factor `0.001` is not for every value.
+  This holds for the SI prefixes up to `10^22` with `double` and `10^10` with `float`, whose powers of 10 are exact, but not for the factors with `π`, which is rounded itself.
+* `revolutionPerMinute` converts into an angular velocity, `2π/60 rad/s` per revolution per minute, not into a rotational frequency in `Hz`.
+  Angles are dimensionless (see [Angles are dimensionless](#angles-are-dimensionless)), so `Hz` and `rad/s` are the same unit, and the types cannot catch a confusion of the two: `fromUnit<QuantityD<Frequency>>(60.0, scales::revolutionPerMinute)` compiles and is `2π`, not `1 Hz`, and `fromQuantity()` converts `60 Hz` of mp-units or Boost.Units into `60 rad/s`.
+  This is the price of the decision on angles, which the documentation of the scale and of the conversions states.
+* A scale only multiplies: units with an offset, e.g. the degree Celsius, are not scales.
+* The backends of mp-units and Boost.Units convert the quantities of their libraries, in any of their units, with the conversions of these libraries, so that code that uses them keeps its units at the boundary: `fromQuantity<TargetT>(quantity)` and `toQuantity(quantity, unit)` in `wuzp_mp_units/conversions.hpp` and `wuzp_boost/conversions.hpp`.
+  They take single quantities: `fromQuantity()` rejects targets with more than one element with a `static_assert`, rather than checking only the unit of the first one, and vectors are built with `fromUnit()` or from their converted quantities (YAGNI: no conversion of one quantity of the library per element).
+  They convert in the common type of the values of the quantity and of the target, so that a quantity of `float` values converts into `double` values in `double` precision.
+  The quantities of both libraries are differences, so a quantity in a unit with an offset converts as a difference, e.g. a temperature difference of `20 °C` into `20 K`.
+  An absolute value in such a unit, a quantity point of mp-units or a quantity of an `absolute<>` unit of Boost.Units, does not compile with `fromQuantity()`: the target may mean another origin, e.g. absolute zero, so the user converts it.
+  mp-units converts with `numerical_value_in()` into the unit of *wuzp*, and with the explicit conversion of its quantities from it.
+  Boost.Units treats the plane angle as a dimension of its own, so its quantities are converted into and from the SI unit of their dimension, e.g. the radian for degrees, and compared with the unit of *wuzp* without the plane angle.
+  Boost.Units converts degrees with `2π` rounded to `6.28318530718` (`boost/units/base_units/angle/degree.hpp`), which is accurate to a relative `1e-13`.
+  These conversions need floating-point values too, like those of the core: Boost.Units would truncate integers.
+
 ### Constraints on template parameters
 
 Template parameters used to be unconstrained: a test passed a `TypeMatrix` of coordinate systems as the coordinate system of a tensor by accident, and it compiled.
@@ -307,6 +347,7 @@ The matrix inverse is rejected instead, since a truncated inverse does not inver
   `std::range_error` is the exception of the standard library for results that the destination type cannot represent, and `std::pow` reports a range error for results that overflow ([`std::pow`](https://en.cppreference.com/w/cpp/numeric/math/pow#Error_handling)).
 * The trigonometric functions, their inverses, `exp()` and `log()` reject integer values with a `static_assert`: their results, e.g. a sine or an angle in radians, are mostly small numbers, of which truncation leaves little.
   `sqrt()`, `cbrt()` and `hypot()` are truncated, like the norm and `pow()`, and `abs()`, `min()` and `max()` are exact (see [Functions of quantities](#functions-of-quantities)).
+* The conversions between units, `fromUnit()` and `toUnit()` and those of mp-units and Boost.Units, reject integer values with a `static_assert`: their factors are not integers in general, e.g. `π/180`, and `1500 mm` would be truncated to `1 m` (see [Coherent units inside, conversions at the boundary](#coherent-units-inside-conversions-at-the-boundary)).
 
 ### Composition and inverse of transformations
 

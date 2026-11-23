@@ -23,7 +23,7 @@ using MassLength = wuzp::Product<wuzp_units::Mass, wuzp_units::Length>::type;  /
 using LengthPerAngle = wuzp::Division<wuzp_units::Length, wuzp_units::Angle>::type;
 ```
 
-*wuzp* checks units, it does not convert them: a quantity has the coherent SI unit of its dimension, e.g. `m`, so quantities in `m` and `km` cannot be mixed.
+A quantity has the coherent SI unit of its dimension, e.g. `m` and not `km`: *wuzp* checks units, but never converts them inside, and values in other units are converted where they enter and leave (see [Non-coherent units at the boundary](#non-coherent-units-at-the-boundary)).
 With mp-units, `wuzp_mp_units::UnitType<mp_units::si::newton>` accepts named units, but only coherent SI units.
 
 **Angles are dimensionless**, with every units backend, like the SI treats them ([SI Brochure](https://www.bipm.org/en/publications/si-brochure), 9th edition, section 2.3.3): the angular velocity is `1/s` and the torque `N m`, so `v + ω × r` compiles without dividing by a radian, and code written for one units backend compiles with the others.
@@ -45,6 +45,62 @@ using MassMatrixQuantities = wuzp::Quantities<wuzp_eigen::ValueMatrix<double, 3,
 `TypeMatrix<Rows, Cols, Unit>` with a single unit gives all elements the same unit.
 A matrix product requires all summands of an element to have the same unit, which holds for the matrices of linear maps, whose units have the form `M_ij = a_i / b_j` (Hart, [Multidimensional Analysis](https://doi.org/10.1007/978-1-4612-4208-6), 1995).
 The inverse of such a matrix has the units `b_i / a_j`, and `inverse()` and `determinant()` reject matrices whose units do not have this form.
+
+## Non-coherent units at the boundary
+
+Encoders, IMUs and CAD files deliver values in degrees, degrees per second or millimetres.
+`wuzp::fromUnit()` converts them into quantities or tensors, of any size and value matrix backend, and `wuzp::toUnit()` converts them back, with a *scale* of `<wuzp/core/Scale.hpp>`, which names a coherent unit and the factor to it, e.g. `π/180` and `Angle` for the degree:
+
+```cpp
+using AngularVelocity = wuzp::AngularVelocityVector3<wuzp_eigen::ValueMatrix, double, ImuFrame>;
+using Angle = wuzp_eigen::QuantityD<wuzp_units::Angle>;
+
+const wuzp_eigen::ValueVectorD<3> gyroscope{90.0, 0.0, -45.0};  // deg/s
+const AngularVelocity angularVelocity = wuzp::fromUnit<AngularVelocity>(gyroscope, wuzp::scales::degreePerSecond);  // rad/s
+const Angle joint = wuzp::fromUnit<Angle>(30.0, wuzp::scales::degree);                                               // rad
+const double jointInDegrees = wuzp::toUnit(joint, wuzp::scales::degree);                                             // ≈ 30
+
+using Length = wuzp_eigen::QuantityD<wuzp_units::Length>;
+constexpr wuzp::Scale<wuzp::scales::LengthOf, std::micro> micrometre{};  // a scale of your own, with an SI prefix
+const Length thickness = wuzp::fromUnit<Length>(250.0, micrometre);   // 0.00025 m
+// wuzp::fromUnit<Length>(30.0, wuzp::scales::degree);  // Error: Units do not match: ...
+```
+
+* The scales in `wuzp::scales` are `degree`, `turn`, `degreePerSecond`, `revolutionPerMinute`, `millimetre`, `centimetre`, `kilometre`, `gram`, `minute`, `hour` and `kilometrePerHour`, and work with every units backend.
+  Others are declared like them, with a unit selector of `wuzp::scales`, which selects a unit by its name, e.g. `LengthOf` or `VolumeOf`, and a `std::ratio`, e.g. an SI prefix, like `micrometre` above (see `wuzp::Scale`).
+* Every element must have the coherent unit of the scale, which is checked at compile time: a vector with different units, e.g. a pose in millimetres and degrees, is built from its converted quantities.
+* The values must be floating-point values, since the factors are not integers in general.
+  A factor is a numerator, a `std::ratio`'s numerator, times `π` for the angles, and a denominator, the `std::ratio`'s denominator: `fromUnit()` computes `value * numerator / denominator`, and `toUnit()` computes `value * denominator / numerator`.
+  So a conversion whose numerator or denominator is one, and the other one exact in the value type, is correctly rounded, e.g. `1500 mm` is exactly `1.5 m`: this holds for the SI prefixes up to `10^22` with `double` and `10^10` with `float`, but not for the factors with `π`, which is rounded itself.
+* A scale only multiplies: units with an offset, e.g. the degree Celsius, are not scales.
+
+**Revolutions per minute are an angular velocity, not a frequency.**
+Angles are dimensionless in *wuzp* (see [Units](#units)), so `Hz` and `rad/s` are the same unit, `1/s`, and the types cannot catch the factor of `2π` between a frequency and an angular velocity, which the SI Brochure warns about (section 2.3.4).
+`revolutionPerMinute` converts into an angular velocity, `2π/60 rad/s` per revolution per minute: `wuzp::fromUnit<QuantityD<Frequency>>(60.0, wuzp::scales::revolutionPerMinute)` compiles, but is `2π ≈ 6.28`, not `1 Hz`.
+Likewise, `fromQuantity()` (see below) converts a quantity of mp-units or Boost.Units in `Hz` into an angular velocity of the same value in `rad/s`, e.g. `60 Hz` into `60 rad/s`, not `2π · 60 rad/s`.
+
+**mp-units and Boost.Units** convert their own quantities, in any of their units, so that code that uses them keeps its units at the boundary: `<wuzp_mp_units/conversions.hpp>` and `<wuzp_boost/conversions.hpp>` define `fromQuantity()` and `toQuantity()` for single quantities, which convert with mp-units' `numerical_value_in()` and Boost.Units' conversions, in the common type of the values of both, e.g. in `double` for a quantity of `float` values and a target of `double` values, and reject a quantity whose values would narrow into the target's, e.g. `double` values into `float` values, like the constructors do:
+
+```cpp
+namespace si = mp_units::si;
+using Angle = wuzp_eigen::QuantityD<wuzp_mp_units::Angle>;
+
+const Angle joint = wuzp_mp_units::fromQuantity<Angle>(30.0 * si::degree);                               // rad
+const mp_units::quantity<si::degree, double> jointInDegrees = wuzp_mp_units::toQuantity(joint, si::degree);  // ≈ 30°
+```
+
+* `fromQuantity()` builds quantities or a tensor of a single element: a vector is built with `fromUnit()`, or from its converted quantities.
+* The quantities of mp-units and Boost.Units are differences, so a quantity in a unit with an offset converts as a difference, e.g. a temperature difference of `20 °C` into one of `20 K`.
+  An absolute value in such a unit, e.g. a temperature of `20 °C`, is a quantity point of mp-units or a quantity of an `absolute<>` unit of Boost.Units, which `fromQuantity()` does not take: convert it into the quantity from the origin that the target means first, e.g. with mp-units' `point.quantity_from(mp_units::si::absolute_zero)` for a temperature from absolute zero.
+* Boost.Units converts degrees with `2π` rounded to `6.28318530718`, so its angles in degrees are accurate to about `1e-13`, relatively; `wuzp::scales::degree` uses `π` in the precision of the value type.
+
+### Why only coherent units inside
+
+Every element of quantities has its unit as a type, and with coherent units, "equations between the numerical values of quantities take exactly the same form as the equations between the quantities themselves" ([SI Brochure](https://www.bipm.org/en/publications/si-brochure), 9th edition, section 2.3.4).
+So the values of a sum or of a matrix product are the sum or the matrix product of the values, without factors: the checks of the units cost nothing at run time, and the linear algebra is that of Eigen or Blitz++, without hidden multiplications or rounding.
+If an element could be in `mm` and another in `m`, every sum and every matrix product would have to scale its summands at run time, by a factor per summand that the kernels of the linear algebra libraries cannot apply.
+mp-units and Boost.Units would need these factors too: they convert between the scales of a unit with a multiplication at run time.
+So *wuzp* converts where values enter and leave, once per value and visibly in the code, rather than inside every operation (see the [design notes](https://github.com/remod/wuzp/blob/master/DESIGN.md#coherent-units-inside-conversions-at-the-boundary)).
 
 ## Functions of quantities
 

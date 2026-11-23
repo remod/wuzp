@@ -11,6 +11,7 @@
 #include "wuzp/core/Quantities.hpp"
 #include "wuzp/core/Quantity.hpp"
 #include "wuzp/core/Rational.hpp"
+#include "wuzp/core/Scale.hpp"
 #include "wuzp/core/Tensor.hpp"
 #include "wuzp/core/Type.hpp"
 #include "wuzp/core/TypeMatrix.hpp"

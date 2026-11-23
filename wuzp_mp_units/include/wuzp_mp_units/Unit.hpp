@@ -73,8 +73,8 @@ consteval auto coherentUnit(ReferenceT_ reference) {
  *
  * The canonical unit of mp-units is a reference unit built from the base units, with the gram rather than the kilogram, and a
  * magnitude (see get_canonical_unit() and derived_unit in mp-units' framework/unit.h). The coherent SI unit has the same
- * reference unit with the kilogram instead of the gram. Units with another magnitude, e.g. km, g or deg, are rejected: wuzp does
- * not convert units.
+ * reference unit with the kilogram instead of the gram. Units with another magnitude, e.g. km, g or deg, are rejected: wuzp only
+ * uses coherent units inside, and converts quantities in other units at the boundary (see wuzp_mp_units/conversions.hpp).
  */
 template <typename UnitT_>
 struct Normalize {
@@ -82,7 +82,8 @@ struct Normalize {
   static constexpr auto canonical = mp_units::get_canonical_unit(UnitT_{});
   static constexpr auto coherent = coherentUnit(canonical.reference_unit);
   static_assert(mp_units::get_canonical_unit(coherent).mag == canonical.mag,
-                "Only coherent SI units are supported, e.g. m, kg and rad but not km, g or deg: wuzp does not convert units.");
+                "Only coherent SI units are supported, e.g. m, kg and rad but not km, g or deg: convert quantities in other units "
+                "with wuzp_mp_units::fromQuantity and toQuantity.");
 
  public:
   using type = std::remove_cvref_t<decltype(coherent)>;

@@ -117,6 +117,11 @@ class Tensor;
 template <typename T>
 concept AnyTensor = IsSpecialization<T, Tensor>::value;
 
+//! Any quantity matrix or tensor, e.g. the objects whose values are converted from and into other units at the boundary (see
+//! fromUnit() and toUnit() in Scale.hpp).
+template <typename T>
+concept AnyQuantitiesOrTensor = AnyQuantities<T> || AnyTensor<T>;
+
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The backend interface
 // ---------------------------------------------------------------------------------------------------------------------------------
