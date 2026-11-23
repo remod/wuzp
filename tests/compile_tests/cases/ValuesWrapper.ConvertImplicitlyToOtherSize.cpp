@@ -1,9 +1,11 @@
 // wuzp-expect: error
 // wuzp-error(compiler=gnu|clang|appleclang): (no viable )?conversion from
 // wuzp-error(compiler=msvc): cannot convert from
+// wuzp-note(compiler=clang|appleclang): because '([a-z_]+::)*RowsMatch<
 
 // Values of another size do not convert implicitly, so that type traits such as std::is_convertible report the conversion as
-// invalid (#70). Direct initialization explains why it fails (ValuesWrapper.ConvertRowsMismatch).
+// invalid (#70). Direct initialization explains why it fails (ValuesWrapper.ConvertRowsMismatch), and Clang's notes name the
+// failed check, GCC prints none (#90).
 
 #include "ValueMatrix.hpp"
 

@@ -1,5 +1,5 @@
 // wuzp-expect: error
-// wuzp-static-assert: A Jacobian pushes forward vectors and tensors with two upper indices\. Use pullback\(\) for covectors and tensors with two lower indices\.
+// wuzp-static-assert: A Jacobian pushes forward vectors and tensors with two upper indices from From to To\. Use pullback\(\) for covectors and tensors with two lower indices, which it pulls back from To to From\.
 
 // The indices of a mixed tensor, e.g. a velocity gradient, would have to be mapped in opposite directions: the upper one pushed
 // forward from From to To, the lower one pulled back from To to From. Transforming it from From to To, J T J^-1, would need the

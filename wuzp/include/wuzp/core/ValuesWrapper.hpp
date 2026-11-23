@@ -12,6 +12,26 @@
 
 namespace wuzp {
 
+namespace internal {
+
+// The checks of a conversion of values into the values ValuesT_. A conversion that passes them is implicit, e.g. of an
+// unevaluated sum into a value matrix, and the others are explicit, so that type traits such as std::is_convertible report them
+// as invalid and overloads such as f(VectorInA) and f(VectorInB) are not ambiguous, and a direct initialization fails with the
+// static_assert of the failed check. They are concepts, and the definition of ConvertsImplicitlyToValues, the concept that the
+// implicit converting constructor requires, lists them: Clang's notes of a failed copy initialization expand it into them, so
+// that they name the failed check, e.g. "because 'RowsMatch<...>' evaluated to false" (see "Invalid conversions are explicit" in
+// DESIGN.md).
+template <typename ValuesT_, typename ValuesOtherT_>
+concept RowsMatch = Rows<typename ValuesT_::MatrixSizeT>::value == Rows<typename ValuesOtherT_::MatrixSizeT>::value;
+template <typename ValuesT_, typename ValuesOtherT_>
+concept ColsMatch = Cols<typename ValuesT_::MatrixSizeT>::value == Cols<typename ValuesOtherT_::MatrixSizeT>::value;
+
+//! Whether a FromT_ converts implicitly into the values ValuesT_: values of the same size, e.g. an unevaluated sum.
+template <typename ValuesT_, typename FromT_>
+concept ConvertsImplicitlyToValues = AnyValuesWrapper<FromT_> && RowsMatch<ValuesT_, FromT_> && ColsMatch<ValuesT_, FromT_>;
+
+}  // namespace internal
+
 /**
  * Wrapper for the actual implementation of a value container.
  * This is required as some libraries, e.g. Eigen, use different types for matrices and expressions, but we want a single trait
@@ -54,10 +74,17 @@ class ValuesWrapper {
   ~ValuesWrapper() = default;
 
   // Copies and moves are left to the constructors above, see CopiesOrMoves.
+  //! Converts similar values of the same size, e.g. an unevaluated sum, implicitly (see internal::ConvertsImplicitlyToValues).
+  template <typename T0>
+    requires(!CopiesOrMoves<ValuesWrapper, T0> && internal::ConvertsImplicitlyToValues<ThisT, std::remove_cvref_t<T0>>)
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  ValuesWrapper(T0&& t0) : ValuesWrapper(FromSimilar{}, std::forward<T0>(t0)) {}
+  //! Constructs the values from their elements or from a matrix or an expression of the implementation, and converts values of
+  //! another size explicitly, which fails with the static_assert of the failed check.
   template <typename T0, typename... Ts>
-    requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<ValuesWrapper, T0, Ts...>)
-  // Allow implicit construction from similar values of the same size. NOLINTNEXTLINE(google-explicit-constructor)
-  explicit(!IsValidConversion<ThisT, std::remove_cvref_t<T0>, std::remove_cvref_t<Ts>...>::value) ValuesWrapper(T0&& t0, Ts&&... ts)
+    requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<ValuesWrapper, T0, Ts...> &&
+             (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToValues<ThisT, std::remove_cvref_t<T0>>))
+  explicit ValuesWrapper(T0&& t0, Ts&&... ts)
       : ValuesWrapper(typename GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
 
   //! Values that are all zero.
@@ -269,9 +296,9 @@ class ValuesWrapper {
   // Allow other implementation types to support lazy evaluation.
   ValuesWrapper(FromSimilar /*tag*/, const ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>& other)
       : implementation_(copyImplementation(other.getImplementation())) {
-    using ConversionT = IsValidConversion<ThisT, ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>>;
-    static_assert(ConversionT::RowsMatchV, "Number of rows do not match.");
-    static_assert(ConversionT::ColsMatchV, "Number of cols do not match.");
+    using OtherT = ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>;
+    static_assert(internal::RowsMatch<ThisT, OtherT>, "Number of rows do not match.");
+    static_assert(internal::ColsMatch<ThisT, OtherT>, "Number of cols do not match.");
   }
 
   //! Constructor for non-arithmetic types, e.g. expressions.
@@ -310,16 +337,6 @@ class ValuesWrapper {
   }
 
   ImplementationT implementation_;
-};
-
-template <typename MatrixSizeT_, typename ValueT_, typename ImplementationT_, typename MatrixSizeOtherT_, typename ValueOtherT_,
-          typename ImplementationOtherT_>
-struct IsValidConversion<ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>,
-                         ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>> {
-  // The converting constructor checks these with static_asserts, which explain why a conversion fails.
-  static constexpr bool RowsMatchV = Rows<MatrixSizeT_>::value == Rows<MatrixSizeOtherT_>::value;
-  static constexpr bool ColsMatchV = Cols<MatrixSizeT_>::value == Cols<MatrixSizeOtherT_>::value;
-  static constexpr bool value = RowsMatchV && ColsMatchV;
 };
 
 template <typename... Xs, typename... Ts>

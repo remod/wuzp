@@ -11,6 +11,13 @@
 #       An error the compiler must report: <regex> must match within a single line that contains "error".
 #   // wuzp-static-assert[(<conditions>)]: <regex>
 #       A static assertion that must fail, with a message matching <regex>.
+#   // wuzp-note[(<conditions>)]: <regex>
+#       A note the compiler must report in addition to the expected errors, e.g. the check that made a candidate not viable:
+#       <regex> must match within a single line that contains "note".
+#   // wuzp-first-error[(<conditions>)]
+#       The first expected error that applies to the configuration must be the first error the compiler reports, e.g. a
+#       static_assert that must not come after an error that it would explain. The first error is the first line of a
+#       diagnostic of GCC or Clang, "<location>: error: ...", or of MSVC, "<location>: error C<number>: ...".
 #
 # Conditions are comma-separated key=value pairs, all of which must hold. A value may list alternatives with "|".
 # Keys: units (wuzp, boost, mp_units, archetype), values (eigen, blitz, archetype), compiler (gnu, clang, appleclang, msvc).
@@ -19,7 +26,7 @@
 # pass because it fails for an unrelated reason. Annotations must not contain ";", since CMake uses it as list separator.
 
 # Sets <out_var> to TRUE if the conditions hold for the configuration, given as the variables WUZP_COMPILE_TEST_UNITS,
-# WUZP_COMPILE_TEST_VALUES and WUZP_COMPILE_TEST_COMPILER.
+# WUZP_COMPILE_TEST_VALUES and WUZP_COMPILE_TEST_COMPILER. Empty conditions, of an annotation without any, always hold.
 function(wuzp_compile_test_conditions_hold conditions out_var)
     set(_holds TRUE)
     string(REPLACE "," ";" _conditions "${conditions}")
@@ -50,6 +57,8 @@ endfunction()
 #   <prefix>_EXPECT    "error" or "compiles"
 #   <prefix>_ENABLED   TRUE if the requirements hold for the configuration
 #   <prefix>_ERRORS    List of regexes of the expected errors that apply to the configuration
+#   <prefix>_NOTES     List of regexes of the expected notes that apply to the configuration
+#   <prefix>_FIRST_ERROR  TRUE if the first expected error must be the first error of the compiler
 function(wuzp_compile_test_parse file prefix)
     file(READ "${file}" _content)
     if(_content MATCHES "// wuzp-[^\n]*;")
@@ -60,6 +69,8 @@ function(wuzp_compile_test_parse file prefix)
     set(_expect "")
     set(_enabled TRUE)
     set(_errors "")
+    set(_notes "")
+    set(_first_error FALSE)
     foreach(_annotation IN LISTS _annotations)
         if(_annotation MATCHES "^// wuzp-expect: *(error|compiles) *$")
             set(_expect ${CMAKE_MATCH_1})
@@ -68,15 +79,18 @@ function(wuzp_compile_test_parse file prefix)
             if(NOT _holds)
                 set(_enabled FALSE)
             endif()
-        elseif(_annotation MATCHES "^// wuzp-(error|static-assert)(\\(([^)]*)\\))?: *(.+)$")
-            set(_kind ${CMAKE_MATCH_1})
-            set(_conditions "${CMAKE_MATCH_3}")
-            set(_regex "${CMAKE_MATCH_4}")
-            set(_holds TRUE)
-            if(NOT _conditions STREQUAL "")
-                wuzp_compile_test_conditions_hold("${_conditions}" _holds)
-            endif()
+        elseif(_annotation MATCHES "^// wuzp-first-error(\\(([^)]*)\\))? *$")
+            wuzp_compile_test_conditions_hold("${CMAKE_MATCH_2}" _holds)
             if(_holds)
+                set(_first_error TRUE)
+            endif()
+        elseif(_annotation MATCHES "^// wuzp-(error|static-assert|note)(\\(([^)]*)\\))?: *(.+)$")
+            set(_kind ${CMAKE_MATCH_1})
+            set(_regex "${CMAKE_MATCH_4}")
+            wuzp_compile_test_conditions_hold("${CMAKE_MATCH_3}" _holds)
+            if(_holds AND _kind STREQUAL "note")
+                list(APPEND _notes "${_regex}")
+            elseif(_holds)
                 if(_kind STREQUAL "static-assert")
                     # GCC: "static assertion failed: <message>", Clang: "static assertion failed due to requirement
                     # '...': <message>" or "static_assert failed ...", MSVC: "static_assert failed: '<message>'".
@@ -92,11 +106,13 @@ function(wuzp_compile_test_parse file prefix)
     if(_expect STREQUAL "")
         message(FATAL_ERROR "${file}: missing annotation '// wuzp-expect: error' or '// wuzp-expect: compiles'.")
     endif()
-    if(_expect STREQUAL "compiles" AND NOT _errors STREQUAL "")
-        message(FATAL_ERROR "${file}: a case that compiles cannot expect errors.")
+    if(_expect STREQUAL "compiles" AND NOT (_errors STREQUAL "" AND _notes STREQUAL "" AND NOT _first_error))
+        message(FATAL_ERROR "${file}: a case that compiles cannot expect errors, notes or a first error.")
     endif()
 
     set(${prefix}_EXPECT ${_expect} PARENT_SCOPE)
     set(${prefix}_ENABLED ${_enabled} PARENT_SCOPE)
     set(${prefix}_ERRORS "${_errors}" PARENT_SCOPE)
+    set(${prefix}_NOTES "${_notes}" PARENT_SCOPE)
+    set(${prefix}_FIRST_ERROR ${_first_error} PARENT_SCOPE)
 endfunction()

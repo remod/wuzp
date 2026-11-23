@@ -1,5 +1,5 @@
 // wuzp-expect: error
-// wuzp-static-assert: A Jacobian pushes forward vectors and tensors with two upper indices\. Use pullback\(\) for covectors and tensors with two lower indices\.
+// wuzp-static-assert: A Jacobian pushes forward vectors and tensors with two upper indices from From to To\. Use pullback\(\) for covectors and tensors with two lower indices, which it pulls back from To to From\.
 
 // A tensor with two lower indices, e.g. a mass matrix, is pulled back from To to From, J^T M J, e.g. into the joint space inertia.
 // Transforming it from From to To would need the inverse of the Jacobian, which a Jacobian that is not square does not have.

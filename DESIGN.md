@@ -247,10 +247,15 @@ Value matrix backends implement this with the traits `Copy` and `Move`, and thei
 Conversions between similar types, e.g. from an unevaluated sum into a vector, are implicit.
 Those that fail their checks were implicit too, and failed with a `static_assert` in the body of the constructor, so `std::is_convertible` reported them as valid, and overloads such as `f(VectorInA)` and `f(VectorInB)` were ambiguous (#70).
 
-Decision: they are `explicit` (`explicit(!IsValidConversion<...>::value)`).
+Decision: they are `explicit`.
 Type traits report them as invalid, and copy initialization fails with the compiler's conversion error.
 Direct initialization still reaches the constructor, whose `static_assert` explains what does not match, e.g. "Coordinate systems do not match.".
-The specializations of `IsValidConversion` name each check, e.g. `CoordinateSystemsMatchV`, and the `static_assert`s use them, so that the two cannot drift apart.
+Each check is a concept, e.g. `internal::CoordinateSystemsMatch`: the implicit converting constructor requires a concept whose definition lists them, e.g. `internal::ConvertsImplicitlyToTensor`, an explicit constructor takes every other argument, and its `static_assert`s use the same concepts, so that the checks cannot drift apart.
+
+Copy initialization with the wrong units, e.g. `const ForceVector3<...> force = mass * velocity;`, the style of the examples, fails with a conversion error that does not say why: GCC's "conversion from '...' to non-scalar type '...' requested", Clang's "no viable conversion from '...' to '...'" and MSVC's "cannot convert from '...' to '...'" (#90).
+Clang's notes expand the concept that the implicit constructor requires into the checks that its definition lists, so that they name the one that fails, e.g. "because 'UnitsMatch<...>' evaluated to false"; GCC prints no notes for this error.
+The message itself cannot be the first error: for `std::is_convertible` to be false, the implicit conversion must fail in overload resolution, before a `static_assert` is instantiated, and copy initialization runs the same overload resolution.
+A non-explicit constructor that is deleted with the message, `= delete("Units do not match.")` of C++26, which GCC 15 and Clang 19 also accept in C++20 with a warning, would be the first error, but the conversion would then be viable: an unevaluated sum would convert into both `VectorInA` and `VectorInB`, so that the call of `f(VectorInA)` and `f(VectorInB)` with it would be ambiguous again.
 
 ### Index variance and order
 
@@ -491,8 +496,8 @@ Decision: `Jacobian<DimensionFrom, DimensionTo, ValuesT, ValueT, From, To, Units
 Its matrix `J_ij = dx_i / dq_j`, for the coordinates `q` of `From` and `x` of `To`, is stored as quantities with the units `[x_i] / [q_j]`.
 
 * `transform()` is the pushforward of relative vectors, `v' = J v`, also of batches, and of tensors with two upper indices, `T' = J T J^T`, e.g. of a covariance `S_x = J S_q J^T`, like the passive linear transformation with the matrix of the Jacobian.
-  It rejects points with "A Jacobian maps vectors, not points: the change of coordinates whose derivative it is maps the points.", and every other tensor with "A Jacobian pushes forward vectors and tensors with two upper indices. Use pullback() for covectors and tensors with two lower indices.".
-* `pullback()` pulls covectors, `w' = w J`, and tensors with two lower indices, `M' = J^T M J`, back from `To` to `From`, and rejects every other tensor with "The pullback by a Jacobian maps covectors and tensors with two lower indices. Use transform() for vectors and tensors with two upper indices.".
+  It rejects points with "A Jacobian maps vectors, not points: the change of coordinates whose derivative it is maps the points.", and every other tensor with "A Jacobian pushes forward vectors and tensors with two upper indices from From to To. Use pullback() for covectors and tensors with two lower indices, which it pulls back from To to From.": this message and the one of the rejected `pullback()` below name the coordinate systems, since `transform()` takes tensors in `From` and `pullback()` tensors in `To` (#90).
+* `pullback()` pulls covectors, `w' = w J`, and tensors with two lower indices, `M' = J^T M J`, back from `To` to `From`, and rejects every other tensor with "The pullback by a Jacobian maps covectors and tensors with two lower indices from To to From. Use transform() for vectors and tensors with two upper indices, which it pushes forward from From to To, and pull back a force vector, a covector written as a vector, as its transpose if To is Euclidean: jacobian.pullback(force.transpose()).": a `ForceVector` is a vector, so its pullback is rejected like that of a velocity, and the message names the fix (see [Forces and torques](#forces-and-torques), #90).
   It needs no inverse, so it also works for Jacobians that are not square, e.g. for the joint torques `τ = J^T F` that balance a force `F` at the end effector, a covector in task space, or for the joint space inertia `J^T M J` of a mass matrix `M` in Cartesian coordinates.
   The test of the rotating dumbbell checks that the pullback of the diagonal mass matrix of the Cartesian coordinates of both masses is the mass matrix of its minimal coordinates (`tests/src/RotatingDumbbell.cpp`).
 * The units of the results follow from those of the matrix products: e.g. the pullback of a force in `N` by the Jacobian of the Cartesian coordinates with respect to the polar coordinates is a force in `N` along `r` and a torque in `N m` about the origin, and the pushforward of a covariance of a length and an angle is a covariance in `m^2` (`tests/src/Jacobian.cpp`).

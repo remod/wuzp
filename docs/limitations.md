@@ -36,6 +36,11 @@ A scale converts values that all have its unit, with floating-point values, and 
 Since angles are dimensionless, `Hz` and `rad/s` are the same unit, so the conversions cannot catch a missing factor of `2π`, e.g. `wuzp::scales::revolutionPerMinute` converts into an angular velocity in `rad/s`, also into a quantity meant as a frequency.
 With mp-units, `wuzp_mp_units::UnitType` accepts named units such as `si::newton`, but only coherent SI units, e.g. not kilometres, grams or degrees.
 
+**Errors of copy initialization.**
+A conversion that fails a check, e.g. of a mass times a velocity into a force, is explicit, so that type traits report it as invalid and overloads for different coordinate systems are not ambiguous.
+Direct initialization, e.g. `const ForceVector3<...> force{mass * velocity};`, gives the message of the check, e.g. "Units do not match.", as the first error with every compiler.
+Copy initialization, `const ForceVector3<...> force = mass * velocity;`, fails with the compiler's conversion error instead, e.g. "conversion from ... to non-scalar type ... requested": with Clang, its notes name the failed check, e.g. "because 'UnitsMatch<...>' evaluated to false", with GCC it has no notes (see the [design notes](https://github.com/remod/wuzp/blob/master/DESIGN.md#invalid-conversions-are-explicit)).
+
 **Expressions of the value matrix libraries.**
 The results of *wuzp*'s operations are evaluated, so they can be stored in `auto` variables, also when they are computed from temporaries.
 Only the expressions of the value matrix libraries themselves, e.g. Eigen expressions built from `getImplementation()`, can refer to temporaries (see [Eigen's pitfalls](https://eigen.tuxfamily.org/dox/TopicPitfalls.html)).

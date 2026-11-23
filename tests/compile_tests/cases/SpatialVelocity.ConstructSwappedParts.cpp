@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-static-assert: Units do not match\.
+// wuzp-first-error
 
 // The angular velocity comes first, like in Drake and Modern Robotics: swapped parts do not compile (#76).
 

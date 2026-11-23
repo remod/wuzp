@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-static-assert: Number of rows do not match\.
+// wuzp-first-error
 
 // Values only convert into values of the same size (#62).
 

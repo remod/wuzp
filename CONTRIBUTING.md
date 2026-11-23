@@ -135,6 +135,8 @@ Compile tests verify this: each file in `tests/compile_tests/cases` is a small p
 
 A case that must fail to compile always names the expected error, as a regex (`wuzp-error`) or as a `static_assert` message (`wuzp-static-assert`).
 Expectations can depend on the configuration, e.g. `// wuzp-error(units=boost,compiler=clang|appleclang): ...`, and `// wuzp-requires: values=eigen` limits a case to some configurations.
+`// wuzp-note` expects a note in addition to the errors, e.g. the check that Clang names when a copy initialization fails; only Clang and AppleClang name the failed concept in their notes, so such a note needs `compiler=clang|appleclang`.
+`// wuzp-first-error` requires the first expected error to be the first error of the compiler, e.g. for a `static_assert` that a function with a deduced return type reports before any use of its result (see `FailOnInstantiation`).
 See `tests/compile_tests/CompileTest.cmake` for the details.
 Compile tests are labelled `compile`, so `ctest --preset <preset> -L compile` runs only them.
 

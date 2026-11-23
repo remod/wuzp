@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-static-assert: Coordinate systems do not match\.
+// wuzp-first-error
 
 // Both parts of a spatial velocity are expressed in its coordinate system (#76).
 

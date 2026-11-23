@@ -29,6 +29,16 @@ namespace internal {
 template <int ShapeV_>
 struct PseudoInverse;
 
+//! The check of a conversion of quantities into the quantities QuantitiesT_, a concept like the checks of a conversion of values
+//! (see internal::RowsMatch), which the definition of ConvertsImplicitlyToQuantities lists.
+template <typename QuantitiesT_, typename QuantitiesOtherT_>
+concept UnitsMatch = std::is_same_v<typename QuantitiesT_::UnitsT, typename QuantitiesOtherT_::UnitsT>;
+
+//! Whether a FromT_ converts implicitly into the quantities QuantitiesT_: quantities with the same units, e.g. an unevaluated
+//! sum. The values have the sizes of the units, so they match if the units match.
+template <typename QuantitiesT_, typename FromT_>
+concept ConvertsImplicitlyToQuantities = AnyQuantities<FromT_> && UnitsMatch<QuantitiesT_, FromT_>;
+
 }  // namespace internal
 
 /**
@@ -52,10 +62,18 @@ class Quantities {
   Quantities() = default;
 
   // Copies and moves are left to the implicit constructors, see CopiesOrMoves.
+  //! Converts similar quantities with the same units, e.g. an unevaluated sum, implicitly (see
+  //! internal::ConvertsImplicitlyToQuantities).
+  template <typename T0>
+    requires(!CopiesOrMoves<Quantities, T0> && internal::ConvertsImplicitlyToQuantities<ThisT, std::remove_cvref_t<T0>>)
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  Quantities(T0&& t0) : Quantities(FromSimilar{}, std::forward<T0>(t0)) {}
+  //! Constructs the quantities from their values or from single quantities, and converts quantities with other units
+  //! explicitly, which fails with "Units do not match.".
   template <typename T0, typename... Ts>
-    requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<Quantities, T0, Ts...>)
-  // Allow implicit construction from similar quantity matrices with the same units. NOLINTNEXTLINE(google-explicit-constructor)
-  explicit(!IsValidConversion<ThisT, std::remove_cvref_t<T0>, std::remove_cvref_t<Ts>...>::value) Quantities(T0&& t0, Ts&&... ts)
+    requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<Quantities, T0, Ts...> &&
+             (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToQuantities<ThisT, std::remove_cvref_t<T0>>))
+  explicit Quantities(T0&& t0, Ts&&... ts)
       : Quantities(typename GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
 
   static ThisT zero() { return ThisT(ValuesT::zero()); }
@@ -256,7 +274,7 @@ class Quantities {
   template <typename ValuesOtherT_, typename UnitsOtherT_>
   // Allow other values types to support lazy evaluation.
   Quantities(FromSimilar /*tag*/, const Quantities<ValuesOtherT_, UnitsOtherT_>& other) : values_(other.getValues()) {
-    static_assert(IsValidConversion<ThisT, Quantities<ValuesOtherT_, UnitsOtherT_>>::UnitsMatchV, "Units do not match.");
+    static_assert(internal::UnitsMatch<ThisT, Quantities<ValuesOtherT_, UnitsOtherT_>>, "Units do not match.");
   }
 
   /**
@@ -274,14 +292,6 @@ class Quantities {
   explicit Quantities(FromImplementationArgs /*tag*/, Ts&&... ts) : values_(std::forward<Ts>(ts)...) {}
 
   ValuesT values_;
-};
-
-template <typename ValuesT_, typename UnitsT_, typename ValuesOtherT_, typename UnitsOtherT_>
-struct IsValidConversion<Quantities<ValuesT_, UnitsT_>, Quantities<ValuesOtherT_, UnitsOtherT_>> {
-  // The converting constructor checks this with a static_assert, which explains why a conversion fails. The value matrices
-  // have the sizes of the unit matrices, so they match if the units match.
-  static constexpr bool UnitsMatchV = std::is_same_v<UnitsT_, UnitsOtherT_>;
-  static constexpr bool value = UnitsMatchV;
 };
 
 template <typename ValuesT_, typename UnitsT_, typename... Ts>

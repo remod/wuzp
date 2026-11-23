@@ -78,6 +78,23 @@ struct RequireEuclidean {
   static constexpr bool value = true;
 };
 
+// The checks of a conversion of tensors into the tensor TensorT_, concepts like the checks of a conversion of values (see
+// internal::RowsMatch), which the definition of ConvertsImplicitlyToTensor lists. The quantities are checked by their own
+// conversion (see ConvertsImplicitlyToQuantities).
+template <typename TensorT_, typename TensorOtherT_>
+concept IndicesMatch = std::is_same_v<typename TensorT_::IndicesT, typename TensorOtherT_::IndicesT>;
+template <typename TensorT_, typename TensorOtherT_>
+concept CoordinateSystemsMatch = std::is_same_v<typename TensorT_::CoordinateSystemT, typename TensorOtherT_::CoordinateSystemT>;
+template <typename TensorT_, typename TensorOtherT_>
+concept AbsoluteMatch = std::is_same_v<typename TensorT_::AbsoluteT, typename TensorOtherT_::AbsoluteT>;
+
+//! Whether a FromT_ converts implicitly into the tensor TensorT_: a tensor with the same indices, coordinate system and
+//! absoluteness, whose quantities convert implicitly, e.g. an unevaluated sum.
+template <typename TensorT_, typename FromT_>
+concept ConvertsImplicitlyToTensor =
+    AnyTensor<FromT_> && IndicesMatch<TensorT_, FromT_> && CoordinateSystemsMatch<TensorT_, FromT_> && AbsoluteMatch<TensorT_, FromT_> &&
+    ConvertsImplicitlyToQuantities<typename TensorT_::QuantitiesT, typename FromT_::QuantitiesT>;
+
 }  // namespace internal
 
 /**
@@ -123,11 +140,18 @@ class Tensor {
   Tensor() = default;
 
   // Copies and moves are left to the implicit constructors, see CopiesOrMoves.
+  //! Converts similar tensors that pass the checks of the conversion, e.g. an unevaluated sum, implicitly (see
+  //! internal::ConvertsImplicitlyToTensor).
+  template <typename T0>
+    requires(!CopiesOrMoves<Tensor, T0> && internal::ConvertsImplicitlyToTensor<ThisT, std::remove_cvref_t<T0>>)
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  Tensor(T0&& t0) : Tensor(FromSimilar{}, std::forward<T0>(t0)) {}
+  //! Constructs the tensor from its quantities or values, and converts the tensors that fail a check of the conversion
+  //! explicitly, which fails with the static_assert of the failed check, e.g. "Coordinate systems do not match.".
   template <typename T0, typename... Ts>
-    requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<Tensor, T0, Ts...>)
-  // Allow implicit construction from similar tensors if the conversion is valid. NOLINTNEXTLINE(google-explicit-constructor)
-  explicit(!IsValidConversion<ThisT, std::remove_cvref_t<T0>, std::remove_cvref_t<Ts>...>::value) Tensor(T0&& t0, Ts&&... ts)
-      : Tensor(typename GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
+    requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<Tensor, T0, Ts...> &&
+             (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToTensor<ThisT, std::remove_cvref_t<T0>>))
+  explicit Tensor(T0&& t0, Ts&&... ts) : Tensor(typename GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
 
   static ThisT zero() { return ThisT(QuantitiesT::zero()); }
   static ThisT random() { return ThisT(QuantitiesT::random()); }
@@ -357,30 +381,17 @@ class Tensor {
   Tensor(FromSimilar /*tag*/, const Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>& other)
       : quantities_(other.getQuantities()) {
     // The converting constructor of the quantities checks the units.
-    using ConversionT = IsValidConversion<ThisT, Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>>;
-    static_assert(ConversionT::IndicesMatchV, "Indices do not match.");
-    static_assert(ConversionT::CoordinateSystemsMatchV, "Coordinate systems do not match.");
+    using OtherT = Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>;
+    static_assert(internal::IndicesMatch<ThisT, OtherT>, "Indices do not match.");
+    static_assert(internal::CoordinateSystemsMatch<ThisT, OtherT>, "Coordinate systems do not match.");
     // Points and vectors must not be converted into each other implicitly; use makeRelative() and makeAbsolute() instead.
-    static_assert(ConversionT::AbsoluteMatchV, "Absolute/relative mismatch.");
+    static_assert(internal::AbsoluteMatch<ThisT, OtherT>, "Absolute/relative mismatch.");
   }
 
   template <typename... Ts>
   explicit Tensor(FromImplementationArgs /*tag*/, Ts&&... ts) : quantities_{std::forward<Ts>(ts)...} {}
 
   QuantitiesT quantities_;
-};
-
-template <typename IndicesT_, typename QuantitiesT_, typename CoordinateSystemT_, typename AbsoluteT_, typename IndicesOtherT_,
-          typename QuantitiesOtherT_, typename CoordinateSystemOtherT_, typename AbsoluteOtherT_>
-struct IsValidConversion<Tensor<IndicesT_, QuantitiesT_, CoordinateSystemT_, AbsoluteT_>,
-                         Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>> {
-  // The converting constructor checks these with static_asserts, which explain why a conversion fails, and the converting
-  // constructor of the quantities checks their units.
-  static constexpr bool IndicesMatchV = std::is_same_v<IndicesT_, IndicesOtherT_>;
-  static constexpr bool CoordinateSystemsMatchV = std::is_same_v<CoordinateSystemT_, CoordinateSystemOtherT_>;
-  static constexpr bool AbsoluteMatchV = std::is_same_v<AbsoluteT_, AbsoluteOtherT_>;
-  static constexpr bool value =
-      IndicesMatchV && CoordinateSystemsMatchV && AbsoluteMatchV && IsValidConversion<QuantitiesT_, QuantitiesOtherT_>::value;
 };
 
 template <typename IndicesT_, typename QuantitiesT_, typename CoordinateSystemT_, typename AbsoluteT_, typename... Ts>

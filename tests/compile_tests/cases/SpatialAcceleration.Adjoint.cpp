@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-static-assert: The adjoint map of a rigid transformation maps spatial velocities and spatial forces\. Shifting a spatial acceleration needs the angular velocity: re-express it with transform\(\) and shift\(\) it\.
+// wuzp-first-error
 
 // The spatial accelerations of Drake, the accelerations of points, shift with the angular velocity of their frame, which the
 // adjoint map does not take (#76). The result is used, like in user code: a rejecting function that returns void failed with MSVC

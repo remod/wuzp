@@ -256,14 +256,6 @@ struct Move {
   static_assert(FailOnInstantiation<Move<T>>::value, "'Move' trait not specialized for given type.");
 };
 
-//! Whether converting a From into a To passes the checks of the converting constructor of To, e.g. whether the units of two
-//! quantity matrices match. The converting constructors between similar types are explicit if the conversion is invalid, so
-//! that type traits such as std::is_convertible report it as invalid and overloads such as f(VectorInA) and f(VectorInB) are
-//! not ambiguous. Direct initialization still reaches the constructor, whose static_assert explains what does not match. A
-//! specialization defines each check as a named constant, e.g. RowsMatchV, which the static_asserts reuse.
-template <typename To, typename... From>
-struct IsValidConversion : std::false_type {};
-
 template <typename T>
 struct IsAbsolute {
   static_assert(FailOnInstantiation<IsAbsolute<T>>::value, "'IsAbsolute' trait not specialized for given type.");

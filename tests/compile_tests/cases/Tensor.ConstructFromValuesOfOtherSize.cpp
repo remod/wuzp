@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-static-assert: Number of rows do not match\.
+// wuzp-first-error
 
 // A tensor can only be constructed from values of its size (#62).
 

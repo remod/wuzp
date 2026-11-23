@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-static-assert: Indices do not match\.
+// wuzp-first-error
 
 // A tensor cannot be converted into a tensor with other indices.
 

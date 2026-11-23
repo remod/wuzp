@@ -71,3 +71,21 @@ foreach(_regex IN LISTS CASE_ERRORS)
     endif()
     message(STATUS "Found the expected error '${_regex}'.")
 endforeach()
+if(CASE_FIRST_ERROR)
+    # The first line of a diagnostic of GCC or Clang, "<location>: error: ...", or of MSVC, "<location>: error C2338: ...",
+    # rather than any line that contains "error", e.g. the echoed command line with -Werror. A regex finds the leftmost
+    # match, so this is the first such line.
+    string(REGEX MATCH "[^\n]*: (fatal )?error( C[0-9]+)?: [^\n]*" _first_error "${_output}")
+    list(GET CASE_ERRORS 0 _regex)
+    if(NOT _first_error MATCHES "${_regex}")
+        message(FATAL_ERROR "The code failed to compile with the expected error '${_regex}', but it is not the first error, "
+            "which is:\n${_first_error}\n\n${_output}")
+    endif()
+    message(STATUS "The expected error '${_regex}' is the first error.")
+endif()
+foreach(_regex IN LISTS CASE_NOTES)
+    if(NOT _output MATCHES "note[^\n]*${_regex}")
+        message(FATAL_ERROR "The code failed to compile with the expected errors, but without the expected note '${_regex}':\n${_output}")
+    endif()
+    message(STATUS "Found the expected note '${_regex}'.")
+endforeach()

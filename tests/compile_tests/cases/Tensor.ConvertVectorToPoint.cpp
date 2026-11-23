@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-static-assert: Absolute/relative mismatch\.
+// wuzp-first-error
 
 // A vector cannot be converted into a point, not even explicitly; makeAbsolute() does it.
 

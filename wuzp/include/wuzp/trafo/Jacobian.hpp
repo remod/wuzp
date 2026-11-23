@@ -153,7 +153,8 @@ class Jacobian
 
 // The tensors that transform() takes are expressed in From (see PassiveTransformation::transform()). A Jacobian pushes forward
 // relative vectors, v' = J v, and tensors with two upper indices, T' = J T J^T, like a passive linear transformation (see
-// internal::pushForward()), and rejects every other tensor.
+// internal::pushForward()), and rejects every other tensor. The message names the coordinate systems, since pullback() takes the
+// tensors it pulls back in To.
 
 template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_,
           typename ToT_, typename... UnitsT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_>
@@ -191,8 +192,8 @@ template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> 
 struct TransformationTraits<Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>,
                             Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>> {
   static_assert(FailOnInstantiation<IndicesOtherT_>::value,
-                "A Jacobian pushes forward vectors and tensors with two upper indices. Use pullback() for covectors and tensors with two "
-                "lower indices.");
+                "A Jacobian pushes forward vectors and tensors with two upper indices from From to To. Use pullback() for covectors and "
+                "tensors with two lower indices, which it pulls back from To to From.");
 };
 
 // The composition J_AB * J_BC = J_AC of two Jacobians is the chain rule, the product of their matrices.

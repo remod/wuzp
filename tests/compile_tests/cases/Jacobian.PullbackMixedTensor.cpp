@@ -1,5 +1,6 @@
 // wuzp-expect: error
-// wuzp-static-assert: The pullback by a Jacobian maps covectors and tensors with two lower indices\. Use transform\(\) for vectors and tensors with two upper indices\.
+// wuzp-static-assert: The pullback by a Jacobian maps covectors and tensors with two lower indices from To to From\. Use transform\(\) for vectors and tensors with two upper indices, which it pushes forward from From to To, and pull back a force vector, a covector written as a vector, as its transpose if To is Euclidean: jacobian\.pullback\(force\.transpose\(\)\)\.
+// wuzp-first-error
 
 // The indices of a mixed tensor, e.g. a velocity gradient, would have to be mapped in opposite directions: the lower one pulled
 // back from To to From, the upper one pushed forward from From to To. Pulling it back from To to From, J^-1 T J, would need the
