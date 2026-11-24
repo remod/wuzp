@@ -43,6 +43,7 @@ If the Dockerfile or its build arguments in `ci/image.sh` were changed locally, 
 The test suite runs against every combination of units backend and value matrix backend, to make sure *wuzp* does not depend on one particular implementation.
 Each combination has a CMake preset named `<compiler>-<units>-<values>`, e.g. `gcc-wuzp-eigen` or `clang-boost-blitz` (see `cmake --list-presets`), and the presets `gcc-archetype-archetype` and `clang-archetype-archetype` run it against the archetypes, minimal backends of the tests (see [Writing a backend](#writing-a-backend)).
 Building the tests needs both Eigen and Blitz++, whatever the preset: `tests/src/ValueMatrixBackends.cpp` uses both value matrix backends and the archetype in one translation unit, and every preset enables both.
+The tests and the examples are off by default, so that installing *wuzp* needs none of their dependencies: these presets turn on the tests, and those with Eigen values also the examples; without a preset, configure with `-D WUZP_BUILD_TESTS=ON -D WUZP_BUILD_EXAMPLES=ON`.
 
 ```bash
 cmake --preset gcc-wuzp-eigen
@@ -158,7 +159,7 @@ To format the code automatically before each commit, enable the [pre-commit](htt
 
 ## Continuous integration
 
-The CI workflow checks the format, runs clang-tidy, runs the tests for all backend combinations with GCC and Clang in both dev container variants (mp-units only in `latest`), for the archetypes in `latest`, and for one backend combination in release mode, runs them with AddressSanitizer and UndefinedBehaviorSanitizer, measures code coverage, tests the installed package and the use through `FetchContent`, and builds and runs the [benchmarks](benchmarks/README.md) and compares the code that the compilers generate with *wuzp* and with plain Eigen.
+The CI workflow checks the format, runs clang-tidy, runs the tests for all backend combinations with GCC and Clang in both dev container variants (mp-units only in `latest`), for the archetypes in `latest`, and for one backend combination in release mode, runs them with AddressSanitizer and UndefinedBehaviorSanitizer, measures code coverage, tests the installed package and the use through `FetchContent`, follows the [quickstart](docs/quickstart.md) in a plain Ubuntu container with only the dependencies that it installs, and builds and runs the [benchmarks](benchmarks/README.md) and compares the code that the compilers generate with *wuzp* and with plain Eigen.
 It also tests every backend combination except mp-units on macOS with Apple Clang (Homebrew packages) and on Windows with MSVC (vcpkg packages).
 While the repository is private, these two jobs only run when the workflow is started manually with the `platforms` input, since GitHub bills their minutes at 10 and 2 times the Linux rate.
 Warnings are errors in CI (`WUZP_WARNINGS_AS_ERRORS`, on in all presets), and every public header is compiled on its own with strict warnings.
@@ -166,7 +167,7 @@ Each job is a script in `ci/`, and `ci/local.sh` runs the Linux jobs locally in 
 
 ```bash
 ci/local.sh                 # All jobs.
-ci/local.sh format test-min # Selected jobs: format, tidy, test-min, test-latest, coverage, sanitizers, install, benchmarks, docs.
+ci/local.sh format test-min # Selected jobs: format, tidy, test-min, test-latest, coverage, sanitizers, install, quickstart, benchmarks, docs.
 ```
 
 `test-latest` also runs `gcc-wuzp-eigen-release`, the preset of the CI job `test-release`.

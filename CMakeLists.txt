@@ -17,8 +17,10 @@ include(GNUInstallDirs)
 # Options
 # ----------------------------------------------------------------------------------------------------------------------
 
-option(WUZP_BUILD_TESTS "Build the unit tests." ${PROJECT_IS_TOP_LEVEL})
-option(WUZP_BUILD_EXAMPLES "Build the examples (requires the Eigen backend)." ${PROJECT_IS_TOP_LEVEL})
+# The tests and the examples are off, also if wuzp is the top-level project, so that installing it needs none of their
+# dependencies. The presets in CMakePresets.json turn them on for development.
+option(WUZP_BUILD_TESTS "Build the unit tests (requires the Eigen and Blitz++ backends and GoogleTest)." OFF)
+option(WUZP_BUILD_EXAMPLES "Build the examples (requires the Eigen backend)." OFF)
 option(WUZP_BUILD_BENCHMARKS "Build the benchmarks (requires Google Benchmark)." OFF)
 option(WUZP_INSTALL "Generate the install target." ${PROJECT_IS_TOP_LEVEL})
 

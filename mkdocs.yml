@@ -43,7 +43,8 @@ markdown_extensions:
       permalink: true
   - pymdownx.highlight
   - pymdownx.inlinehilite
-  # Embeds the examples into the pages (--8<-- "examples/..."), so that the pages show the code that CI compiles.
+  # Embeds files into the pages (--8<-- "path"), e.g. the examples and the quickstart's project files, so that the pages show the code
+  # that CI builds and runs.
   - pymdownx.snippets:
       base_path: ["."]
       check_paths: true

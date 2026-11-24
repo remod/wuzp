@@ -23,8 +23,8 @@ defaults:
   run:
     shell: bash
 
-# All jobs call the scripts in ci/. The Linux jobs run in the dev container images (.devcontainer/Dockerfile), so that
-# ci/local.sh can run exactly the same jobs locally.
+# All jobs call the scripts in ci/. The Linux jobs run in containers, so that ci/local.sh can run exactly the same jobs
+# locally: in the dev container images (.devcontainer/Dockerfile), except quickstart, which runs in a plain Ubuntu image.
 jobs:
   image:
     name: dev container images
@@ -177,6 +177,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: ci/install_and_consume.sh
+
+  # The quickstart (docs/quickstart.md), as a user follows it: in a plain Ubuntu, not in the dev container, so that only
+  # the dependencies that the quickstart installs are available.
+  quickstart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: ubuntu:24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: ci/quickstart.sh
 
   benchmarks:
     needs: image

@@ -204,18 +204,18 @@ More in the [examples](examples/), the [cookbook](https://remod.github.io/wuzp/c
 
 ## Installation
 
-*wuzp* needs a C++20 compiler and CMake 3.22 or newer.
-With CMake's FetchContent:
+*wuzp* is header-only and needs a C++20 compiler, CMake 3.22 or newer, and a value matrix library installed first, e.g. Eigen 3.4 or 5, which FetchContent does not fetch: the [quickstart](https://remod.github.io/wuzp/quickstart/) has the commands for apt, Homebrew and vcpkg, and a complete project that CI builds on a plain Ubuntu.
+With CMake's FetchContent, in your `CMakeLists.txt`:
 
 ```cmake
 include(FetchContent)
 FetchContent_Declare(wuzp GIT_REPOSITORY https://github.com/remod/wuzp.git GIT_TAG master)
+set(WUZP_WITH_EIGEN ON)  # Fail if Eigen is missing, instead of leaving out wuzp::eigen.
 FetchContent_MakeAvailable(wuzp)
 target_link_libraries(my_target PRIVATE wuzp::wuzp wuzp::eigen)
 ```
 
-Or install it with `cmake -S wuzp -B wuzp/build && cmake --install wuzp/build` and use `find_package(wuzp CONFIG REQUIRED COMPONENTS eigen)` (see the [quickstart](https://remod.github.io/wuzp/quickstart/)).
-
+Or install it, `git clone https://github.com/remod/wuzp.git && cmake -S wuzp -B wuzp/build && sudo cmake --install wuzp/build`, and use `find_package(wuzp CONFIG REQUIRED COMPONENTS eigen)`.
 Each backend is an optional component, e.g. `wuzp::eigen` ([backends](https://remod.github.io/wuzp/backends/)).
 
 ## Documentation
