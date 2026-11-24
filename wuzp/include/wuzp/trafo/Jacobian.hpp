@@ -93,14 +93,23 @@ class Jacobian
   using ValuesT = ValuesT_<ValueT_, DimensionToV_, DimensionFromV_>;
   using UnitsT = TypeMatrix<DimensionToV_, DimensionFromV_, UnitsT_...>;
   using QuantitiesT = Quantities<ValuesT, UnitsT>;
+  //! The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen (see getImplementation()).
+  using ImplementationT = typename QuantitiesT::ImplementationT;
 
-  // Copies and moves are left to the implicit constructors, see CopiesOrMoves.
+  //! The Jacobian whose matrix J is constructed from the arguments, e.g. its elements row by row, its quantities or a matrix of
+  //! the value matrix backend, e.g. an Eigen::Matrix with wuzp_eigen (see getImplementation()). Copies and moves are left to the
+  //! implicit constructors, see CopiesOrMoves.
   template <typename... Args>
     requires(!CopiesOrMoves<Jacobian, Args...>)
   explicit Jacobian(Args&&... args) : quantities_{std::forward<Args>(args)...} {}
 
   //! The matrix J, whose element J_ij is the derivative of the coordinate x_i of To with respect to the coordinate q_j of From.
   const QuantitiesT& getQuantities() const { return quantities_; }
+  //! The matrix J in the value matrix backend, getQuantities().getImplementation(), e.g. an Eigen::Array with wuzp_eigen, whose
+  //! matrix() is an Eigen::Matrix (see ValuesWrapper::getImplementation()). The constructor takes it back.
+  const ImplementationT& getImplementation() const& { return quantities_.getImplementation(); }
+  //! The matrix of a temporary, e.g. of a composition, is moved out of it, so that it does not refer to the destroyed temporary.
+  ImplementationT getImplementation() && { return std::move(quantities_).getImplementation(); }
 
   /**
    * The pullback of a covector w in To, w J, e.g. of a force into joint torques, or of a tensor M in To with two lower indices,

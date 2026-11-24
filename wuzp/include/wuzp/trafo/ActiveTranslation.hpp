@@ -32,10 +32,14 @@ class ActiveTranslation : public ActiveTransformation<ActiveTranslation<Dimensio
   using ValuesT = ValuesT_<ValueT_, DimensionV_, 1>;
   using UnitsT = TypeMatrix<DimensionV_, 1, UnitsT_...>;
   using QuantitiesT = Quantities<ValuesT, UnitsT>;
+  //! The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen (see getImplementation()).
+  using ImplementationT = typename QuantitiesT::ImplementationT;
   using CoordinateSystemT = CoordinateSystemT_;
   using TensorT = Tensor<Indices<Up>, QuantitiesT, CoordinateSystemT, Relative>;
 
-  // Copies and moves are left to the implicit constructors, see CopiesOrMoves.
+  //! The translation whose vector t is constructed from the arguments, e.g. its components, its tensor or a matrix of the value
+  //! matrix backend, e.g. an Eigen::Vector3d with wuzp_eigen (see getImplementation()). Copies and moves are left to the implicit
+  //! constructors, see CopiesOrMoves.
   template <typename... Args>
     requires(!CopiesOrMoves<ActiveTranslation, Args...>)
   explicit ActiveTranslation(Args&&... args) : tensor_{std::forward<Args>(args)...} {}
@@ -43,6 +47,11 @@ class ActiveTranslation : public ActiveTransformation<ActiveTranslation<Dimensio
   const TensorT& getTensor() const { return tensor_; }
   //! The components of the translation, like getQuantities() of the linear transformations.
   const QuantitiesT& getQuantities() const { return tensor_.getQuantities(); }
+  //! The vector t in the value matrix backend, getQuantities().getImplementation(), e.g. an Eigen::Array with wuzp_eigen, whose
+  //! matrix() is an Eigen::Vector3d (see ValuesWrapper::getImplementation()). The constructor takes it back.
+  const ImplementationT& getImplementation() const& { return tensor_.getImplementation(); }
+  //! The vector of a temporary, e.g. of a composition, is moved out of it, so that it does not refer to the destroyed temporary.
+  ImplementationT getImplementation() && { return std::move(tensor_).getImplementation(); }
 
   //! The inverse translation, by -t.
   ActiveTranslation inverse() const { return ActiveTranslation{-tensor_}; }

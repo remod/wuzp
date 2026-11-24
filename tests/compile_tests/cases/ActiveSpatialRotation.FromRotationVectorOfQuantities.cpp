@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-error: no matching (member |overloaded )?function
+// wuzp-note: constraints?( are)? (failure|not satisfied)
 
 // A rotation vector is a vector in the coordinate system of the rotation, a tensor, not quantities without a coordinate system,
 // which the rotation would take as expressed in its own (#77).

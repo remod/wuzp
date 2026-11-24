@@ -21,6 +21,7 @@
 #include "wuzp/core/concepts.hpp"
 #include "wuzp/core/helpers.hpp"
 #include "wuzp/core/traits.hpp"
+#include "wuzp/core/xyz.hpp"
 #include "wuzp/trafo/ActiveLinearTransformation.hpp"
 #include "wuzp/trafo/ActiveProperRigidTransformation.hpp"
 #include "wuzp/trafo/ActiveProperRigidTransformationTemplate.hpp"
@@ -42,3 +43,4 @@
 #include "wuzp/trafo/Transformation.hpp"
 #include "wuzp/trafo/kinematics.hpp"
 #include "wuzp/trafo/traits.hpp"
+#include "wuzp/trafo/xyzw.hpp"

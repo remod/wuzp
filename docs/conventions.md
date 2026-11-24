@@ -106,7 +106,8 @@ Its rotation `C_IB` maps the coordinates of a vector in `B` to those in `I`, `I_
 
 ### Comparison with Eigen
 
-The tests compare with Eigen's geometry module too (`tests/src/EigenConventions.cpp`), with every value matrix backend; tf2 and Drake are not in the dev containers, so their conventions are not tested.
+The tests compare with Eigen's geometry module too (`tests/src/EigenConventions.cpp`), with every value matrix backend.
+tf2 and Drake are not in the dev containers: the tests check the quaternions `(x, y, z, w)` of tf2 against the formula of its `Matrix3x3::setRotation()` (`tests/src/DataInAndOut.cpp`, see [Data in and out](data-in-and-out.md#ros-2)), and Drake's conventions are not tested.
 
 | Eigen | *wuzp* |
 | --- | --- |

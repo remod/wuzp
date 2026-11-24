@@ -79,13 +79,24 @@ class ValuesWrapper {
     requires(!CopiesOrMoves<ValuesWrapper, T0> && internal::ConvertsImplicitlyToValues<ThisT, std::remove_cvref_t<T0>>)
   // NOLINTNEXTLINE(google-explicit-constructor)
   ValuesWrapper(T0&& t0) : ValuesWrapper(FromSimilar{}, std::forward<T0>(t0)) {}
-  //! Constructs the values from their elements or from a matrix or an expression of the implementation, and converts values of
-  //! another size explicitly, which fails with the static_assert of the failed check.
+  /**
+   * Constructs the values from their elements, row by row, whatever the storage order of the backend, or from a matrix or an
+   * expression of the implementation, i.e. anything that the implementation is constructible from, e.g. an Eigen::Vector3d for
+   * wuzp_eigen::ValueMatrix<double, 3, 1> (see getImplementation()), which it copies, and converts values of another size
+   * explicitly, which fails with the static_assert of the failed check. A pointer or a C array is rejected: Eigen would read it
+   * column by column, and as far as the matrix reaches. The size of a matrix whose size is only known at run time, e.g. of a
+   * Blitz++ array or of a dynamic Eigen matrix, is not checked, except by the assertions of Eigen in its debug builds (#94).
+   */
   template <typename T0, typename... Ts>
     requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<ValuesWrapper, T0, Ts...> &&
              (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToValues<ThisT, std::remove_cvref_t<T0>>))
   explicit ValuesWrapper(T0&& t0, Ts&&... ts)
       : ValuesWrapper(typename GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
+  //! The values of the result of a trait of the value matrix backend, e.g. of Sum<AccessImplementation<...>>::value(), only for the
+  //! operations of the core, whose tag is internal: the results of the traits do not share the values of their operands (see
+  //! internal::FromResult), so the result is moved, rather than copied like a matrix that a caller passes to the constructor above.
+  ValuesWrapper(internal::FromResult /*tag*/, ImplementationT&& result)
+      : implementation_(Move<AccessImplementation<ImplementationT>>::construct(result)) {}
 
   //! Values that are all zero.
   static ThisT zero() {
@@ -210,28 +221,32 @@ class ValuesWrapper {
   template <int BlockRowIdV_, int BlockColIdV_, int BlockRowsV_, int BlockColsV_>
   auto getBlock() const {
     return typename Block<ThisT, BlockRowIdV_, BlockColIdV_, BlockRowsV_, BlockColsV_>::type(
+               internal::FromResult{},
                Block<AccessImplementation<ImplementationT>, BlockRowIdV_, BlockColIdV_, BlockRowsV_, BlockColsV_>::value(implementation_))
         .evaluate();
   }
 
   auto transpose() const {
-    return typename Transpose<ThisT>::type{Transpose<AccessImplementation<ImplementationT>>::value(implementation_)}.evaluate();
+    return typename Transpose<ThisT>::type{internal::FromResult{}, Transpose<AccessImplementation<ImplementationT>>::value(implementation_)}
+        .evaluate();
   }
 
   template <typename MatrixSizeOtherT_, typename ValueOtherT_, typename ImplementationOtherT_>
   auto innerProduct(const ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>& other) const {
-    return typename InnerProduct<ThisT, ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>>::type(
-               InnerProduct<AccessImplementation<ImplementationT>, AccessImplementation<ImplementationOtherT_>>::value(
-                   implementation_, other.getImplementation()))
-        .evaluate();
+    return
+        typename InnerProduct<ThisT, ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>>::type(
+            internal::FromResult{}, InnerProduct<AccessImplementation<ImplementationT>, AccessImplementation<ImplementationOtherT_>>::value(
+                                        implementation_, other.getImplementation()))
+            .evaluate();
   }
 
   template <typename MatrixSizeOtherT_, typename ValueOtherT_, typename ImplementationOtherT_>
   auto outerProduct(const ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>& other) const {
-    return typename OuterProduct<ThisT, ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>>::type(
-               OuterProduct<AccessImplementation<ImplementationT>, AccessImplementation<ImplementationOtherT_>>::value(
-                   implementation_, other.getImplementation()))
-        .evaluate();
+    return
+        typename OuterProduct<ThisT, ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>>::type(
+            internal::FromResult{}, OuterProduct<AccessImplementation<ImplementationT>, AccessImplementation<ImplementationOtherT_>>::value(
+                                        implementation_, other.getImplementation()))
+            .evaluate();
   }
 
   template <typename MatrixSizeOtherT_, typename ValueOtherT_, typename ImplementationOtherT_>
@@ -243,10 +258,11 @@ class ValuesWrapper {
 
   template <typename MatrixSizeOtherT_, typename ValueOtherT_, typename ImplementationOtherT_>
   auto crossProduct(const ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>& other) const {
-    return typename CrossProduct<ThisT, ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>>::type(
-               CrossProduct<AccessImplementation<ImplementationT>, AccessImplementation<ImplementationOtherT_>>::value(
-                   implementation_, other.getImplementation()))
-        .evaluate();
+    return
+        typename CrossProduct<ThisT, ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>>::type(
+            internal::FromResult{}, CrossProduct<AccessImplementation<ImplementationT>, AccessImplementation<ImplementationOtherT_>>::value(
+                                        implementation_, other.getImplementation()))
+            .evaluate();
   }
 
   auto norm() const { return Norm<AccessImplementation<ImplementationT>>::value(implementation_); }
@@ -257,11 +273,14 @@ class ValuesWrapper {
   //! is not an integer matrix in general: a backend would truncate it, e.g. Eigen divides integers (see "Inverses and
   //! determinants" in DESIGN.md), by Inverse<ValuesWrapper<...>>.
   auto inverse() const {
-    return typename Inverse<ThisT>::type{Inverse<AccessImplementation<ImplementationT>>::value(implementation_)}.evaluate();
+    return typename Inverse<ThisT>::type{internal::FromResult{}, Inverse<AccessImplementation<ImplementationT>>::value(implementation_)}
+        .evaluate();
   }
   //! The elementwise reciprocal, like Eigen's ArrayBase::inverse() or MatrixBase::cwiseInverse().
   auto cwiseInverse() const {
-    return typename CwiseInverse<ThisT>::type{CwiseInverse<AccessImplementation<ImplementationT>>::value(implementation_)}.evaluate();
+    return typename CwiseInverse<ThisT>::type{internal::FromResult{},
+                                              CwiseInverse<AccessImplementation<ImplementationT>>::value(implementation_)}
+        .evaluate();
   }
   //! The function applied to every element, like Eigen's DenseBase::unaryExpr(): the values function(value), of the same value
   //! type and size. The function, e.g. a lambda, maps a value of the value type to a value of the value type (see CwiseFunction).
@@ -270,7 +289,7 @@ class ValuesWrapper {
     static_assert(std::is_same_v<std::invoke_result_t<const FunctionT_&, ValueT>, ValueT>,
                   "The function must map a value of the value type to a value of the value type.");
     return typename CwiseFunction<ThisT, FunctionT_>::type{
-        CwiseFunction<AccessImplementation<ImplementationT>, FunctionT_>::value(implementation_, function)}
+        internal::FromResult{}, CwiseFunction<AccessImplementation<ImplementationT>, FunctionT_>::value(implementation_, function)}
         .evaluate();
   }
 
@@ -279,9 +298,18 @@ class ValuesWrapper {
     return *this;
   }
   ImplementationT& implementation() { return implementation_; }
-  const ImplementationT& getImplementation() const { return implementation_; }
+  /**
+   * The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen and a blitz::Array with wuzp_blitz, to pass the
+   * values to code of the backend's library, e.g. `getImplementation().matrix()` for an Eigen::Matrix. The constructor takes it
+   * back (see "Data in and out" in the documentation). It refers to the values: copy it before they are destroyed.
+   */
+  const ImplementationT& getImplementation() const& { return implementation_; }
+  //! The matrix of a temporary is moved out of it, which avoids a copy and does not refer to the destroyed temporary.
+  ImplementationT getImplementation() && { return Move<AccessImplementation<ImplementationT>>::construct(implementation_); }
 
-  auto evaluate() const& { return typename Evaluate<ThisT>::type{Evaluate<AccessImplementation<ImplementationT>>::value(implementation_)}; }
+  auto evaluate() const& {
+    return typename Evaluate<ThisT>::type{internal::FromResult{}, Evaluate<AccessImplementation<ImplementationT>>::value(implementation_)};
+  }
   //! Evaluated values of a temporary, e.g. of the result of an operation: if they are evaluated already, they are moved.
   auto evaluate() && {
     if constexpr (std::is_same_v<typename Evaluate<ThisT>::type, ThisT>) {
@@ -324,12 +352,17 @@ class ValuesWrapper {
     }
   }
 
-  //! An implementation constructed from another one. It copies an object of the same type with Copy, so that it does not share
-  //! the values of a matrix, e.g. of another value matrix. Other types, e.g. expressions and temporaries, are converted or moved.
+  //! An implementation constructed from another one, e.g. from the values of other values or from a matrix that a caller passes.
+  //! An object of the same type is copied with Copy, also a temporary or a moved one, so that the values never share their
+  //! elements with it, also not with a Blitz++ array that is a view of another one, e.g. its transpose, or whose elements its copies
+  //! share. Other types, e.g. expressions or the matrices of the library of the backend, e.g. an Eigen::Vector3d, are converted.
+  //! The operations of the core move the results of the traits instead (see internal::FromResult).
   template <typename ImplementationOtherT_>
   static ImplementationT copyImplementation(ImplementationOtherT_&& other) {
-    if constexpr (std::is_lvalue_reference_v<ImplementationOtherT_> &&
-                  std::is_same_v<std::remove_cvref_t<ImplementationOtherT_>, ImplementationT>) {
+    static_assert(!std::is_pointer_v<std::decay_t<ImplementationOtherT_>>,
+                  "A pointer or a C array is not a matrix of the value matrix backend, e.g. Eigen would read it column by column: pass "
+                  "its elements row by row, or map it, e.g. with Eigen::Map.");
+    if constexpr (std::is_same_v<std::remove_cvref_t<ImplementationOtherT_>, ImplementationT>) {
       return Copy<AccessImplementation<ImplementationT>>::value(other);
     } else {
       return ImplementationT(std::forward<ImplementationOtherT_>(other));
@@ -550,8 +583,8 @@ auto sum(const ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT_>& 
          const ValuesWrapper<MatrixSizeRhsT_, ValueRhsT_, ImplementationRhsT_>& rhs) {
   return typename Sum<ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT_>,
                       ValuesWrapper<MatrixSizeRhsT_, ValueRhsT_, ImplementationRhsT_>>::
-      type(Sum<AccessImplementation<ImplementationLhsT_>, AccessImplementation<ImplementationRhsT_>>::value(lhs.getImplementation(),
-                                                                                                            rhs.getImplementation()))
+      type(internal::FromResult{}, Sum<AccessImplementation<ImplementationLhsT_>, AccessImplementation<ImplementationRhsT_>>::value(
+                                       lhs.getImplementation(), rhs.getImplementation()))
           .evaluate();
 }
 template <typename MatrixSizeLhsT_, typename ValueLhsT_, typename ImplementationLhsT_, typename MatrixSizeRhsT_, typename ValueRhsT_,
@@ -567,8 +600,8 @@ auto difference(const ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationL
                 const ValuesWrapper<MatrixSizeRhsT_, ValueRhsT_, ImplementationRhsT_>& rhs) {
   return typename Difference<ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT_>,
                              ValuesWrapper<MatrixSizeRhsT_, ValueRhsT_, ImplementationRhsT_>>::
-      type(Difference<AccessImplementation<ImplementationLhsT_>, AccessImplementation<ImplementationRhsT_>>::value(lhs.getImplementation(),
-                                                                                                                   rhs.getImplementation()))
+      type(internal::FromResult{}, Difference<AccessImplementation<ImplementationLhsT_>, AccessImplementation<ImplementationRhsT_>>::value(
+                                       lhs.getImplementation(), rhs.getImplementation()))
           .evaluate();
 }
 template <typename MatrixSizeLhsT_, typename ValueLhsT_, typename ImplementationLhsT_, typename MatrixSizeRhsT_, typename ValueRhsT_,
@@ -581,7 +614,7 @@ auto operator-(const ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLh
 template <typename MatrixSizeT_, typename ValueT_, typename ImplementationT_>
 auto negation(const ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>& rhs) {
   return typename Negation<ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>>::type(
-             Negation<AccessImplementation<ImplementationT_>>::value(rhs.getImplementation()))
+             internal::FromResult{}, Negation<AccessImplementation<ImplementationT_>>::value(rhs.getImplementation()))
       .evaluate();
 }
 template <typename MatrixSizeT_, typename ValueT_, typename ImplementationT_>
@@ -592,7 +625,7 @@ auto operator-(const ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>& rhs
 template <typename MatrixSizeLhsT_, typename ValueLhsT_, typename ImplementationLhsT_, typename ValueRhsT_>
 auto product(const ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT_>& lhs, const ValueRhsT_ rhs) {
   return typename Product<ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT_>, ValueRhsT_>::type(
-             Product<AccessImplementation<ImplementationLhsT_>, ValueRhsT_>::value(lhs.getImplementation(), rhs))
+             internal::FromResult{}, Product<AccessImplementation<ImplementationLhsT_>, ValueRhsT_>::value(lhs.getImplementation(), rhs))
       .evaluate();
 }
 template <typename ValueLhsT_, typename MatrixSizeRhsT_, typename ValueRhsT_, typename ImplementationRhsT_>
@@ -607,11 +640,16 @@ auto product(const ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT
                                   ValuesWrapper<MatrixSizeRhsT_, ValueRhsT_, ImplementationRhsT_>>::type;
   // If both matrices have size 1x1, we keep the order lhs * rhs.
   if constexpr (std::is_same_v<MatrixSizeRhsT_, MatrixSize<1, 1>>) {
-    return Result(Product<AccessImplementation<ImplementationLhsT_>, ValueRhsT_>::value(lhs.getImplementation(), rhs.get())).evaluate();
+    return Result(internal::FromResult{},
+                  Product<AccessImplementation<ImplementationLhsT_>, ValueRhsT_>::value(lhs.getImplementation(), rhs.get()))
+        .evaluate();
   } else if constexpr (std::is_same_v<MatrixSizeLhsT_, MatrixSize<1, 1>>) {
-    return Result(Product<AccessImplementation<ImplementationRhsT_>, ValueLhsT_>::value(rhs.getImplementation(), lhs.get())).evaluate();
+    return Result(internal::FromResult{},
+                  Product<AccessImplementation<ImplementationRhsT_>, ValueLhsT_>::value(rhs.getImplementation(), lhs.get()))
+        .evaluate();
   } else {
-    return Result(Product<AccessImplementation<ImplementationLhsT_>, AccessImplementation<ImplementationRhsT_>>::value(
+    return Result(internal::FromResult{},
+                  Product<AccessImplementation<ImplementationLhsT_>, AccessImplementation<ImplementationRhsT_>>::value(
                       lhs.getImplementation(), rhs.getImplementation()))
         .evaluate();
   }
@@ -675,7 +713,7 @@ auto outerProduct(const ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, Implementatio
 template <typename MatrixSizeLhsT_, typename ValueLhsT_, typename ImplementationLhsT_, typename ValueRhsT_>
 auto division(const ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT_>& lhs, const ValueRhsT_ rhs) {
   return typename Division<ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT_>, ValueRhsT_>::type(
-             Division<AccessImplementation<ImplementationLhsT_>, ValueRhsT_>::value(lhs.getImplementation(), rhs))
+             internal::FromResult{}, Division<AccessImplementation<ImplementationLhsT_>, ValueRhsT_>::value(lhs.getImplementation(), rhs))
       .evaluate();
 }
 template <typename MatrixSizeLhsT_, typename ValueLhsT_, typename ImplementationLhsT_, typename MatrixSizeRhsT_, typename ValueRhsT_,
@@ -685,9 +723,12 @@ auto division(const ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhs
   using Result = typename Division<ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT_>,
                                    ValuesWrapper<MatrixSizeRhsT_, ValueRhsT_, ImplementationRhsT_>>::type;
   if constexpr (std::is_same_v<MatrixSizeRhsT_, MatrixSize<1, 1>>) {
-    return Result(Division<AccessImplementation<ImplementationLhsT_>, ValueRhsT_>::value(lhs.getImplementation(), rhs.get())).evaluate();
+    return Result(internal::FromResult{},
+                  Division<AccessImplementation<ImplementationLhsT_>, ValueRhsT_>::value(lhs.getImplementation(), rhs.get()))
+        .evaluate();
   } else {
-    return Result(Division<AccessImplementation<ImplementationLhsT_>, AccessImplementation<ImplementationRhsT_>>::value(
+    return Result(internal::FromResult{},
+                  Division<AccessImplementation<ImplementationLhsT_>, AccessImplementation<ImplementationRhsT_>>::value(
                       lhs.getImplementation(), rhs.getImplementation()))
         .evaluate();
   }

@@ -40,6 +40,18 @@ using FromImplementation = Tag<FromImplementationLabel>;
 struct FromImplementationArgsLabel {};
 using FromImplementationArgs = Tag<FromImplementationArgsLabel>;
 
+namespace internal {
+
+//! The tag of the values of the result of a trait of a value matrix backend, e.g. of Sum<AccessImplementation<...>>::value(),
+//! which the operations of the core move into their results: the results of the traits do not share the values of their operands
+//! (see "Results of operations are evaluated" in DESIGN.md), unlike a matrix that a caller passes to the constructor of the values,
+//! e.g. a view of a Blitz++ array, which the constructor copies with Copy (see ValuesWrapper). It is internal: only the operations
+//! of the core construct values with it.
+struct FromResultLabel {};
+using FromResult = Tag<FromResultLabel>;
+
+}  // namespace internal
+
 template <typename T>
 struct GetTypes {
   static_assert(FailOnInstantiation<GetTypes<T>>::value, "'GetTypes' trait not specialized for given type.");

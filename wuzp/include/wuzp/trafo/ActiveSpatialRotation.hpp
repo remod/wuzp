@@ -54,6 +54,8 @@ class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<
   using ValuesT = typename LinearTransformationT::ValuesT;
   using UnitsT = typename LinearTransformationT::UnitsT;
   using QuantitiesT = typename LinearTransformationT::QuantitiesT;
+  //! The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen (see getImplementation()).
+  using ImplementationT = typename QuantitiesT::ImplementationT;
   using CoordinateSystemT = CoordinateSystemT_;
   using TensorT = typename LinearTransformationT::TensorT;
 
@@ -86,8 +88,10 @@ class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<
   //! The identity.
   ActiveSpatialRotation() : quantities_{internal::identity<ValuesT>()} {}
 
-  //! The rotation whose matrix is constructed from the arguments, e.g. its elements row by row, or its quantities. Copies and moves
-  //! are left to the implicit constructors, see CopiesOrMoves.
+  //! The rotation whose matrix is constructed from the arguments, e.g. its elements row by row, its quantities, or a matrix of the
+  //! value matrix backend, e.g. an Eigen::Matrix3d with wuzp_eigen (see getImplementation()). The transpose of a rotation, e.g.
+  //! its elements column by column, is a rotation too, the inverse one, so the check cannot catch it. Copies and moves are left to
+  //! the implicit constructors, see CopiesOrMoves.
   //! @throws std::invalid_argument In debug builds, if the matrix is not a rotation (see isValid()).
   template <typename... Args>
     requires(sizeof...(Args) > 0 && !CopiesOrMoves<ActiveSpatialRotation, Args...>)
@@ -113,6 +117,11 @@ class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<
 
   //! The matrix R, which transforms a vector v into R v.
   const QuantitiesT& getQuantities() const { return quantities_; }
+  //! The matrix R in the value matrix backend, getQuantities().getImplementation(), e.g. an Eigen::Array with wuzp_eigen, whose
+  //! matrix() is an Eigen::Matrix3d (see ValuesWrapper::getImplementation()). The constructor takes it back.
+  const ImplementationT& getImplementation() const& { return quantities_.getImplementation(); }
+  //! The matrix of a temporary, e.g. of a composition, is moved out of it, so that it does not refer to the destroyed temporary.
+  ImplementationT getImplementation() && { return std::move(quantities_).getImplementation(); }
   //! The matrix as a linear map, a tensor with an upper and a lower index.
   TensorT getTensor() const { return TensorT{quantities_}; }
 

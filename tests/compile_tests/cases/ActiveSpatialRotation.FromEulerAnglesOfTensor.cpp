@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-error: no matching (member |overloaded )?function
+// wuzp-note: constraints?( are)? (failure|not satisfied)
 
 // Euler angles are not a vector, so they are quantities without a coordinate system, not a tensor (#77).
 

@@ -220,7 +220,7 @@ Each backend is an optional component, e.g. `wuzp::eigen` ([backends](https://re
 
 ## Documentation
 
-* [Quickstart](https://remod.github.io/wuzp/quickstart/), [concepts](https://remod.github.io/wuzp/concepts/units/), [backends](https://remod.github.io/wuzp/backends/), [cookbook](https://remod.github.io/wuzp/cookbook/rigid-body-kinematics/), [conventions](https://remod.github.io/wuzp/conventions/), [comparison with mp-units and Boost.Units](https://remod.github.io/wuzp/comparison/), [limitations](https://remod.github.io/wuzp/limitations/) and the [API reference](https://remod.github.io/wuzp/api/).
+* [Quickstart](https://remod.github.io/wuzp/quickstart/), [concepts](https://remod.github.io/wuzp/concepts/units/), [backends](https://remod.github.io/wuzp/backends/), [data in and out](https://remod.github.io/wuzp/data-in-and-out/), [cookbook](https://remod.github.io/wuzp/cookbook/rigid-body-kinematics/), [conventions](https://remod.github.io/wuzp/conventions/), [comparison with mp-units and Boost.Units](https://remod.github.io/wuzp/comparison/), [limitations](https://remod.github.io/wuzp/limitations/) and the [API reference](https://remod.github.io/wuzp/api/).
 * [DESIGN.md](DESIGN.md): the design decisions, with the sources of the conventions and a review of the mathematical and physical soundness.
 * [CHANGELOG.md](CHANGELOG.md): the changes of each release.
 

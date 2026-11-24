@@ -69,8 +69,12 @@ class PassiveLinearTransformation
   using ValuesT = ValuesT_<ValueT_, DimensionV_, DimensionV_>;
   using UnitsT = TypeMatrix<DimensionV_, DimensionV_, UnitsT_...>;
   using QuantitiesT = Quantities<ValuesT, UnitsT>;
+  //! The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen (see getImplementation()).
+  using ImplementationT = typename QuantitiesT::ImplementationT;
 
-  // Copies and moves are left to the implicit constructors, see CopiesOrMoves.
+  //! The linear transformation whose matrix A is constructed from the arguments, e.g. its elements row by row, its quantities or
+  //! a matrix of the value matrix backend, e.g. an Eigen::Matrix with wuzp_eigen (see getImplementation()). Copies and moves are
+  //! left to the implicit constructors, see CopiesOrMoves.
   template <typename... Args>
     requires(!CopiesOrMoves<PassiveLinearTransformation, Args...>)
   explicit PassiveLinearTransformation(Args&&... args) : quantities_{std::forward<Args>(args)...} {}
@@ -79,6 +83,11 @@ class PassiveLinearTransformation
   //! system into another, so it is not a tensor in one coordinate system, and there is no getTensor(), unlike for active linear
   //! transformations.
   const QuantitiesT& getQuantities() const { return quantities_; }
+  //! The matrix A in the value matrix backend, getQuantities().getImplementation(), e.g. an Eigen::Array with wuzp_eigen, whose
+  //! matrix() is an Eigen::Matrix (see ValuesWrapper::getImplementation()). The constructor takes it back.
+  const ImplementationT& getImplementation() const& { return quantities_.getImplementation(); }
+  //! The matrix of a temporary, e.g. of a composition, is moved out of it, so that it does not refer to the destroyed temporary.
+  ImplementationT getImplementation() && { return std::move(quantities_).getImplementation(); }
 
   /**
    * The inverse transformation, from To to From, whose matrix is the matrix inverse A^-1 (see Quantities::inverse()): its units

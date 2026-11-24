@@ -73,6 +73,7 @@ nav:
       - Transformations: concepts/transformations.md
       - Spatial vectors: concepts/spatial-vectors.md
   - Backends: backends.md
+  - Data in and out: data-in-and-out.md
   - Cookbook:
       - Rigid body kinematics: cookbook/rigid-body-kinematics.md
       - Rotating dumbbell: cookbook/rotating-dumbbell.md

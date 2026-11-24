@@ -49,6 +49,9 @@ using PassiveRigidWithFrames = PassiveRigidOf<typename RigidT_::Rotation, typena
  * covector w into w R^T and a covariance S into R S R^T, and it rejects the other tensors, e.g. an inertia, which may depend on
  * the origin (see PassiveTranslation). It leaves spatial vectors unchanged too, so X_AB re-expresses e.g. a spatial velocity
  * V_MBp_B in A about the same point, by R_AB, unlike adjoint(), which also moves the point to the origin of A.
+ * It is made of two matrices, so it has no getImplementation(): the matrices of the value matrix backend are those of its parts,
+ * getRotation().getImplementation() and getTranslation().getImplementation(), e.g. R_AB and p_AoBo_A of an Eigen::Isometry3d,
+ * and it is constructed from its parts, which are constructed from them (see "Data in and out" in the documentation).
  */
 template <EuclideanCoordinateSystem FromT_, EuclideanCoordinateSystem ToT_, AnyRotation RotationT_, typename TranslationT_>
 class PassiveProperRigidTransformationTemplate

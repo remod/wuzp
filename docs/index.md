@@ -58,6 +58,7 @@ Three examples of increasing complexity, which CI compiles and runs: units, then
 * [Quickstart](quickstart.md): add *wuzp* to a CMake project and compile a first program.
 * Concepts: [units and quantities](concepts/units.md), [points and vectors](concepts/points-and-vectors.md), [coordinate systems and metrics](concepts/coordinate-systems.md), [tensors and index variance](concepts/tensors.md), [transformations](concepts/transformations.md), and [spatial vectors](concepts/spatial-vectors.md).
 * [Backends](backends.md): the units and linear algebra libraries *wuzp* works with, and how to choose one.
+* [Data in and out](data-in-and-out.md): values from and to plain Eigen, raw arrays and ROS 2.
 * [Cookbook](cookbook/rigid-body-kinematics.md): worked examples from rigid body kinematics and Lagrangian mechanics.
 * [Conventions](conventions.md): the transformation rules, the index placement and the notation, with their sources.
 * [Comparison with mp-units and Boost.Units](comparison.md), [class hierarchy](class-hierarchy.md), [limitations](limitations.md), and the [API reference](api/index.html).

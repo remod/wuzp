@@ -61,12 +61,15 @@ class LorentzTransformation
   using ValuesT = typename LinearTransformationT::ValuesT;
   using UnitsT = typename LinearTransformationT::UnitsT;
   using QuantitiesT = typename LinearTransformationT::QuantitiesT;
+  //! The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen (see getImplementation()).
+  using ImplementationT = typename QuantitiesT::ImplementationT;
 
   //! The identity: From and To are the same inertial frame.
   LorentzTransformation() : quantities_{internal::identity<ValuesT>()} {}
 
-  //! The Lorentz transformation whose matrix is constructed from the arguments, e.g. its elements row by row, or its quantities.
-  //! Copies and moves are left to the implicit constructors, see CopiesOrMoves.
+  //! The Lorentz transformation whose matrix is constructed from the arguments, e.g. its elements row by row, its quantities, or
+  //! a matrix of the value matrix backend, e.g. an Eigen::Matrix4d with wuzp_eigen (see getImplementation()). Copies and moves are
+  //! left to the implicit constructors, see CopiesOrMoves.
   //! @throws std::invalid_argument In debug builds, if the matrix does not preserve the Minkowski metric (see isValid()).
   template <typename... Args>
     requires(sizeof...(Args) > 0 && !CopiesOrMoves<LorentzTransformation, Args...>)
@@ -83,6 +86,11 @@ class LorentzTransformation
 
   //! The matrix Lambda, which transforms the components v of a spacetime vector in From into its components Lambda v in To.
   const QuantitiesT& getQuantities() const { return quantities_; }
+  //! The matrix Lambda in the value matrix backend, getQuantities().getImplementation(), e.g. an Eigen::Array with wuzp_eigen, whose
+  //! matrix() is an Eigen::Matrix (see ValuesWrapper::getImplementation()). The constructor takes it back.
+  const ImplementationT& getImplementation() const& { return quantities_.getImplementation(); }
+  //! The matrix of a temporary, e.g. of a composition, is moved out of it, so that it does not refer to the destroyed temporary.
+  ImplementationT getImplementation() && { return std::move(quantities_).getImplementation(); }
 
   //! The inverse Lorentz transformation, from To to From, whose matrix is eta Lambda^T eta = Lambda^-1: it needs no matrix inverse.
   auto inverse() const {

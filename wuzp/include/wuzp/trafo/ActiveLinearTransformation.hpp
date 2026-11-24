@@ -60,16 +60,25 @@ class ActiveLinearTransformation
   using ValuesT = ValuesT_<ValueT_, DimensionToV_, DimensionFromV_>;
   using UnitsT = TypeMatrix<DimensionToV_, DimensionFromV_, UnitsT_...>;
   using QuantitiesT = Quantities<ValuesT, UnitsT>;
+  //! The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen (see getImplementation()).
+  using ImplementationT = typename QuantitiesT::ImplementationT;
   using CoordinateSystemT = CoordinateSystemT_;
   using TensorT = Tensor<Indices<Up, Down>, QuantitiesT, CoordinateSystemT, Relative>;
 
-  // Copies and moves are left to the implicit constructors, see CopiesOrMoves.
+  //! The linear transformation whose matrix A is constructed from the arguments, e.g. its elements row by row, its quantities or
+  //! a matrix of the value matrix backend, e.g. an Eigen::Matrix with wuzp_eigen (see getImplementation()). Copies and moves are
+  //! left to the implicit constructors, see CopiesOrMoves.
   template <typename... Args>
     requires(!CopiesOrMoves<ActiveLinearTransformation, Args...>)
   explicit ActiveLinearTransformation(Args&&... args) : quantities_{std::forward<Args>(args)...} {}
 
   //! The matrix A, which transforms a vector v into A v.
   const QuantitiesT& getQuantities() const { return quantities_; }
+  //! The matrix A in the value matrix backend, getQuantities().getImplementation(), e.g. an Eigen::Array with wuzp_eigen, whose
+  //! matrix() is an Eigen::Matrix (see ValuesWrapper::getImplementation()). The constructor takes it back.
+  const ImplementationT& getImplementation() const& { return quantities_.getImplementation(); }
+  //! The matrix of a temporary, e.g. of a composition, is moved out of it, so that it does not refer to the destroyed temporary.
+  ImplementationT getImplementation() && { return std::move(quantities_).getImplementation(); }
   //! The matrix as a linear map, a tensor with an upper and a lower index; only for a square matrix.
   TensorT getTensor() const
     requires(DimensionFromV_ == DimensionToV_)

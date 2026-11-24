@@ -54,6 +54,8 @@ class Quantities {
   using ValuesT = ValuesT_;
   using UnitsT = UnitsT_;
   using ValueT = typename ValuesT::ValueT;
+  //! The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen (see getImplementation()).
+  using ImplementationT = typename ValuesT::ImplementationT;
   using ThisT = Quantities<ValuesT, UnitsT>;
 
   static_assert(Rows<ValuesT>::value == Rows<UnitsT>::value, "Number of rows do not match.");
@@ -68,8 +70,10 @@ class Quantities {
     requires(!CopiesOrMoves<Quantities, T0> && internal::ConvertsImplicitlyToQuantities<ThisT, std::remove_cvref_t<T0>>)
   // NOLINTNEXTLINE(google-explicit-constructor)
   Quantities(T0&& t0) : Quantities(FromSimilar{}, std::forward<T0>(t0)) {}
-  //! Constructs the quantities from their values or from single quantities, and converts quantities with other units
-  //! explicitly, which fails with "Units do not match.".
+  //! Constructs the quantities from their values, from single quantities, or from what the values are constructed from, e.g.
+  //! their elements, row by row, or a matrix of the value matrix backend, e.g. an Eigen::Vector3d for 3x1 quantities of
+  //! wuzp_eigen (see getImplementation()), and converts quantities with other units explicitly, which fails with "Units do not
+  //! match.".
   template <typename T0, typename... Ts>
     requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<Quantities, T0, Ts...> &&
              (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToQuantities<ThisT, std::remove_cvref_t<T0>>))
@@ -178,6 +182,12 @@ class Quantities {
   const ValuesT& getValues() const& { return values_; }
   //! The values of a temporary are moved out of it, which avoids a copy and does not refer to the destroyed temporary.
   ValuesT getValues() && { return std::move(values_); }
+
+  //! The matrix of the values in the value matrix backend, getValues().getImplementation(), e.g. an Eigen::Array with wuzp_eigen,
+  //! without the units (see ValuesWrapper::getImplementation()). The constructor takes it back.
+  const ImplementationT& getImplementation() const& { return values_.getImplementation(); }
+  //! The matrix of a temporary is moved out of it, like its values.
+  ImplementationT getImplementation() && { return std::move(values_).getImplementation(); }
 
   ValueT getValue() const
     requires(Dimension<ThisT>::value == 0)

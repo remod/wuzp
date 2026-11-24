@@ -26,6 +26,9 @@ const ForceInB force = transformation.transform(forceInA);  // Only rotated: a f
 const PointInB point = transformation.transform(pointInA);  // Rotated and translated.
 ```
 
+Brace initializers list the elements of a matrix row by row, like Eigen's comma initializer, with every value matrix backend, whatever the order in which it stores them: the rotation above has the rows `(1, 0, 0)`, `(0, 0, 1)` and `(0, -1, 0)`.
+Written column by column, e.g. from the `data()` of an `Eigen::Matrix3d`, the same elements are its transpose, the inverse rotation, which is orthogonal with determinant 1 too: it compiles, passes the validity check and is silently wrong (see [Data in and out](../data-in-and-out.md#brace-initializers-are-row-by-row)).
+
 `transform()` of a passive transformation only takes objects expressed in `From`, and that of an active transformation objects expressed in its coordinate system.
 Passive rotations, translations and proper rigid transformations also re-express spatial velocities, accelerations and forces, about the same point (see [Spatial vectors](spatial-vectors.md)).
 

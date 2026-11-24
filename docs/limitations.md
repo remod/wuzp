@@ -41,6 +41,9 @@ A conversion that fails a check, e.g. of a mass times a velocity into a force, i
 Direct initialization, e.g. `const ForceVector3<...> force{mass * velocity};`, gives the message of the check, e.g. "Units do not match.", as the first error with every compiler.
 Copy initialization, `const ForceVector3<...> force = mass * velocity;`, fails with the compiler's conversion error instead, e.g. "conversion from ... to non-scalar type ... requested": with Clang, its notes name the failed check, e.g. "because 'UnitsMatch<...>' evaluated to false", with GCC it has no notes (see the [design notes](https://github.com/remod/wuzp/blob/master/DESIGN.md#invalid-conversions-are-explicit)).
 
+**Matrices whose size is only known at run time.**
+The constructors take the matrices of the value matrix backend and everything that they are constructible from (see [Data in and out](data-in-and-out.md)), but do not check a size that is only known at run time: that of a `blitz::Array` is not checked at all ([#94](https://github.com/remod/wuzp/issues/94)), and that of a dynamic Eigen matrix or map, e.g. an `Eigen::VectorXd` or an `Eigen::Map<const Eigen::VectorXd>`, only by Eigen's assertions in debug builds.
+
 **Expressions of the value matrix libraries.**
 The results of *wuzp*'s operations are evaluated, so they can be stored in `auto` variables, also when they are computed from temporaries.
 Only the expressions of the value matrix libraries themselves, e.g. Eigen expressions built from `getImplementation()`, can refer to temporaries (see [Eigen's pitfalls](https://eigen.tuxfamily.org/dox/TopicPitfalls.html)).

@@ -109,6 +109,7 @@ add_executable(wuzp_tests
     src/SpatialForce.cpp
     src/RigidBodyKinematics.cpp
     src/RotatingDumbbell.cpp
+    src/DataInAndOut.cpp
 )
 target_compile_features(wuzp_tests PRIVATE cxx_std_20)
 wuzp_set_warnings(wuzp_tests)

@@ -18,6 +18,7 @@ The first release.
 - Three-dimensional rotations of floating point values convert from and to unit quaternions, angle-axis, rotation vectors and Euler angles ZYX and XYZ, and have manifold operations and time derivatives like those of [kindr](https://github.com/ANYbotics/kindr).
 - Rotations and Lorentz transformations check that they are valid in debug builds, i.e. if `NDEBUG` is not defined, and throw `std::invalid_argument` otherwise; `makeUnchecked()` skips the check.
 - Spatial velocities, accelerations and forces (twists and wrenches), which know the point they are about, and velocities and accelerations also the frame a motion is measured in, like [Drake's spatial vectors](https://drake.mit.edu/doxygen_cxx/group__multibody__spatial__vectors.html): all of them shift to other points, velocities and accelerations compose, and velocities and forces map by the adjoint of a rigid transformation, with the transport formulas of rigid body kinematics.
+- Values in and out: `getImplementation()` returns the value matrix backend's matrix of every type that wraps one, e.g. an `Eigen::Array`, their explicit constructors take one, and `fromXyz()`, `toXyz()`, `fromXyzw()` and `toXyzw()` convert from and to types with `x`, `y`, `z` (and `w`) members, such as the messages of ROS 2, without depending on ROS 2.
 - A CMake package with a component per backend, for `find_package()` and FetchContent, and a [documentation site](https://remod.github.io/wuzp/) with an API reference.
 
 [Unreleased]: https://github.com/remod/wuzp/commits/master

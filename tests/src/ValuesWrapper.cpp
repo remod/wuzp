@@ -629,6 +629,8 @@ TEST(TestValuesWrapper, ResultsAreEvaluated) {  // NOLINT
   static_assert(std::is_same_v<decltype(values.transpose()), ValueMatrix<int, 3, 2>>);
   static_assert(std::is_same_v<decltype(values.transpose().transpose()), MyValueMatrix>);
   EXPECT_EQ(values.transpose(), (ValueMatrix<int, 3, 2>{1, 4, 2, 5, 3, 6}));
+  EXPECT_EQ(values.transpose().transpose(), values);
+  EXPECT_EQ(values / values, (MyValueMatrix{1, 1, 1, 1, 1, 1}));
 }
 
 // Operations also work on unevaluated values, i.e. values of the lazy types of the traits (#64). Blitz++ evaluates its

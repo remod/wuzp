@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-error: no matching (member |overloaded )?function
+// wuzp-note: constraints?( are)? (failure|not satisfied)
 
 // toUnit() takes a scale, which names the unit that it checks, not a bare factor (#89).
 

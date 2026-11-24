@@ -144,7 +144,9 @@ Compile tests are labelled `compile`, so `ctest --preset <preset> -L compile` ru
 Every `static_assert` message in the headers needs a compile test.
 The test `compile.diagnostics_coverage` enforces this; messages that are not tested yet are listed in `tests/compile_tests/untested_diagnostics.txt`, and that list must only shrink.
 Every concept constraint on a template parameter needs a compile test too.
-Compilers word constraint errors differently, so such a case expects `// wuzp-error: constraints?( are)? (failure|not satisfied)`, and only violates the constraint it tests.
+Compilers word constraint errors differently, so a case for a constraint of a class template expects `// wuzp-error: constraints?( are)? (failure|not satisfied)`.
+For a constraint of a function template, the error is that of the overload resolution, and the compilers name the constraint only in their notes, so such a case expects `// wuzp-error: no matching (member |overloaded )?function` and `// wuzp-note: constraints?( are)? (failure|not satisfied)`, which also match MSVC's "no matching overloaded function found" and "the associated constraints are not satisfied"; Clang and AppleClang also name the concept, e.g. `// wuzp-note(compiler=clang|appleclang): because '...' does not satisfy 'XyzMembers'`.
+Such a case only violates the constraint it tests.
 
 ## Formatting and tidying
 

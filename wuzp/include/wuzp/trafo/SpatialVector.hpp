@@ -69,6 +69,8 @@ struct SameSpatialTags {
  * SpatialVelocity::composeWithMovingFrameVelocity(). A passive rotation or a passive proper rigid transformation re-expresses a
  * spatial vector about the same point, through the TransformationTraits of this header, and adjoint() maps spatial velocities and
  * spatial forces by a passive proper rigid transformation. AnySpatialVector tells whether a type is a spatial vector.
+ * It is made of two vectors, so it has no getImplementation(): the matrices of the value matrix backend are those of its parts,
+ * getRotational().getImplementation() and getTranslational().getImplementation(), and it is constructed from its parts.
  * The destructor is protected and not virtual, like that of Transformation: spatial vectors are values, which are never deleted
  * through a pointer to this class. A declared destructor suppresses the implicit moves, so the copies and the moves are defaulted
  * too: a moved spatial vector moves its parts instead of copying them, which would allocate with e.g. Blitz++.

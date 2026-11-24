@@ -21,6 +21,9 @@ namespace wuzp {
  * The translation leaves vectors, covectors and tensors with two upper indices unchanged, so they are only rotated, e.g. a
  * covector w into w R^T and a covariance S into R S R^T, and it rejects the other tensors, e.g. an inertia, which may depend on
  * the origin (see ActiveTranslation).
+ * It is made of two matrices, so it has no getImplementation(): the matrices of the value matrix backend are those of its parts,
+ * getRotation().getImplementation() and getTranslation().getImplementation(), and it is constructed from its parts, which are
+ * constructed from them (see "Data in and out" in the documentation).
  */
 template <EuclideanCoordinateSystem CoordinateSystemT_, AnyRotation RotationT_, typename TranslationT_>
 class ActiveProperRigidTransformationTemplate

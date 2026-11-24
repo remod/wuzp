@@ -1,6 +1,7 @@
 // wuzp-expect: error
 // wuzp-requires: units=mp_units
 // wuzp-error: no matching (member |overloaded )?function
+// wuzp-note: constraints?( are)? (failure|not satisfied)
 
 // toQuantity() takes a unit of mp-units, not a factor (#89).
 

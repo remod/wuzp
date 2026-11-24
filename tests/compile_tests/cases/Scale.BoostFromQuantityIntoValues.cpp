@@ -1,6 +1,7 @@
 // wuzp-expect: error
 // wuzp-requires: units=boost
 // wuzp-error: no matching (member |overloaded )?function
+// wuzp-note: constraints?( are)? (failure|not satisfied)
 
 // fromQuantity() builds quantities or a tensor, which have units, not values without a unit (#89).
 

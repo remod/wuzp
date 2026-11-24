@@ -121,6 +121,8 @@ class Tensor {
   using UnitsT = typename QuantitiesT::UnitsT;
   using ValuesT = typename QuantitiesT::ValuesT;
   using ValueT = typename QuantitiesT::ValueT;
+  //! The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen (see getImplementation()).
+  using ImplementationT = typename QuantitiesT::ImplementationT;
   using AbsoluteT = AbsoluteT_;
   using ThisT = Tensor<IndicesT, QuantitiesT, CoordinateSystemT, AbsoluteT>;
 
@@ -146,8 +148,11 @@ class Tensor {
     requires(!CopiesOrMoves<Tensor, T0> && internal::ConvertsImplicitlyToTensor<ThisT, std::remove_cvref_t<T0>>)
   // NOLINTNEXTLINE(google-explicit-constructor)
   Tensor(T0&& t0) : Tensor(FromSimilar{}, std::forward<T0>(t0)) {}
-  //! Constructs the tensor from its quantities or values, and converts the tensors that fail a check of the conversion
-  //! explicitly, which fails with the static_assert of the failed check, e.g. "Coordinate systems do not match.".
+  //! Constructs the tensor from its quantities, its values, or what they are constructed from, e.g. its components, row by row,
+  //! or a matrix of the value matrix backend, e.g. an Eigen::Vector3d for a three-dimensional vector of wuzp_eigen (see
+  //! getImplementation()): explicitly, since it adds the units and the coordinate system. It converts the tensors that fail a
+  //! check of the conversion explicitly, which fails with the static_assert of the failed check, e.g. "Coordinate systems do not
+  //! match.".
   template <typename T0, typename... Ts>
     requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<Tensor, T0, Ts...> &&
              (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToTensor<ThisT, std::remove_cvref_t<T0>>))
@@ -171,6 +176,13 @@ class Tensor {
   }
   const ValuesT& getValues() const& { return quantities_.getValues(); }
   ValuesT getValues() && { return std::move(quantities_).getValues(); }
+
+  //! The matrix of the components in the value matrix backend, e.g. an Eigen::Array with wuzp_eigen, without the units and the
+  //! coordinate system (see ValuesWrapper::getImplementation()): e.g. `position.getImplementation().matrix()` is an
+  //! Eigen::Vector3d. The constructor takes it back.
+  const ImplementationT& getImplementation() const& { return quantities_.getImplementation(); }
+  //! The matrix of a temporary is moved out of it, like its quantities.
+  ImplementationT getImplementation() && { return std::move(quantities_).getImplementation(); }
 
   /**
    * Whether the components of both tensors, which must have the same indices, coordinate system and absoluteness, are

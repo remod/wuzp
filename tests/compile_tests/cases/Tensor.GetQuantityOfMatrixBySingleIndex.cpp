@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-error: no matching (member |overloaded )?function
+// wuzp-note: constraints?( are)? (failure|not satisfied)
 
 // Only the components of tensors of dimension 0 and 1, e.g. scalars, vectors, points and covectors, have a single index: the
 // requires clause removes it from a matrix, whose components have a row and a column. The other overloads take two indices or

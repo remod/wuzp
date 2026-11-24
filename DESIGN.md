@@ -168,6 +168,40 @@ Conversions at the boundary happen once per value, and are visible in the code.
   Boost.Units converts degrees with `2π` rounded to `6.28318530718` (`boost/units/base_units/angle/degree.hpp`), which is accurate to a relative `1e-13`.
   These conversions need floating-point values too, like those of the core: Boost.Units would truncate integers.
 
+### Values in and out
+
+Code bases adopt *wuzp* one API boundary at a time, so the first thing they need is a way to get values in and out, e.g. from and into Eigen or ROS 2 ([#88](https://github.com/remod/wuzp/issues/88)).
+The values were only reachable through `getQuantities().getValues().getImplementation()`, the tests had private helpers for it, nothing documented how to build a tensor or a transformation from a matrix of the backend, and that brace initializers list the elements row by row was only stated in a header comment.
+
+* `getImplementation()` is the one way to the values, the same with every backend: every type that wraps one value matrix has it, `ValuesWrapper`, `Quantities`, `Tensor`, the rotations, translations, linear transformations, Jacobians and Lorentz transformations.
+  It returns the backend's own matrix, the type's `ImplementationT`, e.g. an `Eigen::Array`, so that the code of its library works on it, e.g. `matrix()`, and moves it out of a temporary, like `getValues()`, so that e.g. `const auto& R = (R_AB * R_BC).getImplementation();` does not refer to the destroyed composition.
+  Proper rigid transformations and spatial vectors are made of two matrices, so they have none, and their parts are reached with `getRotation()`, `getTranslation()`, `getRotational()` and `getTranslational()`: a combined matrix, e.g. a homogeneous one, would need a layout of its own.
+* The way back: options:
+  1. A static `fromImplementation(matrix)` on every type.
+  1. The explicit constructors.
+
+  Decision: 2.
+  The constructor of the values passes a single argument that is not an element on to the backend's matrix, and the constructors of quantities, tensors and transformations pass their arguments on to their values, so the explicit constructors already take the matrices of the backend, and everything that they are constructible from, e.g. an `Eigen::Vector3d` for the `Eigen::Array` of a three-dimensional vector, and so do `makeUnchecked()` and `projectToRotation()`.
+  A static function would repeat them in ten classes, and an overload for the matrix itself, e.g. `Tensor(const ImplementationT&)`, would compete with the forwarding constructor, which wins for non-const matrices and for every other type, e.g. `Eigen::Vector3d`.
+  The constructors are explicit, since they add the units and the coordinate systems, and those of rotations and Lorentz transformations check the matrix in debug builds, like a matrix of elements.
+  They copy every matrix of the backend's type that a caller passes with `Copy`, also a temporary or a moved one, so that the object never shares its elements with it: a `blitz::Array` may be a view of another one, e.g. its transpose, or share its elements with its copies, and its copy constructor and `Move` keep sharing them (before, such an array was copy constructed).
+  For Eigen and the archetype, a copy of a fixed-size matrix costs as much as a move.
+  The operations of the core move the results of the traits of the backend instead, with the constructor tagged `internal::FromResult`, whose internal tag keeps it out of the public API: these results do not share the elements of their operands (see [Results of operations are evaluated](#results-of-operations-are-evaluated)), and a copy would allocate every result twice with Blitz++.
+  A pointer or a C array is rejected with a `static_assert`: Eigen's `Array(const Scalar*)` would read it column by column, the transpose of the brace initializers, and as far as the matrix reaches, also beyond a buffer that is too short; the message points to `Eigen::Map` and to the elements.
+  A size that is only known at run time is not checked: that of a `blitz::Array` not at all, since the backend interface has no trait for it ([#94](https://github.com/remod/wuzp/issues/94)), and that of a dynamic Eigen matrix or map only by Eigen's assertions in debug builds.
+* ROS 2 is a conversion at the boundary, not a backend: *wuzp* does not depend on it, with no header, CMake package or CI job.
+  `fromXyz()` and `toXyz()` (`wuzp/core/xyz.hpp`) convert three-dimensional vectors and points from and into any type with the arithmetic data members `x`, `y` and `z`, e.g. `geometry_msgs::msg::Point` and `Vector3`, and `fromXyzw()` and `toXyzw()` (`wuzp/trafo/xyzw.hpp`) three-dimensional rotations from and into any type with `x`, `y`, `z` and `w`, e.g. `geometry_msgs::msg::Quaternion`.
+  They only use the members, so the tests check them with plain structs that mimic the messages (`tests/src/ros_messages.hpp`), and ROS 2 itself only appears in the documentation (`docs/data-in-and-out.md`).
+  * A type with `x`, `y` and `z` must not have a member `w`, also not a member function, so that a quaternion, e.g. the orientation of a pose, does not convert into a vector by mistake.
+    Bit-fields are not supported: `toXyz()` and `toXyzw()` assign the members through references.
+  * The members convert into the values like the elements of the constructor, and the values into the members only if their common type is the type of the member, the rule of `isConvertedToValueType` in both directions: e.g. not `double` values into the `float` members of `geometry_msgs::msg::Point32`.
+  * The quaternion `(x, y, z, w)` of ROS 2 is the quaternion `(w, x, y, z)` of *wuzp*: tf2 follows Hamilton's convention, with the Hamilton product, `quatRotate()`, which rotates `v` into `q v q^-1`, and `Matrix3x3::setRotation()`, whose matrix is that of Eigen's `toRotationMatrix()` ([tf2/LinearMath](https://github.com/ros2/geometry2/tree/rolling/tf2/include/tf2/LinearMath)), and the test compares with the formula of `setRotation()`.
+    tf2 accepts quaternions whose squared norm differs from 1 by less than its `QUATERNION_NORMALIZATION_TOLERANCE` of 0.01, and does not normalize them (`BufferCore::setTransform()` in [buffer_core.cpp](https://github.com/ros2/geometry2/blob/rolling/tf2/src/buffer_core.cpp)), so messages, e.g. of float32 sensors or of `static_transform_publisher --qz 0.7071 --qw 0.7071`, are often slightly off unit length, which the `1e-9` of `fromQuaternion()` rejects: `fromXyzw()` normalizes the quaternion, and rejects only the quaternions that tf2 rejects, in debug builds, like the other validity checks.
+    The quaternion of `PassiveSpatialRotation<From = B, To = A>` describes `R_AB`, like the rotation of a `TransformStamped` with the `frame_id` `A` and the `child_frame_id` `B`, so `lookupTransform("world", "camera")` is `X_WC`, `PassiveProperRigidTransformation<..., Camera, World>`.
+  * No conversions of messages with several parts, e.g. `Pose`, `Transform` or `Twist`, which are built from their parts, and none of covectors (YAGNI).
+* Brace initializers list the elements row by row, like Eigen's comma initializer, with every backend, whatever its storage order.
+  The transpose of a rotation is a valid rotation too, so a rotation written column by column passes the validity check: the documentation states the order (`docs/concepts/transformations.md`), and the tests check it.
+
 ### Constraints on template parameters
 
 Template parameters used to be unconstrained: a test passed a `TypeMatrix` of coordinate systems as the coordinate system of a tensor by accident, and it compiled.

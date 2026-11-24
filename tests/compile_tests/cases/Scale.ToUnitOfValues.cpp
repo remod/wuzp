@@ -1,5 +1,6 @@
 // wuzp-expect: error
 // wuzp-error: no matching (member |overloaded )?function
+// wuzp-note: constraints?( are)? (failure|not satisfied)
 
 // toUnit() converts quantities or a tensor, whose units it checks, not values without a unit (#89).
 

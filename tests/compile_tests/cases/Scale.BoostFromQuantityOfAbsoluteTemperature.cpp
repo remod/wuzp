@@ -1,6 +1,7 @@
 // wuzp-expect: error
 // wuzp-requires: units=boost
 // wuzp-error: no matching (member |overloaded )?function
+// wuzp-note: constraints?( are)? (failure|not satisfied)
 
 // fromQuantity() converts quantities of Boost.Units, i.e. differences. A quantity of an absolute<> unit with an offset, e.g. a
 // temperature of 20 degrees Celsius, is not a difference from the origin that the target means, e.g. absolute zero, so it is
