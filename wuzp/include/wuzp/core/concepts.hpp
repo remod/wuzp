@@ -26,24 +26,29 @@
 namespace wuzp {
 
 //! Any coordinate system: a specialization of `CoordinateSystem`, including the intermediate ones of transformations.
+//! \ingroup coordinate_systems
 template <typename T>
 concept AnyCoordinateSystem = IsSpecialization<T, CoordinateSystem>::value;
 
 //! A coordinate system with the Euclidean metric, the default, e.g. CoordinateSystem<World>: the coordinate system of rotations
 //! and proper rigid transformations, whose orthogonality is defined by this metric (see Metric).
+//! \ingroup coordinate_systems
 template <typename T>
 concept EuclideanCoordinateSystem = AnyCoordinateSystem<T> && std::same_as<typename Metric<T>::type, Euclidean>;
 
 //! A coordinate system with the Minkowski metric, e.g. CoordinateSystem<Spacetime, Minkowski>: an inertial frame of special
 //! relativity, in which spacetime vectors are expressed and between which Lorentz transformations transform (see Metric).
+//! \ingroup coordinate_systems
 template <typename T>
 concept MinkowskiCoordinateSystem = AnyCoordinateSystem<T> && std::same_as<typename Metric<T>::type, Minkowski>;
 
 //! `Absolute` or `Relative`: whether a tensor is a point or a vector.
+//! \ingroup points_vectors_and_tensors
 template <typename T>
 concept AbsoluteOrRelative = std::same_as<T, Absolute> || std::same_as<T, Relative>;
 
 //! Any unit of any units backend: a specialization of `Unit`.
+//! \ingroup quantities_and_units
 template <typename T>
 concept AnyUnit = IsSpecialization<T, Unit>::value;
 
@@ -62,14 +67,17 @@ struct IsMatrixSize<MatrixSize<RowsV_, ColsV_>> : std::true_type {};
 }  // namespace internal
 
 //! Any unit matrix: a `TypeMatrix` of units.
+//! \ingroup quantities_and_units
 template <typename T>
 concept AnyUnitMatrix = internal::IsUnitMatrix<T>::value;
 
 //! Any size of a matrix: a `MatrixSize` with rows and columns.
+//! \ingroup value_matrices
 template <typename T>
 concept AnyMatrixSize = internal::IsMatrixSize<T>::value;
 
 //! An arithmetic type, e.g. `int`, `float` or `double`: the type of the elements of value matrices.
+//! \ingroup value_matrices
 template <typename T>
 concept ArithmeticValue = std::is_arithmetic_v<T>;
 
@@ -79,12 +87,14 @@ template <AnyMatrixSize MatrixSizeT_, ArithmeticValue ValueT_, typename Implemen
 class ValuesWrapper;
 
 //! Any value matrix: a specialization of `ValuesWrapper`.
+//! \ingroup value_matrices
 template <typename T>
 concept AnyValuesWrapper = IsSpecialization<T, ValuesWrapper>::value;
 
 //! The alias template ValueMatrix<ValueT_, RowsV_, ColsV_> of any value matrix backend, e.g. wuzp_eigen::ValueMatrix, rather
 //! than e.g. the matrices of its linear algebra library. It only checks the kind of the template, which costs no compile time;
 //! ValueMatrixBackend checks the traits of the backend.
+//! \ingroup value_matrices
 template <template <typename, int, int> typename ValueMatrixT_>
 concept AnyValueMatrix = AnyValuesWrapper<ValueMatrixT_<double, 1, 1>>;
 
@@ -92,6 +102,7 @@ template <AnyValuesWrapper ValuesT_, AnyUnitMatrix UnitsT_>
 class Quantities;
 
 //! Any quantity matrix: a specialization of `Quantities`, including `Quantity`.
+//! \ingroup quantities_and_units
 template <typename T>
 concept AnyQuantities = IsSpecialization<T, Quantities>::value;
 
@@ -100,6 +111,7 @@ struct Up;
 struct Down;
 
 //! `Up` or `Down`: whether an index of a tensor is upper (contravariant) or lower (covariant).
+//! \ingroup points_vectors_and_tensors
 template <typename T>
 concept UpOrDown = std::same_as<T, Up> || std::same_as<T, Down>;
 
@@ -107,6 +119,7 @@ template <UpOrDown... VariancesT_>
 struct Indices;
 
 //! Any indices of a tensor: a specialization of `Indices`, e.g. `Indices<Up, Down>`.
+//! \ingroup points_vectors_and_tensors
 template <typename T>
 concept AnyIndices = IsSpecialization<T, Indices>::value;
 
@@ -114,11 +127,13 @@ template <AnyIndices IndicesT_, AnyQuantities QuantitiesT_, AnyCoordinateSystem 
 class Tensor;
 
 //! Any tensor: a specialization of `Tensor`, including points, vectors and their aliases.
+//! \ingroup points_vectors_and_tensors
 template <typename T>
 concept AnyTensor = IsSpecialization<T, Tensor>::value;
 
 //! Any quantity matrix or tensor, e.g. the objects whose values are converted from and into other units at the boundary (see
 //! fromUnit() and toUnit() in Scale.hpp).
+//! \ingroup unit_conversions
 template <typename T>
 concept AnyQuantitiesOrTensor = AnyQuantities<T> || AnyTensor<T>;
 
@@ -338,6 +353,7 @@ concept BackendDeterminant = requires(const ImplementationOf<ValueMatrixT_, Valu
  * A backend checks it in its tests, e.g. `static_assert(wuzp::ValueMatrixBackend<wuzp_eigen::ValueMatrix>);`: the check
  * instantiates many expressions of the backend, which takes about 0.7 s with Eigen. The core constrains its parameters with
  * the cheap AnyValueMatrix instead.
+ * \ingroup backend_interface
  */
 template <template <typename, int, int> typename ValueMatrixT_>
 concept ValueMatrixBackend =
@@ -345,8 +361,9 @@ concept ValueMatrixBackend =
 
 //! A value matrix backend that also provides the matrix inverse (Inverse) of floating point matrices, and the determinant
 //! (Determinant) of floating point and integer matrices: the core rejects the inverse of an integer matrix, which is not an
-//! integer matrix in general, but not its determinant (see "Inverses and determinants" in DESIGN.md). The transformations of
-//! covectors and of tensors with covariant indices need them. A backend checks it in its tests, like ValueMatrixBackend.
+//! integer matrix in general, but not its determinant (see "Inverses and determinants" in \design{inverses-and-determinants}). The
+//! transformations of covectors and of tensors with covariant indices need them. A backend checks it in its tests, like ValueMatrixBackend.
+//! \ingroup backend_interface
 template <template <typename, int, int> typename ValueMatrixT_>
 concept InvertibleValueMatrixBackend =
     ValueMatrixBackend<ValueMatrixT_> && internal::BackendInverse<ValueMatrixT_, double, 1> &&
@@ -409,6 +426,7 @@ concept ConsistentUnits =
  * however they are computed, e.g. `Torque` and `Energy`. The backend specializes AccessUnits<AccessImplementation<ValueT_>>
  * for every arithmetic value type. A backend checks it in its tests, e.g.
  * `static_assert(wuzp::UnitSystem<wuzp::AccessUnits<wuzp::AccessImplementation<double>>>);`.
+ * \ingroup backend_interface
  */
 template <typename UnitsT_>
 concept UnitSystem = requires {

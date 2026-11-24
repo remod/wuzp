@@ -2,6 +2,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 /**
  * The base class of all transformations: linear transformations, e.g. rotations and Lorentz transformations, translations,
  * proper rigid transformations (first rotation, then translation) and Jacobians.
@@ -40,5 +43,7 @@ void deduceTransformation(const Transformation<DerivedT_>& transformation);
 //! operator* instead).
 template <typename T>
 concept AnyTransformation = requires(const T& transformation) { internal::deduceTransformation(transformation); };
+
+//! @}
 
 }  // namespace wuzp

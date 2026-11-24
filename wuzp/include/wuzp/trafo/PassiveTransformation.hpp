@@ -12,6 +12,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 /**
  * A passive transformation, which expresses the objects of the coordinate system From in the coordinate system To (see
  * Transformation). The objects it transforms must be expressed in From.
@@ -79,5 +82,7 @@ template <typename PassiveT_, typename NewFromT_, typename NewToT_>
 struct WithFrames;
 
 }  // namespace internal
+
+//! @}
 
 }  // namespace wuzp

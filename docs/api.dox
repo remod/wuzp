@@ -1,0 +1,254 @@
+/**
+ * \mainpage API reference
+ *
+ * *wuzp* ("Wrong Unit? Zero Points!") adds compile-time checks for units, coordinate systems and points vs. vectors to linear
+ * algebra libraries. This is the reference of its headers: this page lists the types and functions that users write, by topic,
+ * with links to their pages, and the <a href="topics.html">topics</a> group the whole reference, also the traits and concepts of
+ * the backend interface. The \guide{,user guide} explains the concepts, starting with the \guide{quickstart/,quickstart}, and
+ * the \guide{conventions/,conventions} the conventions, with their sources.
+ *
+ * Every template takes its parameters in the same order (see "Order of template parameters" in
+ * \design{order-of-template-parameters}): the dimensions, then the value matrix and its value type, then the coordinate systems,
+ * then the units. The signatures below name them like the headers:
+ *
+ * - `DimensionV_`: the dimension, e.g. 3. The aliases whose names end in the dimension, e.g. wuzp::PositionPoint3, take the
+ *   other parameters. wuzp::Jacobian and wuzp::ActiveLinearTransformation, whose matrices map between dimensions, take
+ *   `DimensionFromV_` first, the number of columns, the dimension of the domain (From of a Jacobian), and then `DimensionToV_`,
+ *   the number of rows, the dimension of the codomain (To).
+ * - `ValuesT_`: the value matrix backend, as its alias template `ValueMatrix<ValueT_, RowsV_, ColsV_>`, e.g.
+ *   wuzp_eigen::ValueMatrix or wuzp_blitz::ValueMatrix (see wuzp::AnyValueMatrix), in the templates of the tensors, the
+ *   transformations and the spatial vectors. In wuzp::Quantities and wuzp::Quantity, it is a type of values of such a backend
+ *   instead, which also gives the value type and the size, e.g. `wuzp_eigen::ValueMatrix<double, 3, 1>` or wuzp_eigen::ValueD.
+ * - `ValueT_`: the value type, e.g. `double` (see wuzp::ArithmeticValue).
+ * - `CoordinateSystemT_`, or `FromT_` and `ToT_` for the transformations between two: coordinate systems, e.g. `World` for
+ *   `using World = wuzp::CoordinateSystem<struct WorldId>;` (see wuzp::AnyCoordinateSystem).
+ * - `UnitT_`, or `UnitsT_...`: the units of the units backend, e.g. wuzp_units::Length, wuzp_boost::Length or
+ *   wuzp_mp_units::Length. A pack `UnitsT_...` has one unit per element of the matrix, row by row, or a single unit for all
+ *   elements.
+ *
+ * E.g. a point in three dimensions with the matrices of Eigen and double values in the coordinate system `World` is a
+ * `wuzp::PositionPoint3<wuzp_eigen::ValueMatrix, double, World>`, and the rotation from `World` to `Body` a
+ * `wuzp::PassiveSpatialRotation3<wuzp_eigen::ValueMatrix, double, World, Body>`.
+ *
+ * \section reference_quantities Quantities and units
+ *
+ * Values with units, checked at compile time (see the topic \ref quantities_and_units "Quantities and units", and
+ * \guide{concepts/units/,Units and quantities} in the user guide).
+ *
+ * | Signature | Purpose |
+ * | :-- | :-- |
+ * | `wuzp::Quantities<ValuesT_, UnitsT_>` | A matrix of quantities: the values `ValuesT_` of a value matrix backend, e.g. `wuzp_eigen::ValueMatrix<double, 3, 1>`, with a unit for each element, the type matrix `UnitsT_`. |
+ * | `wuzp::Quantity<ValuesT_, UnitT_>` | A single quantity: quantities of one element, whose values `ValuesT_` are 1x1 values, e.g. wuzp_eigen::ValueD. |
+ * | `wuzp_eigen::QuantityD<UnitT_>` | A quantity with a double value of the Eigen backend, e.g. `QuantityD<wuzp_units::Length>`; wuzp_eigen::QuantityF and wuzp_eigen::QuantityI have float and int values, and wuzp_blitz::QuantityD those of the Blitz++ backend. |
+ * | `wuzp::TypeMatrix<RowsV_, ColsV_, Types...>`, `wuzp::TypeVector<RowsV_, Types...>`, `wuzp::TypeScalar<TypeT_>` | The units of quantities, one per element, row by row, or one for all elements, e.g. `TypeVector<2, Angle, Length>` for a revolute and a prismatic joint. |
+ * | `wuzp::Unit<ImplementationT_>` | A unit of a units backend, which wraps the unit of its library. |
+ * | `wuzp_units::Length`, `wuzp_boost::Length`, `wuzp_mp_units::Length`, ... | The units of each units backend in coherent SI units: Dimensionless, Angle, Length, Mass, Time, Area, Volume, Velocity, Acceleration, Frequency, AngularVelocity, AngularAcceleration, Force, Energy and Torque. Angles are dimensionless (see \design{angles-are-dimensionless}). |
+ * | `wuzp_mp_units::UnitType<UnitV_>`, `wuzp_units::CreateIntegerUnitImpl<TimeV_, LengthV_, MassV_, ...>` | Other coherent units, e.g. `wuzp::Unit<wuzp_mp_units::UnitType<mp_units::si::pascal>>`. |
+ * | `wuzp::Rational<DividendV_, DivisorV_>`, `wuzp::Integer<ValueV_>` | A rational or an integer exponent, e.g. of `pow<Rational<1, 2>>()`. |
+ * | `wuzp::pow<ExponentT_>()`, `wuzp::pow<ExponentV_>()`, `wuzp::pow<ExponentDividendV_, ExponentDivisorV_>()`, `wuzp::sqrt()`, `wuzp::cbrt()` | Powers and roots of quantities, elementwise, which raise their units to the power, e.g. `pow<1, 2>(area)` is a length. |
+ * | `wuzp::abs()`, `wuzp::min()`, `wuzp::max()`, `wuzp::hypot()` | The functions of quantities that keep the unit. |
+ * | `wuzp::sin()`, `wuzp::cos()`, `wuzp::tan()`, `wuzp::asin()`, `wuzp::acos()`, `wuzp::atan()`, `wuzp::atan2()`, `wuzp::exp()`, `wuzp::log()` | The functions of angles and of dimensionless quantities. |
+ * | `operator+`, `operator-`, `operator*`, `operator/`, `wuzp::sum()`, `wuzp::difference()`, `wuzp::product()`, `wuzp::division()`, `wuzp::innerProduct()`, `wuzp::outerProduct()` | The arithmetic of quantities: sums and differences of quantities with the same units, and products and quotients, elementwise or of matrices, whose units are the products and quotients of the units. The members compute the others, e.g. `transpose()`, `norm()`, `inverse()` and `determinant()`. |
+ * | `wuzp::UnitsDescribeLinearMap<UnitsT_>` | Whether the units of a matrix describe a linear map, for which the matrix inverse and the determinant are defined. |
+ * | `wuzp::AnyQuantities`, `wuzp::AnyUnit`, `wuzp::AnyUnitMatrix` | The concepts of quantities, of units and of matrices of units. |
+ *
+ * \section reference_values Value matrices
+ *
+ * The values of the value matrix backends, which adapt a linear algebra library (see the topic \ref value_matrices
+ * "Value matrices", and \guide{backends/,Backends} in the user guide). wuzp::ValuesWrapper::getImplementation() returns the
+ * matrix of the library, e.g. an `Eigen::Array`, and the explicit constructor takes it back, or any matrix that it is
+ * constructible from, e.g. an `Eigen::Vector3d`, which it copies; so do the quantities, the tensors and the transformations
+ * that wrap one matrix (see \guide{data-in-and-out/,Data in and out} in the user guide).
+ *
+ * | Signature | Purpose |
+ * | :-- | :-- |
+ * | `wuzp_eigen::ValueMatrix<ValueT_, RowsV_, ColsV_>` | A matrix of values of the Eigen backend, an `Eigen::Array`, and wuzp_blitz::ValueMatrix that of the Blitz++ backend. It takes the value type first, like `Eigen::Matrix<Scalar, Rows, Cols>`. |
+ * | `wuzp_eigen::ValueMatrixD<RowsV_, ColsV_>`, `wuzp_eigen::ValueVector<ValueT_, RowsV_>`, `wuzp_eigen::ValueVectorD<RowsV_>`, `wuzp_eigen::Value<ValueT_>`, `wuzp_eigen::ValueD` | The value matrices with double values, with one column and with one element, of the Eigen backend, and those of the same names in `wuzp_blitz`; the names that end in F and I have float and int values. |
+ * | `wuzp::ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>` | The class of the value matrices of every backend: a matrix `ImplementationT_` of the linear algebra library, with its size and value type. |
+ * | `wuzp::MatrixSize<RowsV_, ColsV_>` | The size of a value matrix. |
+ * | `wuzp::Precision<ValueT_>` | The default precision of `isApprox()`. |
+ * | `wuzp::AnyValuesWrapper`, `wuzp::AnyValueMatrix`, `wuzp::ArithmeticValue`, `wuzp::AnyMatrixSize` | The concepts of value matrices, of the alias templates of the backends, of value types and of sizes. |
+ *
+ * \section reference_tensors Points, vectors and tensors
+ *
+ * Quantities expressed in a coordinate system, which tell points from vectors and vectors from covectors (see the topic
+ * \ref points_vectors_and_tensors "Points, vectors and tensors", and \guide{concepts/points-and-vectors/,Points and vectors} and
+ * \guide{concepts/tensors/,Tensors and index variance} in the user guide). wuzp::Tensor::getImplementation() returns the matrix
+ * of the components in the value matrix backend, without the units and the coordinate system, e.g. an `Eigen::Array` whose
+ * `matrix()` is an `Eigen::Vector3d`, and the explicit constructor takes it back, e.g. a point from an `Eigen::Vector3d`,
+ * adding them (see \guide{data-in-and-out/,Data in and out} in the user guide).
+ *
+ * | Signature | Purpose |
+ * | :-- | :-- |
+ * | `wuzp::Tensor<IndicesT_, QuantitiesT_, CoordinateSystemT_, AbsoluteT_>` | A tensor of rank 0, 1 or 2 whose components are quantities, expressed in a coordinate system: the class of the aliases below. |
+ * | `wuzp::Indices<VariancesT_...>`, `wuzp::Up`, `wuzp::Down` | The indices of a tensor, upper (contravariant) or lower (covariant), e.g. `Indices<Up, Down>` for a linear map. |
+ * | `wuzp::Absolute`, `wuzp::Relative` | Whether a tensor is a point or a vector. |
+ * | `wuzp::Vector<QuantityVectorT_, CoordinateSystemT_>`, `wuzp::Covector<QuantityVectorT_, CoordinateSystemT_>`, `wuzp::Point<QuantityVectorT_, CoordinateSystemT_>` | A vector, a covector or a point with any quantities as components, e.g. with different units. |
+ * | `wuzp::HomogeneousVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_, UnitT_>`, `wuzp::HomogeneousCovector<...>`, `wuzp::HomogeneousPoint<...>` | A vector, a covector or a point whose components have the same unit. |
+ * | `wuzp::PositionPoint<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>` | A point in space, e.g. wuzp::PositionPoint3. |
+ * | `wuzp::PositionVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>` | The vector between two points, e.g. wuzp::PositionVector3. |
+ * | `wuzp::VelocityVector<...>`, `wuzp::AccelerationVector<...>`, `wuzp::AngularVelocityVector<...>`, `wuzp::AngularAccelerationVector<...>`, `wuzp::ForceVector<...>`, `wuzp::TorqueVector<...>`, `wuzp::DirectionVector<...>` | The vectors of physical quantities, with the parameters of PositionVector, e.g. wuzp::VelocityVector3; a DirectionVector is dimensionless. |
+ * | `wuzp::ForceCovector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>` | A force as a covector, the dual of a velocity, which a Jacobian pulls back, e.g. wuzp::ForceCovector3. |
+ * | `wuzp::RotationVector3<ValuesT_, ValueT_, CoordinateSystemT_>` | A rotation vector, the angle of a rotation times its axis. |
+ * | `wuzp::TimePoint<ValuesT_, ValueT_, CoordinateSystemT_>`, `wuzp::Duration<ValuesT_, ValueT_, CoordinateSystemT_>` | A point in time, and the vector between two. |
+ * | `wuzp::SpacetimePoint<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>`, `wuzp::SpacetimeVector<...>` | An event and a displacement in spacetime, in a coordinate system with the Minkowski metric, e.g. wuzp::SpacetimePoint4. |
+ * | `wuzp::makeRelative()`, `wuzp::makeAbsolute()` | The vector from the origin to a point, p - o, and the point at a vector from the origin, o + v. |
+ * | `wuzp::innerProduct()`, `wuzp::outerProduct()`, `wuzp::cwiseProduct()`, `wuzp::cwiseQuotient()`, `wuzp::skewSymmetricMatrix()`, `wuzp::vectorOfSkewSymmetricMatrix()` | The products of tensors, and the skew-symmetric matrix of the cross product. The members compute the others, e.g. `dotProduct()`, `crossProduct()`, `norm()`, `transpose()`, `inverse()` and `determinant()`. |
+ * | `operator+`, `operator-`, `operator*`, `operator/` | The arithmetic of tensors, which follows the rules of affine spaces for points, e.g. p - q is a vector, and p + q is rejected. |
+ * | `wuzp::fromXyz<TargetT_>()`, `wuzp::toXyz<XyzT_>()` | The three-dimensional vector or point `TargetT_` of an object with the data members x, y and z, e.g. a `geometry_msgs::msg::Point` or `Vector3` of ROS 2, and the object `XyzT_` of a vector or a point, without a dependency on its library. |
+ * | `wuzp::XyzMembers` | The concept of the types with the arithmetic data members x, y and z and no member w, which wuzp::fromXyz() and wuzp::toXyz() convert. |
+ * | `wuzp::AnyTensor`, `wuzp::AnyIndices`, `wuzp::UpOrDown`, `wuzp::AbsoluteOrRelative` | The concepts of tensors, of their indices and of their absoluteness. |
+ *
+ * \section reference_coordinate_systems Coordinate systems
+ *
+ * The coordinate systems that tensors are expressed in, as types (see the topic \ref coordinate_systems "Coordinate systems", and
+ * \guide{concepts/coordinate-systems/,Coordinate systems and metrics} in the user guide).
+ *
+ * | Signature | Purpose |
+ * | :-- | :-- |
+ * | `wuzp::CoordinateSystem<IdentifierT_, MetricT_ = Euclidean>` | A coordinate system: axes, an origin and a metric, told apart by the type `IdentifierT_`, e.g. `CoordinateSystem<struct WorldId>`. |
+ * | `wuzp::Euclidean`, `wuzp::Minkowski`, `wuzp::Metric<CoordinateSystemT_>` | The metrics of space and of spacetime, and the metric of a coordinate system. |
+ * | `wuzp::castCoordinateSystem<ToT_>()` | The same components in another coordinate system, e.g. in one that is known to coincide. |
+ * | `wuzp::AnyCoordinateSystem`, `wuzp::EuclideanCoordinateSystem`, `wuzp::MinkowskiCoordinateSystem`, `wuzp::EuclideanOrMinkowski` | The concepts of coordinate systems and of their metrics. |
+ *
+ * \section reference_transformations Transformations
+ *
+ * Active transformations, which move objects within a coordinate system, and passive ones, which express them in another one
+ * (see the topic \ref transformations "Transformations", and \guide{concepts/transformations/,Transformations} and
+ * \guide{conventions/#active-and-passive-transformations,Active and passive transformations} in the user guide). The rotations,
+ * the translations, the linear transformations, the Jacobians and the Lorentz transformations return their matrix in the value
+ * matrix backend with getImplementation(), e.g. wuzp::PassiveSpatialRotation::getImplementation(), and their explicit
+ * constructors take it back, e.g. a rotation from an `Eigen::Matrix3d`, which it checks in debug builds; a proper rigid
+ * transformation converts through its rotation and its translation (see \guide{data-in-and-out/,Data in and out} in the user
+ * guide).
+ *
+ * | Signature | Purpose |
+ * | :-- | :-- |
+ * | `wuzp::PassiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>`, `wuzp::ActiveSpatialRotation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>` | A rotation from From to To, or within a coordinate system, e.g. wuzp::PassiveSpatialRotation3 and wuzp::ActiveSpatialRotation3, with its parameterizations, e.g. quaternions and Euler angles. |
+ * | `wuzp::PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>`, `wuzp::PassiveSpatialTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>` | The change of the origin from From to To, which have the same axes: a point p in From is the point p + t in To, where t is the position of the origin of From in To, expressed in To, e.g. p_AoBo_A of Drake for From = B and To = A, and vectors keep their components. A PassiveSpatialTranslation, e.g. wuzp::PassiveSpatialTranslation3, has lengths as units. |
+ * | `wuzp::ActiveTranslation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_, UnitsT_...>`, `wuzp::ActiveSpatialTranslation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>` | A translation within a coordinate system, which moves points by a vector t, p' = p + t, and leaves vectors unchanged. An ActiveSpatialTranslation, e.g. wuzp::ActiveSpatialTranslation3, moves them by a vector of lengths. |
+ * | `wuzp::PassiveProperRigidTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>`, `wuzp::ActiveProperRigidTransformation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>` | A rotation followed by a translation, e.g. wuzp::PassiveProperRigidTransformation3, Drake's X_AB for From = B and To = A, and wuzp::ActiveProperRigidTransformation3. Their classes are wuzp::PassiveProperRigidTransformationTemplate and wuzp::ActiveProperRigidTransformationTemplate. |
+ * | `wuzp::PassiveLinearTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>` | A change of basis from From to To. |
+ * | `wuzp::ActiveLinearTransformation<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, CoordinateSystemT_, UnitsT_...>` | A linear map within a coordinate system. |
+ * | `wuzp::Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>` | The Jacobian of a change of coordinates from From to To, which pushes vectors forward and pulls covectors back. |
+ * | `wuzp::LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>`, `wuzp::createBoostMatrix()`, `wuzp::getInvariant()`, `wuzp::getSpeedOfLight()` | A Lorentz transformation between inertial frames, e.g. wuzp::LorentzTransformation4, a boost, the interval of a spacetime vector, which they preserve, and the speed of light. |
+ * | `wuzp::Transformation<DerivedT_>`, `wuzp::ActiveTransformation<DerivedT_>`, `wuzp::PassiveTransformation<DerivedT_, FromT_, ToT_>` | The bases of the transformations, which provide `transform()`, the composition with `operator*`, and `inverse()`. |
+ * | `wuzp::TransformationTraits<TransformationT_, Object>`, `wuzp::CompositionTraits<LhsT_, RhsT_>`, `wuzp::ValidityTolerance<ValueT_>` | Which objects a transformation transforms, which transformations compose, and the tolerance of the validity checks of rotations and Lorentz transformations. |
+ * | `wuzp::fromXyzw<RotationT_>()`, `wuzp::toXyzw<XyzwT_>()` | The three-dimensional rotation `RotationT_`, e.g. a wuzp::PassiveSpatialRotation3, of a quaternion with the data members x, y, z and w, e.g. a `geometry_msgs::msg::Quaternion` of ROS 2, which it normalizes, and the quaternion `XyzwT_` of a rotation, with `w >= 0`. |
+ * | `wuzp::XyzwMembers` | The concept of the types with the arithmetic data members x, y, z and w, which wuzp::fromXyzw() and wuzp::toXyzw() convert. |
+ * | `wuzp::AnyTransformation`, `wuzp::AnyRotation` | The concepts of transformations and of rotations. |
+ *
+ * \section reference_spatial_vectors Spatial vectors
+ *
+ * The velocities, accelerations and forces of rigid bodies, in the monogram notation of Drake (see the topic
+ * \ref spatial_vectors "Spatial vectors", and \guide{concepts/spatial-vectors/,Spatial vectors} and
+ * \guide{cookbook/rigid-body-kinematics/,Rigid body kinematics} in the user guide).
+ *
+ * | Signature | Purpose |
+ * | :-- | :-- |
+ * | `wuzp::SpatialVelocity<ValuesT_, ValueT_, MeasuredInT_, FrameT_, PointT_, ExpressedInT_>` | The spatial velocity (twist) V_MBp_E of the frame B, measured in M, about the point Bp, expressed in E. |
+ * | `wuzp::SpatialAcceleration<ValuesT_, ValueT_, MeasuredInT_, FrameT_, PointT_, ExpressedInT_>` | The spatial acceleration A_MBp_E. |
+ * | `wuzp::SpatialForce<ValuesT_, ValueT_, FrameT_, PointT_, ExpressedInT_>` | The spatial force (wrench) F_Bp_E on the frame B, about the point Bp, expressed in E. |
+ * | `wuzp::adjoint()` | The adjoint map of a passive proper rigid transformation, which re-expresses a spatial velocity or force and moves its point. |
+ * | `wuzp::velocityOfBodyFixedPoint()`, `wuzp::accelerationOfBodyFixedPoint()` | The velocity and the acceleration of a point fixed to a rigid body, from those of another point of the body. |
+ * | `wuzp::SpatialVector<DerivedT_, RotationalT_, TranslationalT_>`, `wuzp::AnySpatialVector` | The base of the spatial vectors, and their concept. |
+ *
+ * \section reference_conversions Unit conversions at the boundary
+ *
+ * wuzp only uses coherent SI units inside, and converts values in other units, e.g. degrees or millimetres, where they enter and
+ * leave (see the topic \ref unit_conversions "Unit conversions at the boundary", and
+ * \guide{concepts/units/#non-coherent-units-at-the-boundary,Non-coherent units at the boundary} in the user guide).
+ *
+ * | Signature | Purpose |
+ * | :-- | :-- |
+ * | `wuzp::fromUnit<TargetT_>()`, `wuzp::toUnit()` | The quantities or the tensor `TargetT_` of values in the unit of a scale, e.g. `fromUnit<wuzp_eigen::QuantityD<wuzp_units::Angle>>(90.0, scales::degree)`, and the values of quantities or of a tensor in the unit of a scale, e.g. `toUnit(angle, scales::degree)`. |
+ * | `wuzp::Scale<UnitOfT_, RatioT_, TimesPiV_ = false>` | The scale of a unit that is not coherent: its coherent unit and the factor to it, e.g. `Scale<scales::LengthOf, std::micro>` for the micrometre. |
+ * | `wuzp::scales::degree`, `wuzp::scales::millimetre`, ... | The scales of wuzp: the degree, the turn, the degree per second, the revolution per minute, the millimetre, the centimetre, the kilometre, the gram, the minute, the hour and the kilometre per hour. |
+ * | `wuzp::scales::LengthOf<UnitsT_>`, ... | The unit selectors, the coherent units of a units backend, with which other scales are declared. |
+ * | `wuzp_mp_units::fromQuantity<TargetT_>()`, `wuzp_mp_units::toQuantity()` | The conversions of the quantities of mp-units in any of its units, and wuzp_boost::fromQuantity() and wuzp_boost::toQuantity() those of Boost.Units. |
+ * | `wuzp::AnyScale`, `wuzp::AnyRatio`, `wuzp::AnyQuantitiesOrTensor` | The concepts of scales, of `std::ratio` and of the objects that are converted. |
+ *
+ * \section reference_backend_interface Backend interface
+ *
+ * The traits and concepts that a value matrix backend or a units backend implements are in the topic \ref backend_interface
+ * "Backend interface", with wuzp::ValueMatrixBackend, wuzp::InvertibleValueMatrixBackend and wuzp::UnitSystem, the concepts that
+ * check a backend (see \guide{backends/#writing-a-backend,Writing a backend} in the user guide).
+ */
+
+/**
+ * \defgroup quantities_and_units Quantities and units
+ * \brief Values with units, checked at compile time: quantities, the units of the units backends, and the functions of
+ * quantities.
+ *
+ * A quantity is a value with a unit, and quantities are a matrix of values with a unit for each element, which the operations
+ * check and compute at compile time, e.g. a sum only exists for quantities with the same units. The units are those of a units
+ * backend, in coherent SI units (see \ref unit_conversions for other units). See \guide{concepts/units/,Units and quantities} in
+ * the user guide.
+ */
+
+/**
+ * \defgroup value_matrices Value matrices
+ * \brief The values of the value matrix backends, which adapt linear algebra libraries, e.g. Eigen and Blitz++.
+ *
+ * A value matrix is a matrix of the library of a backend, without units, e.g. a wuzp_eigen::ValueMatrix: the values of
+ * quantities. See \guide{backends/,Backends} in the user guide.
+ */
+
+/**
+ * \defgroup points_vectors_and_tensors Points, vectors and tensors
+ * \brief Points, vectors, covectors and tensors of rank 2: quantities expressed in a coordinate system.
+ *
+ * A tensor knows its coordinate system, the variance of its indices and whether it is a point, and the operations check them at
+ * compile time, e.g. the sum of two points, or of vectors in different coordinate systems, is rejected. See
+ * \guide{concepts/points-and-vectors/,Points and vectors} and \guide{concepts/tensors/,Tensors and index variance} in the user
+ * guide.
+ */
+
+/**
+ * \defgroup coordinate_systems Coordinate systems
+ * \brief The coordinate systems that tensors are expressed in, as types, and their metrics.
+ *
+ * See \guide{concepts/coordinate-systems/,Coordinate systems and metrics} in the user guide.
+ */
+
+/**
+ * \defgroup transformations Transformations
+ * \brief Active and passive transformations: rotations, translations, proper rigid transformations, linear transformations,
+ * Jacobians and Lorentz transformations.
+ *
+ * An active transformation moves objects within its coordinate system, a passive transformation expresses the objects of the
+ * coordinate system From in the coordinate system To. See \guide{concepts/transformations/,Transformations} and
+ * \guide{conventions/,Conventions} in the user guide.
+ */
+
+/**
+ * \defgroup spatial_vectors Spatial vectors
+ * \brief The spatial velocities, accelerations and forces of rigid bodies, and the velocities and accelerations of the points of
+ * rigid bodies.
+ *
+ * See \guide{concepts/spatial-vectors/,Spatial vectors} and \guide{cookbook/rigid-body-kinematics/,Rigid body kinematics} in the
+ * user guide.
+ */
+
+/**
+ * \defgroup unit_conversions Unit conversions at the boundary
+ * \brief The conversions of values in units that are not coherent, e.g. degrees or millimetres, and of the quantities of
+ * mp-units and Boost.Units, where they enter and leave wuzp.
+ *
+ * wuzp only uses coherent SI units inside, so that the values need no factors (see "Coherent units inside, conversions at the
+ * boundary" in \design{coherent-units-inside-conversions-at-the-boundary}). See
+ * \guide{concepts/units/#non-coherent-units-at-the-boundary,Non-coherent units at the boundary} in the user guide.
+ */
+
+/**
+ * \defgroup backend_interface Backend interface
+ * \brief The traits and concepts that a value matrix backend or a units backend implements, and the traits of the core.
+ *
+ * A value matrix backend adapts a linear algebra library by specializing the traits for wuzp::AccessImplementation of its
+ * matrices, those that wuzp::ValueMatrixBackend and wuzp::InvertibleValueMatrixBackend check, and provides the alias template
+ * ValueMatrix of the wuzp::ValuesWrapper of its matrices. A units backend specializes the arithmetic traits wuzp::Product,
+ * wuzp::Division, wuzp::Power, wuzp::Inverse and wuzp::Identity for its units, and wuzp::AccessUnits with the units that
+ * wuzp::UnitSystem checks. The core specializes the traits for its own types, so that generic code can use them too, e.g.
+ * `GetCoordinateSystem<T>::type` or `Rows<T>::value`. See \guide{backends/#writing-a-backend,Writing a backend} in the user
+ * guide, and "The backend interface" in \design{the-backend-interface}.
+ */

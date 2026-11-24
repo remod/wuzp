@@ -16,6 +16,9 @@
 
 namespace wuzp {
 
+//! \addtogroup points_vectors_and_tensors
+//! @{
+
 //! An upper, or contravariant, index, e.g. of a vector v^i, whose components transform like the coordinates.
 struct Up {};
 
@@ -251,5 +254,7 @@ struct Determinant<Indices<Variance0T_, Variance1T_>> {
                 "for the determinant of its components.");
   using type = Indices<>;
 };
+
+//! @}
 
 }  // namespace wuzp

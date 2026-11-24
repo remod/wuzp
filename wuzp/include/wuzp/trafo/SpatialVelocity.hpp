@@ -12,6 +12,9 @@
 
 namespace wuzp {
 
+//! \addtogroup spatial_vectors
+//! @{
+
 /**
  * The spatial velocity (twist) V_MBp_E of the frame B, measured in the frame M, about the point Bp, expressed in the coordinate
  * system E, in the monogram notation of Drake's SpatialVelocity
@@ -21,14 +24,15 @@ namespace wuzp {
  * coordinate system are coordinate systems of wuzp, which must be Euclidean: a point is the origin of a coordinate system, e.g.
  * `using Tip = CoordinateSystem<TipId>;` for the tip of a tool fixed to B, and the origin Bo of B is B itself. The tags are
  * checked at compile time: spatial velocities are only added and compared if all their tags match, and
- * shift() and composeWithMovingFrameVelocity() change them (see "Spatial vectors" in DESIGN.md).
+ * shift() and composeWithMovingFrameVelocity() change them (see "Spatial vectors" in \design{spatial-vectors}).
  * A passive rotation or a passive proper rigid transformation from E to F re-expresses it in F, e.g. `X_FE.transform(velocity)`,
  * which rotates both parts, like vectors, and only changes E: the point stays Bp, unlike that of the adjoint map, adjoint(),
  * which also moves the point to the origin of F. A coordinate system that moves needs composeWithMovingFrameVelocity() instead.
  * Active transformations do not transform it. The angular velocity of PassiveSpatialRotation<From = B, To = A>,
  * that of B relative to A, is the rotational part of a SpatialVelocity<A, B, P, E> with E = A or E = B, e.g. the result of
  * angularVelocityFromMatrixDerivative(). adjoint() maps it by a passive proper rigid transformation, like the adjoint map of
- * Modern Robotics. Its angular velocity is in 1/s, since angles are dimensionless (see "Angles are dimensionless" in DESIGN.md).
+ * Modern Robotics. Its angular velocity is in 1/s, since angles are dimensionless (see "Angles are dimensionless" in
+ * \design{angles-are-dimensionless}).
  */
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, EuclideanCoordinateSystem MeasuredInT_,
           EuclideanCoordinateSystem FrameT_, EuclideanCoordinateSystem PointT_, EuclideanCoordinateSystem ExpressedInT_>
@@ -122,5 +126,7 @@ template <template <typename, int, int> typename ValuesT_, typename ValueT_, typ
 struct GetCoordinateSystem<SpatialVelocity<ValuesT_, ValueT_, MeasuredInT_, FrameT_, PointT_, ExpressedInT_>> {
   using type = ExpressedInT_;
 };
+
+//! @}
 
 }  // namespace wuzp

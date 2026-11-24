@@ -17,9 +17,12 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 /**
  * An active translation, which moves points by a vector t, p' = p + t, and leaves vectors, covectors and tensors with two upper
- * indices, e.g. covariances, unchanged (see the conventions in DESIGN.md). Other tensors are rejected, since they may depend on
+ * indices, e.g. covariances, unchanged (see the conventions in \design{conventions}). Other tensors are rejected, since they may depend on
  * the origin, e.g. an inertia about it (see internal::isTranslationInvariant). It only transforms objects expressed in its
  * coordinate system.
  */
@@ -144,12 +147,17 @@ std::ostream& operator<<(std::ostream& lhs, const ActiveTranslation<DimensionV_,
   return lhs;
 }
 
+//! An ActiveTranslation by a vector of the dimension DimensionV_ in the unit Length, m, e.g. a PositionVector.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ActiveSpatialTranslation =
     ActiveTranslation<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Length>;
+//! A two-dimensional ActiveSpatialTranslation, in the plane.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ActiveSpatialTranslation2 = ActiveSpatialTranslation<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional ActiveSpatialTranslation, in space.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ActiveSpatialTranslation3 = ActiveSpatialTranslation<3, ValuesT_, ValueT_, CoordinateSystemT_>;
+
+//! @}
 
 }  // namespace wuzp

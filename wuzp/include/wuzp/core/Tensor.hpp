@@ -18,6 +18,9 @@
 
 namespace wuzp {
 
+//! \addtogroup points_vectors_and_tensors
+//! @{
+
 namespace internal {
 
 //! The quantities as they are, or transposed if TransposeV_: e.g. the components of a vector, a column, as the row that a matrix
@@ -327,7 +330,7 @@ class Tensor {
    * ActiveSpatialRotation). A reflection flips its sign, and a linear transformation that is not a rotation, e.g. a scaling or a
    * shear, does not transform it like a vector: compute the cross product of the transformed vectors instead of transforming the
    * cross product. The result is typed as a vector, which is only right in right-handed orthonormal bases under proper rotations
-   * (see "Cross product" in DESIGN.md).
+   * (see "Cross product" in \design{cross-product}).
    */
   template <typename IndicesOtherT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_, typename AbsoluteOtherT_>
   auto crossProduct(const Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>& other) const {
@@ -961,14 +964,21 @@ std::ostream& operator<<(std::ostream& lhs, const Tensor<IndicesT_, QuantitiesT_
 // The aliases with a value matrix backend, e.g. HomogeneousVector<3, wuzp_eigen::ValueMatrix, double, CoordinateSystemT_, Length>,
 // take it as its alias template ValueMatrix (AnyValueMatrix).
 
+//! A vector, a tensor with an upper index, whose components are the column of quantities QuantityVectorT_ in the coordinate system
+//! CoordinateSystemT_, e.g. with different units, or a batch of vectors, one per column.
 template <typename QuantityVectorT_, typename CoordinateSystemT_>
 using Vector = Tensor<Indices<Up>, QuantityVectorT_, CoordinateSystemT_, Relative>;
+//! A Vector of the dimension DimensionV_ whose components have the same unit UnitT_, e.g.
+//! HomogeneousVector<3, wuzp_eigen::ValueMatrix, double, World, Length>.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_, typename UnitT_>
   requires AnyValueMatrix<ValuesT_>
 using HomogeneousVector = Vector<Quantities<ValuesT_<ValueT_, DimensionV_, 1>, TypeMatrix<DimensionV_, 1, UnitT_>>, CoordinateSystemT_>;
 
+//! A covector, a tensor with a lower index, whose components are the row of quantities QuantityVectorT_ in the coordinate system
+//! CoordinateSystemT_, e.g. a gradient: its pairing with a vector, innerProduct(), needs no metric.
 template <typename QuantityVectorT_, typename CoordinateSystemT_>
 using Covector = Tensor<Indices<Down>, QuantityVectorT_, CoordinateSystemT_, Relative>;
+//! A Covector of the dimension DimensionV_ whose components have the same unit UnitT_.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_, typename UnitT_>
   requires AnyValueMatrix<ValuesT_>
 using HomogeneousCovector = Covector<Quantities<ValuesT_<ValueT_, 1, DimensionV_>, TypeMatrix<1, DimensionV_, UnitT_>>, CoordinateSystemT_>;
@@ -981,81 +991,108 @@ using HomogeneousCovector = Covector<Quantities<ValuesT_<ValueT_, 1, DimensionV_
  */
 template <typename QuantityVectorT_, typename CoordinateSystemT_>
 using Point = Tensor<Indices<Up>, QuantityVectorT_, CoordinateSystemT_, Absolute>;
+//! A Point of the dimension DimensionV_ whose components have the same unit UnitT_.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_, typename UnitT_>
   requires AnyValueMatrix<ValuesT_>
 using HomogeneousPoint = Point<Quantities<ValuesT_<ValueT_, DimensionV_, 1>, TypeMatrix<DimensionV_, 1, UnitT_>>, CoordinateSystemT_>;
 
+//! A dimensionless vector of the dimension DimensionV_, e.g. a unit vector along an axis.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using DirectionVector = HomogeneousVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_,
                                           typename AccessUnits<AccessImplementation<ValueT_>>::Dimensionless>;
+//! A two-dimensional DirectionVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using DirectionVector2 = DirectionVector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional DirectionVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using DirectionVector3 = DirectionVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
 /**
  * A rotation vector, the angle of a rotation times its unit axis, e.g. the logarithm of a rotation, an increment of boxPlus() or
  * the angular velocity times a time step (see ActiveSpatialRotation::fromRotationVector()). Rotation vectors are
- * three-dimensional. Angles are dimensionless (see "Angles are dimensionless" in DESIGN.md), so it is the type of a
+ * three-dimensional. Angles are dimensionless (see "Angles are dimensionless" in \design{angles-are-dimensionless}), so it is the type of a
  * DirectionVector3.
  */
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using RotationVector3 =
     HomogeneousVector<3, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Angle>;
 
+//! A position, a point of the dimension DimensionV_ in the unit Length, m: its components are those of the vector from the origin
+//! of the coordinate system to it.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using PositionPoint =
     HomogeneousPoint<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Length>;
+//! A two-dimensional PositionPoint, a point in the plane.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using PositionPoint2 = PositionPoint<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional PositionPoint, a point in space.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using PositionPoint3 = PositionPoint<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
+//! A displacement, a vector of the dimension DimensionV_ in the unit Length, m, e.g. the difference of two PositionPoints.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using PositionVector =
     HomogeneousVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Length>;
+//! A two-dimensional PositionVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using PositionVector2 = PositionVector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional PositionVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using PositionVector3 = PositionVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
+//! A velocity, a vector of the dimension DimensionV_ in the unit Velocity, m/s.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using VelocityVector =
     HomogeneousVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Velocity>;
+//! A two-dimensional VelocityVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using VelocityVector2 = VelocityVector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional VelocityVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using VelocityVector3 = VelocityVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
+//! An acceleration, a vector of the dimension DimensionV_ in the unit Acceleration, m/s^2.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using AccelerationVector = HomogeneousVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_,
                                              typename AccessUnits<AccessImplementation<ValueT_>>::Acceleration>;
+//! A two-dimensional AccelerationVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using AccelerationVector2 = AccelerationVector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional AccelerationVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using AccelerationVector3 = AccelerationVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
+//! An angular velocity, a vector of the dimension DimensionV_ in the unit AngularVelocity, rad/s, which is 1/s, since angles are
+//! dimensionless.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using AngularVelocityVector = HomogeneousVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_,
                                                 typename AccessUnits<AccessImplementation<ValueT_>>::AngularVelocity>;
+//! A two-dimensional AngularVelocityVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using AngularVelocityVector2 = AngularVelocityVector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional AngularVelocityVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using AngularVelocityVector3 = AngularVelocityVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
+//! An angular acceleration, a vector of the dimension DimensionV_ in the unit AngularAcceleration, rad/s^2, which is 1/s^2.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using AngularAccelerationVector = HomogeneousVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_,
                                                     typename AccessUnits<AccessImplementation<ValueT_>>::AngularAcceleration>;
+//! A two-dimensional AngularAccelerationVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using AngularAccelerationVector2 = AngularAccelerationVector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional AngularAccelerationVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using AngularAccelerationVector3 = AngularAccelerationVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
+//! A force, a vector of the dimension DimensionV_ in the unit Force, N (see ForceCovector for the force as a covector).
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ForceVector =
     HomogeneousVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Force>;
+//! A two-dimensional ForceVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ForceVector2 = ForceVector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional ForceVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ForceVector3 = ForceVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
@@ -1070,16 +1107,21 @@ using ForceVector3 = ForceVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ForceCovector =
     HomogeneousCovector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Force>;
+//! A two-dimensional ForceCovector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ForceCovector2 = ForceCovector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional ForceCovector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ForceCovector3 = ForceCovector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
+//! A torque, a vector of the dimension DimensionV_ in the unit Torque, N m.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using TorqueVector =
     HomogeneousVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Torque>;
+//! A two-dimensional TorqueVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using TorqueVector2 = TorqueVector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A three-dimensional TorqueVector.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using TorqueVector3 = TorqueVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
@@ -1088,6 +1130,7 @@ using TorqueVector3 = TorqueVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using TimePoint = HomogeneousPoint<1, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Time>;
 
+//! A duration, a one-dimensional vector in the unit Time, s, e.g. the difference of two TimePoints.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using Duration = HomogeneousVector<1, ValuesT_, ValueT_, CoordinateSystemT_, typename AccessUnits<AccessImplementation<ValueT_>>::Time>;
 
@@ -1099,10 +1142,13 @@ using Duration = HomogeneousVector<1, ValuesT_, ValueT_, CoordinateSystemT_, typ
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
   requires MinkowskiCoordinateSystem<CoordinateSystemT_>
 using SpacetimePoint = PositionPoint<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A SpacetimePoint with the time and one spatial component, (c t, x).
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using SpacetimePoint2 = SpacetimePoint<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A SpacetimePoint with the time and two spatial components, (c t, x, y).
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using SpacetimePoint3 = SpacetimePoint<3, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A SpacetimePoint with the time and three spatial components, (c t, x, y, z).
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using SpacetimePoint4 = SpacetimePoint<4, ValuesT_, ValueT_, CoordinateSystemT_>;
 /**
@@ -1113,11 +1159,16 @@ using SpacetimePoint4 = SpacetimePoint<4, ValuesT_, ValueT_, CoordinateSystemT_>
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
   requires MinkowskiCoordinateSystem<CoordinateSystemT_>
 using SpacetimeVector = PositionVector<DimensionV_, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A SpacetimeVector with the time and one spatial component, (c t, x).
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using SpacetimeVector2 = SpacetimeVector<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A SpacetimeVector with the time and two spatial components, (c t, x, y).
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using SpacetimeVector3 = SpacetimeVector<3, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A SpacetimeVector with the time and three spatial components, (c t, x, y, z).
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using SpacetimeVector4 = SpacetimeVector<4, ValuesT_, ValueT_, CoordinateSystemT_>;
+
+//! @}
 
 }  // namespace wuzp

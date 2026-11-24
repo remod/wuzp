@@ -8,6 +8,9 @@
 
 namespace wuzp {
 
+//! The size of a matrix, MatrixSize<RowsV_, ColsV_>, e.g. MatrixSize<3, 1> for a column of three elements: the size of a
+//! ValuesWrapper and of a TypeMatrix.
+//! \ingroup value_matrices backend_interface
 template <int... SizesV_>
 struct MatrixSize {
   using SizesT = std::integer_sequence<int, SizesV_...>;

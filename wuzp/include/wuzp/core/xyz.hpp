@@ -14,6 +14,9 @@
 
 namespace wuzp {
 
+//! \addtogroup points_vectors_and_tensors
+//! @{
+
 namespace internal {
 
 //! Whether T has a member w: a data member, a member function, e.g. w() of tf2::Quaternion or Eigen::Quaternion, or a static
@@ -102,5 +105,7 @@ auto toXyz(const TensorT_& tensor) {
   internal::assignMember(xyz.z, values.template get<2, 0>());
   return xyz;
 }
+
+//! @}
 
 }  // namespace wuzp

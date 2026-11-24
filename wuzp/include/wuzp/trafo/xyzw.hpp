@@ -18,6 +18,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 /**
  * A type with the arithmetic data members x, y, z and w, e.g. the quaternion geometry_msgs::msg::Quaternion of ROS 2
  * (https://github.com/ros2/common_interfaces/blob/rolling/geometry_msgs/msg/Quaternion.msg), whose objects fromXyzw() and
@@ -48,12 +51,12 @@ inline constexpr double tf2QuaternionTolerance = 10e-3;
  * Eigen, w can be placed at the first position" (https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Quaternion-Fundamentals.html).
  * The quaternion of a passive rotation describes its matrix R_AB for From = B and To = A, the orientation of B relative to A,
  * like the rotation of a geometry_msgs::msg::TransformStamped with the frame_id A and the child_frame_id B, e.g. of
- * lookupTransform("A", "B") of tf2_ros (see "Data in and out" in the documentation).
+ * lookupTransform("A", "B") of tf2_ros (see \guide{data-in-and-out/,Data in and out} in the user guide).
  * The quaternions of messages are often only approximately of unit length, e.g. those of float32 sensors or of
  * `static_transform_publisher --qz 0.7071 --qw 0.7071`, which tf2 accepts, so the quaternion is normalized, unlike by
  * fromQuaternion(), which only takes quaternions of unit length up to ValidityTolerance.
  * @throws std::invalid_argument In debug builds, like the other validity checks, if tf2 rejects the quaternion: if its squared
- * norm differs from 1 by internal::tf2QuaternionTolerance or more, or is NaN.
+ * norm differs from 1 by 0.01 or more (tf2's QUATERNION_NORMALIZATION_TOLERANCE, internal::tf2QuaternionTolerance), or is NaN.
  */
 template <AnyRotation RotationT_, XyzwMembers XyzwT_>
 auto fromXyzw(const XyzwT_& quaternion) {
@@ -85,5 +88,7 @@ auto toXyzw(const RotationT_& rotation) {
   internal::assignMember(xyzw.w, values.template get<0, 0>());
   return xyzw;
 }
+
+//! @}
 
 }  // namespace wuzp

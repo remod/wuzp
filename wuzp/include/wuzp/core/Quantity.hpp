@@ -22,11 +22,12 @@ namespace wuzp {
  * Defining a scalar to be equivalent to a 1x1 matrix is not 100% clean, but the implicit conversions allow us to reuse code from the matrix
  * implementation. Also, the user can avoid explicit conversions, e.g. when calculating the inner product of a vector x^T * x.
  * https://math.stackexchange.com/q/65002
- * @tparam ValueT_ Container type to store the value.
+ * @tparam ValuesT_ Container type to store the value: the 1x1 values of a value matrix backend, e.g. wuzp_eigen::ValueD.
  * @tparam UnitT_ Container storing the unit.
+ * \ingroup quantities_and_units
  */
-template <typename ValueT_, typename UnitT_>
-using Quantity = Quantities<ValueT_, TypeMatrixImpl<MatrixSize<1, 1>, std::tuple<UnitT_>>>;
+template <typename ValuesT_, typename UnitT_>
+using Quantity = Quantities<ValuesT_, TypeMatrixImpl<MatrixSize<1, 1>, std::tuple<UnitT_>>>;
 
 // The aliases of quantities with a value type, e.g. QuantityD<UnitT_>, are defined by the value matrix backends, e.g.
 // wuzp_eigen::QuantityD<UnitT_>, since they need a value matrix backend.

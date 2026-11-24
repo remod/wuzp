@@ -19,44 +19,68 @@
 
 namespace wuzp_eigen {
 
+//! \addtogroup value_matrices
+//! @{
+
+//! The value matrices of the Eigen backend, of the value type ValueT_ with RowsV_ rows and ColsV_ columns: the ValuesWrapper of
+//! the Eigen::Array of these values (see wuzp::AnyValueMatrix).
 template <typename ValueT_, int RowsV_, int ColsV_>
 using ValueMatrix = wuzp::ValuesWrapper<wuzp::MatrixSize<RowsV_, ColsV_>, ValueT_, Eigen::Array<ValueT_, RowsV_, ColsV_>>;
 
+//! A ValueMatrix of int values.
 template <int RowsV_, int ColsV_>
 using ValueMatrixI = ValueMatrix<int, RowsV_, ColsV_>;
+//! A ValueMatrix of float values.
 template <int RowsV_, int ColsV_>
 using ValueMatrixF = ValueMatrix<float, RowsV_, ColsV_>;
+//! A ValueMatrix of double values.
 template <int RowsV_, int ColsV_>
 using ValueMatrixD = ValueMatrix<double, RowsV_, ColsV_>;
 
+//! A ValueMatrix with one column, of RowsV_ values.
 template <typename ValueT_, int RowsV_>
 using ValueVector = ValueMatrix<ValueT_, RowsV_, 1>;
 
+//! A ValueVector of int values.
 template <int RowsV_>
 using ValueVectorI = ValueVector<int, RowsV_>;
+//! A ValueVector of float values.
 template <int RowsV_>
 using ValueVectorF = ValueVector<float, RowsV_>;
+//! A ValueVector of double values.
 template <int RowsV_>
 using ValueVectorD = ValueVector<double, RowsV_>;
 
+//! A ValueMatrix with one element, a single value, e.g. of a Quantity.
 template <typename ValueT_>
 using Value = ValueMatrix<ValueT_, 1, 1>;
 
+//! A single int value.
 using ValueI = Value<int>;
+//! A single float value.
 using ValueF = Value<float>;
+//! A single double value.
 using ValueD = Value<double>;
 
-//! A quantity with a value of this backend, e.g. QuantityD<wuzp_units::Length>.
+//! @}
+
+//! A quantity with an int value of this backend, of the unit UnitT_, e.g. QuantityI<wuzp_units::Length>.
+//! \ingroup quantities_and_units
 template <typename UnitT_>
 using QuantityI = wuzp::Quantity<ValueI, UnitT_>;
+//! A quantity with a float value of this backend, of the unit UnitT_, e.g. QuantityF<wuzp_units::Length>.
+//! \ingroup quantities_and_units
 template <typename UnitT_>
 using QuantityF = wuzp::Quantity<ValueF, UnitT_>;
+//! A quantity with a double value of this backend, of the unit UnitT_, e.g. QuantityD<wuzp_units::Length>.
+//! \ingroup quantities_and_units
 template <typename UnitT_>
 using QuantityD = wuzp::Quantity<ValueD, UnitT_>;
 
 //! The implementation types of the backend: Eigen's arrays and the expressions of arrays, which all derive from Eigen::ArrayBase
 //! (see https://eigen.tuxfamily.org/dox/TopicClassHierarchy.html). The traits of the backend are only specialized for them, so
 //! that other value matrix backends can be used in the same program.
+//! \ingroup backend_interface
 template <typename T>
 concept EigenArray = std::is_base_of_v<Eigen::ArrayBase<T>, T>;
 

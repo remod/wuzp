@@ -19,6 +19,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 namespace internal {
 
 //! The Minkowski metric eta = diag(1, -1, ..., -1) with the signature (+, -, ..., -), with the time component first, as values of
@@ -134,10 +137,13 @@ struct IsChangeOfBasis<LorentzTransformation<DimensionV_, ValuesT_, ValueT_, Fro
 
 }  // namespace internal
 
+//! A LorentzTransformation of spacetime vectors with the time and one spatial component, (c t, x).
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using LorentzTransformation2 = LorentzTransformation<2, ValuesT_, ValueT_, FromT_, ToT_>;
+//! A LorentzTransformation of spacetime vectors with the time and two spatial components, (c t, x, y).
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using LorentzTransformation3 = LorentzTransformation<3, ValuesT_, ValueT_, FromT_, ToT_>;
+//! A LorentzTransformation of spacetime vectors with the time and three spatial components, (c t, x, y, z).
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using LorentzTransformation4 = LorentzTransformation<4, ValuesT_, ValueT_, FromT_, ToT_>;
 
@@ -288,5 +294,7 @@ LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_> createBoostM
   // rounding errors of gamma^2 exceed the tolerance.
   return LorentzTransformation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_>::makeUnchecked(std::move(quantities));
 }
+
+//! @}
 
 }  // namespace wuzp

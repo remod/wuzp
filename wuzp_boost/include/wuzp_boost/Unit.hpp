@@ -11,23 +11,44 @@
 
 namespace wuzp_boost {
 
+//! \addtogroup quantities_and_units
+//! @{
+
 // Angles are dimensionless in every units backend (see "Angles are dimensionless" in DESIGN.md), unlike Boost.Units'
 // plane_angle: angular velocity is 1 / s, and torque is N m, the unit of energy.
+//! The unit of acceleration, m/s^2.
 using Acceleration = wuzp::Unit<boost::units::si::acceleration>;
+//! The unit of angles, rad, which is dimensionless (see "Angles are dimensionless" in \design{angles-are-dimensionless}): the
+//! type of Dimensionless.
 using Angle = wuzp::Unit<boost::units::si::dimensionless>;
+//! The unit of angular acceleration, rad/s^2 = 1/s^2.
 using AngularAcceleration = wuzp::Unit<boost::units::divide_typeof_helper<boost::units::si::frequency, boost::units::si::time>::type>;
+//! The unit of angular velocity, rad/s = 1/s, the type of Frequency.
 using AngularVelocity = wuzp::Unit<boost::units::si::frequency>;
+//! The unit of area, m^2.
 using Area = wuzp::Unit<boost::units::si::area>;
+//! The unit of dimensionless quantities, 1.
 using Dimensionless = wuzp::Unit<boost::units::si::dimensionless>;
+//! The unit of energy, J = kg m^2/s^2.
 using Energy = wuzp::Unit<boost::units::si::energy>;
+//! The unit of force, N = kg m/s^2.
 using Force = wuzp::Unit<boost::units::si::force>;
+//! The unit of torque, N m, the type of Energy, so that the cross product of a length and a force is a torque.
 using Torque = wuzp::Unit<boost::units::si::energy>;
+//! The unit of frequency, Hz = 1/s.
 using Frequency = wuzp::Unit<boost::units::si::frequency>;
+//! The unit of length, m.
 using Length = wuzp::Unit<boost::units::si::length>;
+//! The unit of mass, kg.
 using Mass = wuzp::Unit<boost::units::si::mass>;
+//! The unit of time, s.
 using Time = wuzp::Unit<boost::units::si::time>;
+//! The unit of velocity, m/s.
 using Velocity = wuzp::Unit<boost::units::si::velocity>;
+//! The unit of volume, m^3.
 using Volume = wuzp::Unit<boost::units::si::volume>;
+
+//! @}
 
 }  // namespace wuzp_boost
 

@@ -12,6 +12,10 @@
 #include "wuzp/trafo/traits.hpp"
 
 namespace wuzp {
+
+//! \addtogroup spatial_vectors
+//! @{
+
 namespace internal {
 
 //! Checks that two spatial vectors are measured in the same frame, if both are motion vectors, i.e. have a MeasuredInT: a spatial
@@ -237,5 +241,7 @@ struct TransformationTraits<PassiveTranslation<DimensionV_, ValuesT_, ValueT_, F
     return internal::reexpress<ToT_>(translation, spatialVector);
   }
 };
+
+//! @}
 
 }  // namespace wuzp

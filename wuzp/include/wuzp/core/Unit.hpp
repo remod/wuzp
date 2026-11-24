@@ -6,6 +6,9 @@
 
 namespace wuzp {
 
+//! A unit of a units backend, which wraps the unit ImplementationT_ of its library, e.g. a unit of Boost.Units or a
+//! wuzp_units::UnitImpl, so that the traits of the core and of the backend apply to it.
+//! \ingroup quantities_and_units backend_interface
 template <typename ImplementationT_>
 struct Unit {
   using ImplementationT = ImplementationT_;

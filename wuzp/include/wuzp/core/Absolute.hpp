@@ -14,7 +14,14 @@
 
 namespace wuzp {
 
+//! \addtogroup points_vectors_and_tensors
+//! @{
+
+//! The absoluteness of points: a Tensor with Absolute is a point, whose components are those of the vector from the origin of
+//! its coordinate system to it (see Point).
 using Absolute = internal::AbsoluteImpl<true>;
+//! The absoluteness of vectors and of all other tensors that are not points, e.g. covectors: a Tensor with Relative does not
+//! depend on the origin of its coordinate system.
 using Relative = internal::AbsoluteImpl<false>;
 
 template <bool ValueLhs_, bool ValueRhs_>
@@ -88,5 +95,7 @@ struct MakeAbsolute<internal::AbsoluteImpl<Value_>> {
   static_assert(!Value_, "The object is already absolute.");
   using type = Absolute;
 };
+
+//! @}
 
 }  // namespace wuzp

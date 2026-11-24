@@ -5,6 +5,9 @@
 
 namespace wuzp {
 
+//! The rational number DividendV_ / DivisorV_ as a type, in lowest terms, e.g. the exponent of pow<Rational<1, 2>>(area) or an
+//! exponent of the base units of a unit of wuzp_units.
+//! \ingroup quantities_and_units
 template <int DividendV_, int DivisorV_>
 using Rational = typename internal::ReduceRational<DividendV_, DivisorV_>::type;
 

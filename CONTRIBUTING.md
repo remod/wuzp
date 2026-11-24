@@ -180,8 +180,10 @@ Codecov checks that the coverage does not drop and that new code is covered (`co
 ## Documentation
 
 The documentation site, [remod.github.io/wuzp](https://remod.github.io/wuzp/), consists of the pages in `docs/`, built with [MkDocs](https://www.mkdocs.org/) and [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) (`mkdocs.yml`), and the API reference, which [Doxygen](https://www.doxygen.nl/) generates from the comments in the public headers into `docs/api/` (`Doxyfile`).
-`ci/docs.sh` builds both in the `latest` dev container, which has the pinned versions of the tools, into `build/site/`; MkDocs runs in strict mode, so a broken link or anchor fails the build, and so does a Doxygen warning, except the known limitations of its parser listed in `ci/docs.sh`.
+`ci/docs.sh` builds both in the `latest` dev container, which has the pinned versions of the tools, into `build/site/`; MkDocs runs in strict mode, so a broken link or anchor fails the build, and so does a Doxygen warning.
 `ci/local.sh docs` runs it in a fresh container, on a copy of the working tree.
+The check of the warnings and the layout of the reference, `docs/DoxygenLayout.xml`, assume the Doxygen version that the dev container pins (`DOXYGEN_VERSION` in `.devcontainer/Dockerfile`), with which CI builds: on other architectures than x86_64, the image has the distribution's Doxygen instead, e.g. 1.15, which may warn, and `ci/docs.sh` says so.
+When the pinned version is upgraded, generate the default layout of the new version with `doxygen -l docs/DoxygenLayout.xml` in the new image, and add the tab of the user guide and the comment of the file again.
 
 To preview the site, run `ci/docs.sh` and then `mkdocs serve --dev-addr 0.0.0.0:8000` in the `latest` dev container, with port 8000 published or forwarded, e.g. from the root of the repository on the host:
 
@@ -196,6 +198,12 @@ The workflow `.github/workflows/docs.yml` builds the site for pull requests that
 Code in the pages must compile with the current API: take it from the examples and the tests, and keep the pages in sync with `README.md` and `DESIGN.md`.
 The home page embeds the examples of `examples/`, which CI builds and runs, with `--8<-- "examples/<name>.cpp"`, and `README.md` copies them after a comment `<!-- examples/<name>.cpp -->`, which `ci/docs.sh` checks against the files.
 In the API reference, the first sentence of a comment is its brief description, and Doxygen ends it at every period followed by a space or a line break. The `Doxyfile`'s filter keeps "e.g.", "i.e.", "eq." and "eqs." in doc comments from ending it, and `ci/docs.sh` fails if its escape shows in the reference, e.g. in a code span; write other abbreviations in the middle of a first sentence with an escaped space, e.g. `etc.\ `.
+The reference shows the declarations that users and the authors of backends use. Its landing page, `docs/api.dox`, lists the types and functions that users write, by topic, with their template signatures: add new ones there.
+Every public declaration belongs to a topic, a group defined in `docs/api.dox`: a header adds its declarations to a topic with `//! \addtogroup <topic>` and `//! @{` before them and `//! @}` after them, and a single declaration with `\ingroup <topic>` in its comment.
+A blank line follows `//! @{`, since Doxygen merges consecutive `//!` comments, here that of the first declaration into that of the group.
+Inside such a block, `\ingroup` moves a function or an alias to its topic, e.g. `makeRelative()` in `wuzp/core/traits.hpp`, but lists a class or a concept in both topics.
+The reference hides the internal namespaces, the specializations of class templates, the helpers listed in `EXCLUDE_SYMBOLS` of the `Doxyfile`, to which a new helper outside of an `internal` namespace must be added, and the declarations between `//! \cond` and `//! \endcond`, e.g. forward declarations.
+In doc comments, `\design{<anchor>}` links a section of `DESIGN.md` by the anchor of its heading on GitHub, e.g. `(see "Angles are dimensionless" in \design{angles-are-dimensionless})`, and `\guide{<path>,<text>}` a page of the site, e.g. `\guide{concepts/units/,Units and quantities}`.
 
 ## Versioning
 

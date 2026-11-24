@@ -62,6 +62,11 @@ validation:
   unrecognized_links: warn
   anchors: warn
 
+# The sources of the API reference that are not pages: Doxygen reads them (see Doxyfile), and the site does not publish them.
+exclude_docs: |
+  /api.dox
+  /DoxygenLayout.xml
+
 nav:
   - Home: index.md
   - Quickstart: quickstart.md

@@ -18,6 +18,9 @@
 
 namespace wuzp {
 
+//! \addtogroup quantities_and_units
+//! @{
+
 namespace internal {
 
 template <typename UnitsT_, typename IndexSequenceT_>
@@ -109,5 +112,7 @@ struct Determinant<TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<Unit<Un
   static_assert(internal::RequireSquareLinearMap<UnitsT>::value);
   using type = typename DiagonalProductImpl<UnitsT, std::make_index_sequence<std::size_t{RowsV_}>>::type;
 };
+
+//! @}
 
 }  // namespace wuzp

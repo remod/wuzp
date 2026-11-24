@@ -21,6 +21,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 /**
  * A passive rotation from the coordinate system From to the coordinate system To, which have the same origin: the dimensionless
  * passive linear transformation whose matrix R, which transforms the components v of a vector in From into its components R v in
@@ -44,8 +47,8 @@ namespace wuzp {
  * passive rotation from B to A gives R_AB = R(q_AB), the orientation of B relative to A, like Drake's RotationMatrix R_AB
  * (https://drake.mit.edu/doxygen_cxx/group__multibody__notation.html) and kindr's C_AB. Its angular velocity w is that of From
  * relative to To, dR/dt = [w]x R for w expressed in To and R [w]x for w expressed in From, which replaces kindr's global (To) and
- * local (From) angular velocities (see "Parameterizations of rotations" in DESIGN.md and docs/conventions.md). These need
- * floating-point values.
+ * local (From) angular velocities (see "Parameterizations of rotations" in \design{parameterizations-of-rotations} and
+ * \guide{conventions/#rotations,Rotations} in the user guide). These need floating-point values.
  */
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, EuclideanCoordinateSystem FromT_,
           EuclideanCoordinateSystem ToT_>
@@ -419,8 +422,10 @@ class PassiveSpatialRotation
   QuantitiesT quantities_;
 };
 
+//! A rotation in the plane, a two-dimensional PassiveSpatialRotation.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using PassiveSpatialRotation2 = PassiveSpatialRotation<2, ValuesT_, ValueT_, FromT_, ToT_>;
+//! A rotation in space, a three-dimensional PassiveSpatialRotation, e.g. R_AB of Drake for From = B and To = A.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using PassiveSpatialRotation3 = PassiveSpatialRotation<3, ValuesT_, ValueT_, FromT_, ToT_>;
 
@@ -546,5 +551,7 @@ std::ostream& operator<<(std::ostream& lhs, const PassiveSpatialRotation<Dimensi
   lhs << rhs.getQuantities();
   return lhs;
 }
+
+//! @}
 
 }  // namespace wuzp

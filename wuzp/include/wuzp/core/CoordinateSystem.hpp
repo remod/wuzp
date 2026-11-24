@@ -8,6 +8,9 @@
 
 namespace wuzp {
 
+//! \addtogroup coordinate_systems
+//! @{
+
 /**
  * The Euclidean metric delta_ij of a coordinate system with orthonormal axes, e.g. of space in Cartesian coordinates, and the
  * default metric of coordinate systems. It is the identity matrix, so the components of a vector and of the covector it lowers
@@ -50,7 +53,7 @@ struct CoordinateSystem {};
  * metric is constant, the identity for orthonormal axes or eta for an inertial frame. Other metrics are not modeled: those of
  * axes that are not orthonormal, e.g. To of a passive linear transformation that is not orthogonal from a Euclidean coordinate
  * system, and those of curvilinear coordinates, which depend on the position, e.g. of polar coordinates. Such coordinate systems
- * are Euclidean by default, so their dot product is wrong (see "Metric" in DESIGN.md).
+ * are Euclidean by default, so their dot product is wrong (see "Metric" in \design{metric}).
  */
 template <typename CoordinateSystemT_>
 struct Metric;
@@ -85,5 +88,7 @@ struct Product<CoordinateSystem<IdentifierLhsT_, MetricLhsT_>, CoordinateSystem<
 template <typename IdentifierLhsT_, typename MetricLhsT_, typename IdentifierRhsT_, typename MetricRhsT_>
 struct Division<CoordinateSystem<IdentifierLhsT_, MetricLhsT_>, CoordinateSystem<IdentifierRhsT_, MetricRhsT_>>
     : internal::SameCoordinateSystem<CoordinateSystem<IdentifierLhsT_, MetricLhsT_>, CoordinateSystem<IdentifierRhsT_, MetricRhsT_>> {};
+
+//! @}
 
 }  // namespace wuzp

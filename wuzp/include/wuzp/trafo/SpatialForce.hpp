@@ -11,6 +11,9 @@
 
 namespace wuzp {
 
+//! \addtogroup spatial_vectors
+//! @{
+
 /**
  * The spatial force (wrench) F_Bp_E on the frame B, about the point Bp, expressed in the coordinate system E, in the monogram
  * notation of Drake's SpatialForce (https://drake.mit.edu/doxygen_cxx/classdrake_1_1multibody_1_1_spatial_force.html): the torque
@@ -21,8 +24,8 @@ namespace wuzp {
  * moves the point. A passive rotation or a passive proper rigid transformation re-expresses it about the same point, like a
  * spatial velocity, active transformations do not transform it, and adjoint() maps it by a passive proper rigid transformation to
  * the origin of To, like the wrenches of Modern Robotics. Its parts are vectors, like ForceVector and TorqueVector (see "Forces and
- * torques" in DESIGN.md), and its power with a spatial velocity V_MBp_E of B about the same point is the sum of the dot products of the
- * parts, tau . w + f . v, which neither shift() nor adjoint() changes.
+ * torques" in \design{forces-and-torques}), and its power with a spatial velocity V_MBp_E of B about the same point is the sum of the dot
+ * products of the parts, tau . w + f . v, which neither shift() nor adjoint() changes.
  */
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, EuclideanCoordinateSystem FrameT_,
           EuclideanCoordinateSystem PointT_, EuclideanCoordinateSystem ExpressedInT_>
@@ -93,5 +96,7 @@ template <template <typename, int, int> typename ValuesT_, typename ValueT_, typ
 struct GetCoordinateSystem<SpatialForce<ValuesT_, ValueT_, FrameT_, PointT_, ExpressedInT_>> {
   using type = ExpressedInT_;
 };
+
+//! @}
 
 }  // namespace wuzp

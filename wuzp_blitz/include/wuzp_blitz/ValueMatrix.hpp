@@ -22,38 +22,61 @@
 
 namespace wuzp_blitz {
 
+//! \addtogroup value_matrices
+//! @{
+
+//! The value matrices of the Blitz++ backend, of the value type ValueT_ with RowsV_ rows and ColsV_ columns: the ValuesWrapper of
+//! the blitz::Array of these values (see wuzp::AnyValueMatrix).
 template <typename ValueT_, int RowsV_, int ColsV_>
 using ValueMatrix = wuzp::ValuesWrapper<wuzp::MatrixSize<RowsV_, ColsV_>, ValueT_, blitz::Array<ValueT_, 2>>;
 
+//! A ValueMatrix of int values.
 template <int RowsV_, int ColsV_>
 using ValueMatrixI = ValueMatrix<int, RowsV_, ColsV_>;
+//! A ValueMatrix of float values.
 template <int RowsV_, int ColsV_>
 using ValueMatrixF = ValueMatrix<float, RowsV_, ColsV_>;
+//! A ValueMatrix of double values.
 template <int RowsV_, int ColsV_>
 using ValueMatrixD = ValueMatrix<double, RowsV_, ColsV_>;
 
+//! A ValueMatrix with one column, of RowsV_ values.
 template <typename ValueT_, int RowsV_>
 using ValueVector = ValueMatrix<ValueT_, RowsV_, 1>;
 
+//! A ValueVector of int values.
 template <int RowsV_>
 using ValueVectorI = ValueVector<int, RowsV_>;
+//! A ValueVector of float values.
 template <int RowsV_>
 using ValueVectorF = ValueVector<float, RowsV_>;
+//! A ValueVector of double values.
 template <int RowsV_>
 using ValueVectorD = ValueVector<double, RowsV_>;
 
+//! A ValueMatrix with one element, a single value, e.g. of a Quantity.
 template <typename ValueT_>
 using Value = ValueMatrix<ValueT_, 1, 1>;
 
+//! A single int value.
 using ValueI = Value<int>;
+//! A single float value.
 using ValueF = Value<float>;
+//! A single double value.
 using ValueD = Value<double>;
 
-//! A quantity with a value of this backend, e.g. QuantityD<wuzp_units::Length>.
+//! @}
+
+//! A quantity with an int value of this backend, of the unit UnitT_, e.g. QuantityI<wuzp_units::Length>.
+//! \ingroup quantities_and_units
 template <typename UnitT_>
 using QuantityI = wuzp::Quantity<ValueI, UnitT_>;
+//! A quantity with a float value of this backend, of the unit UnitT_, e.g. QuantityF<wuzp_units::Length>.
+//! \ingroup quantities_and_units
 template <typename UnitT_>
 using QuantityF = wuzp::Quantity<ValueF, UnitT_>;
+//! A quantity with a double value of this backend, of the unit UnitT_, e.g. QuantityD<wuzp_units::Length>.
+//! \ingroup quantities_and_units
 template <typename UnitT_>
 using QuantityD = wuzp::Quantity<ValueD, UnitT_>;
 
@@ -109,9 +132,9 @@ void swapRows(blitz::Array<ValueT_, 2>& matrix, const int row, const int otherRo
 /**
  * The matrix inverse (first) and the determinant (second) of a square matrix, computed in the value type WorkT_ by
  * Gauss-Jordan elimination with partial pivoting, since Blitz++ provides neither (see "Backend support for inverses" in
- * DESIGN.md). The elimination reduces the matrix to the identity with row operations, which turn the identity into the inverse;
- * before eliminating a column, the row with the largest magnitude in it, at or below the diagonal, is swapped into the pivot
- * position, which keeps the elimination stable in practice. The determinant is the product of the pivots, with the sign of the
+ * \design{backend-support-for-inverses}). The elimination reduces the matrix to the identity with row operations, which turn the identity
+ * into the inverse; before eliminating a column, the row with the largest magnitude in it, at or below the diagonal, is swapped into the
+ * pivot position, which keeps the elimination stable in practice. The determinant is the product of the pivots, with the sign of the
  * row swaps. See Golub and Van Loan, Matrix Computations (4th ed., 2013), sections 3.2 and 3.4, and Press et al., Numerical
  * Recipes (3rd ed., 2007), section 2.1. It costs about n^3 multiplications, which is negligible for the small matrices of wuzp.
  * A matrix is singular if a pivot is exactly zero, i.e. if a column is zero at and below the diagonal after the elimination of
@@ -176,6 +199,7 @@ std::pair<blitz::Array<WorkT_, 2>, WorkT_> gaussJordan(const ImplementationT_& i
 //! The implementation types of the backend: Blitz++'s two-dimensional arrays and the expressions of arrays, _bz_ArrayExpr (see
 //! "Array expressions" in https://github.com/blitzpp/blitz/blob/main/doc/arrays-expr.texi). The traits of the backend are only
 //! specialized for them, so that other value matrix backends can be used in the same program.
+//! \ingroup backend_interface
 template <typename T>
 concept BlitzArray = internal::IsBlitzArray<T>::value;
 

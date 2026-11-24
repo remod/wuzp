@@ -10,6 +10,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 //! An active transformation, which moves objects within its coordinate system (see Transformation).
 template <typename DerivedT_>
 class ActiveTransformation : public internal::Crtp<DerivedT_, Transformation<DerivedT_>> {
@@ -31,5 +34,7 @@ auto operator*(const ActiveTransformation<LhsT_>& lhs, const ActiveTransformatio
                 "Coordinate systems do not match.");
   return CompositionTraits<LhsT_, RhsT_>::compose(static_cast<const LhsT_&>(lhs), static_cast<const RhsT_&>(rhs));
 }
+
+//! @}
 
 }  // namespace wuzp

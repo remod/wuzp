@@ -12,6 +12,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 /**
  * An active proper rigid transformation, which first rotates, then translates: x -> R x + t, in a Euclidean coordinate system
  * (EuclideanCoordinateSystem), like its rotation. The rotation R is a rotation, e.g. an ActiveSpatialRotation, which checks that
@@ -23,7 +26,7 @@ namespace wuzp {
  * the origin (see ActiveTranslation).
  * It is made of two matrices, so it has no getImplementation(): the matrices of the value matrix backend are those of its parts,
  * getRotation().getImplementation() and getTranslation().getImplementation(), and it is constructed from its parts, which are
- * constructed from them (see "Data in and out" in the documentation).
+ * constructed from them (see \guide{data-in-and-out/,Data in and out} in the user guide).
  */
 template <EuclideanCoordinateSystem CoordinateSystemT_, AnyRotation RotationT_, typename TranslationT_>
 class ActiveProperRigidTransformationTemplate
@@ -108,5 +111,7 @@ struct CompositionTraits<ActiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLhs
     return internal::composeTranslationAndRigid<ResultT>(lhs, rhs);
   }
 };
+
+//! @}
 
 }  // namespace wuzp

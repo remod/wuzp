@@ -20,6 +20,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_,
           AnyCoordinateSystem FromT_, AnyCoordinateSystem ToT_, typename... UnitsT_>
   requires AnyValueMatrix<ValuesT_>
@@ -78,7 +81,7 @@ auto composeJacobians(const LhsT_& lhs, const RhsT_& rhs) {
  * space Jacobian J_W in E instead of W. Only a square Jacobian has an inverse, the Jacobian of the inverse change of coordinates. The
  * matrix maps one coordinate system into another, so it is not a tensor in one coordinate system: getQuantities() returns it,
  * and there is no getTensor().
- * The dimensions come first, like in every template (see "Order of template parameters" in DESIGN.md):
+ * The dimensions come first, like in every template (see "Order of template parameters" in \design{order-of-template-parameters}):
  * @tparam DimensionFromV_ The dimension of From, the number of columns of the matrix.
  * @tparam DimensionToV_ The dimension of To, the number of rows of the matrix.
  * @tparam UnitsT_ The units of the matrix, row by row, or a single unit for every element (see TypeMatrix).
@@ -271,5 +274,7 @@ std::ostream& operator<<(std::ostream& lhs,
   lhs << rhs.getQuantities();
   return lhs;
 }
+
+//! @}
 
 }  // namespace wuzp

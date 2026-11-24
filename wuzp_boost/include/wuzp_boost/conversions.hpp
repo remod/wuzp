@@ -28,11 +28,14 @@
 
 namespace wuzp_boost {
 
+//! \addtogroup unit_conversions
+//! @{
+
 namespace internal {
 
 //! The dimension DimensionT_ of Boost.Units without the plane angle, which is a base dimension in Boost.Units, but dimensionless
-//! in wuzp (see "Angles are dimensionless" in DESIGN.md), e.g. 1 / time for degrees per second. A dimension of Boost.Units is
-//! a list of the powers of its base dimensions, or dimensionless_type if it has none.
+//! in wuzp (see "Angles are dimensionless" in \design{angles-are-dimensionless}), e.g. 1 / time for degrees per second. A dimension of
+//! Boost.Units is a list of the powers of its base dimensions, or dimensionless_type if it has none.
 template <typename DimensionT_>
 struct WithoutPlaneAngle;
 template <>
@@ -63,8 +66,8 @@ using UnitOf = wuzp::Unit<boost::units::unit<typename WithoutPlaneAngle<typename
  * The quantities or the tensor TargetT_ of a single element, e.g. wuzp_eigen::QuantityD<Angle>, of a quantity of Boost.Units in
  * any unit with the dimension of the element, e.g. `fromQuantity<QuantityD<Angle>>(90.0 * boost::units::degree::degrees)`:
  * Boost.Units converts it into the SI unit of its dimension, whose value is that in the coherent unit of wuzp, e.g. the angle in
- * radians, since angles are dimensionless in wuzp (see "Angles are dimensionless" in DESIGN.md). So Hz and rad/s are the same
- * unit in wuzp, and a quantity in Hz converts into an angular velocity of the same value in rad/s, without the factor of 2 pi
+ * radians, since angles are dimensionless in wuzp (see "Angles are dimensionless" in \design{angles-are-dimensionless}). So Hz and rad/s
+ * are the same unit in wuzp, and a quantity in Hz converts into an angular velocity of the same value in rad/s, without the factor of 2 pi
  * between them. The quantity and TargetT_ must have floating point values, like the conversions of the core (see fromUnit()):
  * Boost.Units would truncate integers. The conversion is computed in their common type, e.g. in double for a quantity of float
  * and double values: a quantity whose value would narrow into the value type of TargetT_, e.g. a quantity of double values
@@ -115,5 +118,7 @@ auto toQuantity(const wuzp::Quantity<ValuesT_, UnitT_>& quantity, boost::units::
   return boost::units::quantity<BoostUnitT, ValueT>(
       boost::units::quantity<internal::SiUnit<BoostUnitT>, ValueT>::from_value(quantity.getValue()));
 }
+
+//! @}
 
 }  // namespace wuzp_boost

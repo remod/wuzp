@@ -15,6 +15,10 @@
 // motion is measured in and the point it is about, shift with them (see SpatialVelocity::shift() and SpatialAcceleration::shift()).
 
 namespace wuzp {
+
+//! \addtogroup spatial_vectors
+//! @{
+
 namespace internal {
 
 //! The three-dimensional vector with the unit UnitT_, with the values and the coordinate system of the tensor TensorT_. The
@@ -68,5 +72,7 @@ auto accelerationOfBodyFixedPoint(const AccelerationT_& acceleration, const Angu
   const internal::KinematicVector3<AccelerationT_, typename UnitsT::Length> p{offset};
   return acceleration + alpha.crossProduct(p) + w.crossProduct(w.crossProduct(p));
 }
+
+//! @}
 
 }  // namespace wuzp

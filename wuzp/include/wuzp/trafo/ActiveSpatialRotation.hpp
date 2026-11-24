@@ -21,6 +21,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 /**
  * An active rotation in its coordinate system: the dimensionless linear transformation x -> R x whose matrix R is orthogonal
  * with determinant 1, R R^T = I and det(R) = 1. Orthogonality is defined by the Euclidean metric, so the coordinate system must
@@ -38,7 +41,8 @@ namespace wuzp {
  * In three dimensions, a rotation converts from and to unit quaternions, angle-axis, rotation vectors and Euler angles ZYX and
  * XYZ, has the manifold operations boxPlus(), boxMinus() and angularDistance(), and maps between its angular velocity w,
  * dR/dt = [w]x R, which is expressed in its coordinate system, and the time derivatives of its matrix, its quaternion and its
- * Euler angles (see "Parameterizations of rotations" in DESIGN.md and docs/conventions.md). These need floating-point values.
+ * Euler angles (see "Parameterizations of rotations" in \design{parameterizations-of-rotations} and
+ * \guide{conventions/#rotations,Rotations} in the user guide). These need floating-point values.
  */
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, EuclideanCoordinateSystem CoordinateSystemT_>
   requires AnyValueMatrix<ValuesT_>
@@ -376,8 +380,10 @@ class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<
   QuantitiesT quantities_;
 };
 
+//! A rotation in the plane, a two-dimensional ActiveSpatialRotation.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ActiveSpatialRotation2 = ActiveSpatialRotation<2, ValuesT_, ValueT_, CoordinateSystemT_>;
+//! A rotation in space, a three-dimensional ActiveSpatialRotation.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename CoordinateSystemT_>
 using ActiveSpatialRotation3 = ActiveSpatialRotation<3, ValuesT_, ValueT_, CoordinateSystemT_>;
 
@@ -518,5 +524,7 @@ std::ostream& operator<<(std::ostream& lhs, const ActiveSpatialRotation<Dimensio
   lhs << rhs.getQuantities();
   return lhs;
 }
+
+//! @}
 
 }  // namespace wuzp

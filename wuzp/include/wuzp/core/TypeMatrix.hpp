@@ -11,6 +11,9 @@
 
 namespace wuzp {
 
+//! \addtogroup quantities_and_units
+//! @{
+
 template <size_t ColsV_, typename Tuple, typename IndexSequence>
 struct ToRowsImpl;
 template <size_t ColsV_, typename... Ts, size_t... RowIs>
@@ -364,12 +367,16 @@ struct DiagonalTypeMatrixImpl<SizeV_, ZeroType, OneType, std::index_sequence<Is.
       TypeMatrixImpl<MatrixSize<SizeV_, SizeV_>, std::tuple<typename IfThenElse<Is % (SizeV_ + 1) != 0, ZeroType, OneType>::type...>>;
 };
 
+//! A square TypeMatrix of the size SizeV_ with OneType on the diagonal and ZeroType elsewhere, e.g.
+//! DiagonalTypeMatrix<3, Integer<0>, Integer<1>> for the identity matrix of rationals.
 template <int SizeV_, typename ZeroType, typename OneType>
 using DiagonalTypeMatrix =
     typename DiagonalTypeMatrixImpl<SizeV_, ZeroType, OneType, std::make_index_sequence<std::size_t{SizeV_ * SizeV_}>>::type;
 
 /**
  * A matrix storing types at compile-time.
+ * Its type, which the messages of the compiler name, is TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<...>> with the type
+ * of every element, row by row, also if Types is a single type for all elements.
  * @tparam RowsV_ Number of rows.
  * @tparam ColsV_ Number of columns.
  * @tparam Types Types stored in the matrix, row-major order. The number of types must match the number of elements the matrix can store.
@@ -391,5 +398,7 @@ using TypeVector = typename CreateTypeMatrix<RowsV_, 1, Types...>::type;
  */
 template <typename TypeT_>
 using TypeScalar = typename CreateTypeMatrix<1, 1, TypeT_>::type;
+
+//! @}
 
 }  // namespace wuzp

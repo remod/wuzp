@@ -17,6 +17,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 /**
  * A passive translation from the coordinate system From to the coordinate system To, which have the same axes but different
  * origins: a point p in From is the point p + t in To, and vectors, covectors and tensors with two upper indices, e.g.
@@ -143,11 +146,15 @@ std::ostream& operator<<(std::ostream& lhs, const PassiveTranslation<DimensionV_
   return lhs;
 }
 
+//! A PassiveTranslation whose vector, of the dimension DimensionV_, is in the unit Length, m: the position of the origin of From
+//! in To, e.g. p_AoBo_A of Drake for From = B and To = A.
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using PassiveSpatialTranslation =
     PassiveTranslation<DimensionV_, ValuesT_, ValueT_, FromT_, ToT_, typename AccessUnits<AccessImplementation<ValueT_>>::Length>;
+//! A two-dimensional PassiveSpatialTranslation, in the plane.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using PassiveSpatialTranslation2 = PassiveSpatialTranslation<2, ValuesT_, ValueT_, FromT_, ToT_>;
+//! A three-dimensional PassiveSpatialTranslation, in space.
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, typename FromT_, typename ToT_>
 using PassiveSpatialTranslation3 = PassiveSpatialTranslation<3, ValuesT_, ValueT_, FromT_, ToT_>;
 
@@ -158,5 +165,7 @@ using PassiveSpatialTranslation3 = PassiveSpatialTranslation<3, ValuesT_, ValueT
 // omega == 0 -> Rotation
 // phi == 0 -> Uniform circular motion
 // phi/dt == 0 -> Circular motion with constant acceleration.
+
+//! @}
 
 }  // namespace wuzp

@@ -24,6 +24,9 @@
 
 namespace wuzp {
 
+//! \addtogroup unit_conversions
+//! @{
+
 namespace internal {
 
 template <typename T>
@@ -72,44 +75,65 @@ struct Scale {
   static constexpr ValueT_ denominator = static_cast<ValueT_>(RatioT_::den);
 };
 
+//! @}
+
 //! The scales of wuzp, the units that are not coherent which robotics uses most: the degree, the minute and the hour of the SI
 //! Brochure (chapter 4, Table 8), the millimetre, the centimetre, the kilometre and the gram, and the turn, the revolution per
 //! minute and the kilometre per hour, and the unit selectors, with which other scales are declared, e.g. the micrometre as
 //! `Scale<scales::LengthOf, std::micro>`. They are in a namespace of their own, so that `using namespace wuzp;` does not bring
 //! their common names, e.g. hour or degree, into scope, where local variables of the same names would hide them, which Clang's
 //! -Wshadow reports.
+//! \ingroup unit_conversions
 namespace scales {
+
+//! \addtogroup unit_conversions
+//! @{
 
 // The unit selectors: the coherent units of the units of a units backend, UnitsT_, e.g. AccessUnits<AccessImplementation<double>>,
 // by their names in UnitSystem, for the parameter UnitOfT_ of Scale, so that a scale is the same with every units backend.
+//! The unit selector of dimensionless quantities, UnitsT_::Dimensionless.
 template <typename UnitsT_>
 using DimensionlessOf = typename UnitsT_::Dimensionless;
+//! The unit selector of angles, UnitsT_::Angle, e.g. of scales::degree.
 template <typename UnitsT_>
 using AngleOf = typename UnitsT_::Angle;
+//! The unit selector of lengths, UnitsT_::Length, e.g. of scales::millimetre.
 template <typename UnitsT_>
 using LengthOf = typename UnitsT_::Length;
+//! The unit selector of masses, UnitsT_::Mass, e.g. of scales::gram.
 template <typename UnitsT_>
 using MassOf = typename UnitsT_::Mass;
+//! The unit selector of times, UnitsT_::Time, e.g. of scales::minute.
 template <typename UnitsT_>
 using TimeOf = typename UnitsT_::Time;
+//! The unit selector of areas, UnitsT_::Area.
 template <typename UnitsT_>
 using AreaOf = typename UnitsT_::Area;
+//! The unit selector of volumes, UnitsT_::Volume.
 template <typename UnitsT_>
 using VolumeOf = typename UnitsT_::Volume;
+//! The unit selector of velocities, UnitsT_::Velocity, e.g. of scales::kilometrePerHour.
 template <typename UnitsT_>
 using VelocityOf = typename UnitsT_::Velocity;
+//! The unit selector of accelerations, UnitsT_::Acceleration.
 template <typename UnitsT_>
 using AccelerationOf = typename UnitsT_::Acceleration;
+//! The unit selector of frequencies, UnitsT_::Frequency.
 template <typename UnitsT_>
 using FrequencyOf = typename UnitsT_::Frequency;
+//! The unit selector of angular velocities, UnitsT_::AngularVelocity, e.g. of scales::degreePerSecond.
 template <typename UnitsT_>
 using AngularVelocityOf = typename UnitsT_::AngularVelocity;
+//! The unit selector of angular accelerations, UnitsT_::AngularAcceleration.
 template <typename UnitsT_>
 using AngularAccelerationOf = typename UnitsT_::AngularAcceleration;
+//! The unit selector of forces, UnitsT_::Force.
 template <typename UnitsT_>
 using ForceOf = typename UnitsT_::Force;
+//! The unit selector of energies, UnitsT_::Energy.
 template <typename UnitsT_>
 using EnergyOf = typename UnitsT_::Energy;
+//! The unit selector of torques, UnitsT_::Torque.
 template <typename UnitsT_>
 using TorqueOf = typename UnitsT_::Torque;
 
@@ -123,9 +147,10 @@ inline constexpr Scale<AngularVelocityOf, std::ratio<1, 180>, true> degreePerSec
 /**
  * The revolution per minute, 1 r/min = 2 pi rad / 60 s = (pi / 30) rad/s, e.g. of a motor: it converts into an angular velocity
  * in rad/s, not into a rotational frequency in Hz, which would be 1/60 Hz per r/min. Angles are dimensionless in wuzp (see
- * "Angles are dimensionless" in DESIGN.md), so Hz and rad/s are the same unit, 1/s, and the types cannot catch the factor of 2 pi
- * between them that the SI Brochure warns about (section 2.3.4): e.g. fromUnit<QuantityD<Frequency>>(60.0, revolutionPerMinute)
- * compiles and is 2 pi = 6.28, not 1 Hz. A rotational frequency in Hz is the value in r/min divided by 60.
+ * "Angles are dimensionless" in \design{angles-are-dimensionless}), so Hz and rad/s are the same unit, 1/s, and the types cannot catch the
+ * factor of 2 pi between them that the SI Brochure warns about (section 2.3.4): e.g.
+ * fromUnit<QuantityD<Frequency>>(60.0, revolutionPerMinute) compiles and is 2 pi = 6.28, not 1 Hz. A rotational frequency in Hz is the
+ * value in r/min divided by 60.
  */
 inline constexpr Scale<AngularVelocityOf, std::ratio<1, 30>, true> revolutionPerMinute{};
 //! The millimetre, 10^-3 m (SI Brochure, chapter 3, Table 7).
@@ -143,7 +168,12 @@ inline constexpr Scale<TimeOf, std::ratio<3600>> hour{};
 //! The kilometre per hour, 1 km/h = (1000 / 3600) m/s.
 inline constexpr Scale<VelocityOf, std::ratio<1000, 3600>> kilometrePerHour{};
 
+//! @}
+
 }  // namespace scales
+
+//! \addtogroup unit_conversions
+//! @{
 
 namespace internal {
 
@@ -232,5 +262,7 @@ auto toUnit(const ObjectT_& object, ScaleT_ /*scale*/) {
     return values;
   }
 }
+
+//! @}
 
 }  // namespace wuzp

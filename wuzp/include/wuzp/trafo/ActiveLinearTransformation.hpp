@@ -21,6 +21,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_,
           AnyCoordinateSystem CoordinateSystemT_, typename... UnitsT_>
   requires AnyValueMatrix<ValuesT_>
@@ -48,7 +51,7 @@ auto makeActiveLinearTransformation(QuantitiesT_ quantities) {
 
 //! The active linear transformation in CoordinateSystemT_ whose matrix A transforms a vector v into A v. Like the Jacobian, it
 //! takes the number of columns of A first, DimensionFromV_, then the number of rows, DimensionToV_, and its units UnitsT_ row by
-//! row, or a single unit for every element (see "Order of template parameters" in DESIGN.md).
+//! row, or a single unit for every element (see "Order of template parameters" in \design{order-of-template-parameters}).
 template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> typename ValuesT_, typename ValueT_,
           AnyCoordinateSystem CoordinateSystemT_, typename... UnitsT_>
   requires AnyValueMatrix<ValuesT_>
@@ -263,5 +266,7 @@ std::ostream& operator<<(
   lhs << rhs.getQuantities();
   return lhs;
 }
+
+//! @}
 
 }  // namespace wuzp

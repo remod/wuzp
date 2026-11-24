@@ -9,16 +9,39 @@ GENERATE_HTML          = YES
 GENERATE_LATEX         = NO
 GENERATE_TREEVIEW      = YES
 FULL_PATH_NAMES        = YES
-STRIP_FROM_PATH        = .
+# The paths of the files relative to the root of the repository, and docs/api.dox (see INPUT) without docs/, so that the file
+# list does not show an empty directory docs.
+STRIP_FROM_PATH        = . docs
 STRIP_FROM_INC_PATH    = wuzp/include wuzp_eigen/include wuzp_blitz/include wuzp_boost/include wuzp_mp_units/include
+# The layout of Doxygen with a link to the user guide in the navigation.
+LAYOUT_FILE            = docs/DoxygenLayout.xml
 
 # The public API: the headers of the core, the transformations and the backends, except the internal/ directories and the
-# internal namespaces (see "Versioning" in CONTRIBUTING.md).
-INPUT                  = wuzp/include wuzp_eigen/include wuzp_blitz/include wuzp_boost/include wuzp_mp_units/include
+# internal namespaces (see "Versioning" in CONTRIBUTING.md), and docs/api.dox, the landing page of the reference and its topics,
+# to which the headers add their declarations with \addtogroup or \ingroup.
+INPUT                  = docs/api.dox wuzp/include wuzp_eigen/include wuzp_blitz/include wuzp_boost/include wuzp_mp_units/include
 FILE_PATTERNS          = *.hpp
 RECURSIVE              = YES
 EXCLUDE_PATTERNS       = */internal/*
-EXCLUDE_SYMBOLS        = internal *::internal *::internal::*
+# The reference shows what users and the authors of backends use (see "Documentation" in CONTRIBUTING.md). EXCLUDE_SYMBOLS hides
+# the internal namespaces, the specializations of class templates ("*< *"), e.g. the specializations of the traits for the types
+# of the core and of the backends, such as Sum<Quantities<...>, Quantities<...>>, whose rules the primary templates, the class
+# templates and DESIGN.md describe, and the helpers of the core outside of the internal namespaces, e.g. TypeMatrixImpl, which
+# users and backends only name through TypeMatrix, TypeVector and TypeScalar: a new helper outside of an internal namespace must
+# be added to the list.
+EXCLUDE_SYMBOLS        = internal *::internal *::internal::* "*< *" \
+                         FailOnInstantiation HomogeneousTuple Cat ExtractAndApply SelectIf IfThenElse Specializable \
+                         CopiesOrMoves IsSpecialization GetSubsetImpl GetSubset areSame isConvertedToValueType IsHomogeneous \
+                         Tag GetTag FromSimilarLabel FromSimilar FromImplementationLabel FromImplementation \
+                         FromImplementationArgsLabel FromImplementationArgs WUZP_DEFINE_RECURSIVE_TRAIT \
+                         WUZP_DEFINE_RECURSIVE_TRAIT_IMPL ToRowsImpl ToRows ToColsImpl ToCols AddTwoTuplesImpl AddTwoTuples \
+                         SubtractTwoTuplesImpl SubtractTwoTuples MultiplyTwoTuplesImpl MultiplyTwoTuples ContractTwoTuplesImpl \
+                         ContractTwoTuples ContractTuples CreateTypeMatrix BlockImpl CreateHomogeneousTupleImpl \
+                         CreateHomogeneousTuple DiagonalTypeMatrixImpl DiagonalProductImpl ScalarValues TypeMatrixImpl
+# Removes the hidden classes from the lists of their namespaces, which otherwise show them without links, e.g. about 350 in the
+# namespace wuzp. The manual says that it has no effect with EXTRACT_ALL, which only holds for the classes without a comment,
+# which EXTRACT_ALL documents (Doxygen 1.18).
+HIDE_UNDOC_CLASSES     = YES
 # The first sentence of a comment is its brief description (JAVADOC_AUTOBRIEF and QT_AUTOBRIEF below), and Doxygen ends a
 # sentence at every period followed by a space or a line break, also that of an abbreviation. In the doc comments, lines that
 # start with //!, /// or /**, or with * inside a /** comment, the filter writes "e.g.", "i.e.", "eq." and "eqs." with Doxygen's
@@ -26,22 +49,29 @@ EXCLUDE_SYMBOLS        = internal *::internal *::internal::*
 # the lines, so the line numbers stay right, and the source pages show the unfiltered headers (FILTER_SOURCE_FILES is NO).
 # ci/docs.sh fails if an escaped space shows in the reference, e.g. in a code span, which Doxygen prints as written.
 INPUT_FILTER           = "sed -E '/^[[:space:]]*(\/\/[\/!]|\/\*\*|\*([[:space:]]|$))/s/(^|[^[:alnum:]_])([Ee]\.g|[Ii]\.e|[Ee]qs?)\.( |$)/\1\2.\\ /g'"
+# Links in the doc comments (see "Documentation" in CONTRIBUTING.md): \design{anchor} links the section of DESIGN.md with the
+# anchor that GitHub gives its heading, and \guide{path,text} a page of the user guide.
+ALIASES                = "design{1}=<a href=\"https://github.com/remod/wuzp/blob/master/DESIGN.md#\1\">DESIGN.md</a>" \
+                         "guide{2}=<a href=\"https://remod.github.io/wuzp/\1\">\2</a>"
 
-# Document every declaration, also those without a comment, since many aliases and traits are only explained by their names.
+# Document every declaration, also those without a comment, since many members are explained by their names, e.g. getters.
 EXTRACT_ALL            = YES
 EXTRACT_STATIC         = YES
 JAVADOC_AUTOBRIEF      = YES
 QT_AUTOBRIEF           = YES
 BUILTIN_STL_SUPPORT    = YES
 SOURCE_BROWSER         = YES
+# Only the macros that define the traits with any number of arguments, e.g. Sum, are expanded, so that the reference shows them.
 ENABLE_PREPROCESSING   = YES
-MACRO_EXPANSION        = NO
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+EXPAND_AS_DEFINED      = WUZP_DEFINE_RECURSIVE_TRAIT WUZP_DEFINE_RECURSIVE_TRAIT_IMPL
 
 # No Graphviz: the site has a class hierarchy diagram of its own.
 HAVE_DOT               = NO
 CLASS_GRAPH            = TEXT
 
-# Warnings go to build/doxygen_warnings.log, which ci/docs.sh checks: warnings other than the known ones fail the build.
+# Warnings go to build/doxygen_warnings.log, which ci/docs.sh checks: every warning fails the build.
 QUIET                  = YES
 WARNINGS               = YES
 WARN_IF_UNDOCUMENTED   = NO

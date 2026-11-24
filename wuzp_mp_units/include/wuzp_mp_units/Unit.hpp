@@ -10,6 +10,10 @@
 #include "wuzp/core/traits.hpp"
 
 namespace wuzp_mp_units {
+
+//! \addtogroup quantities_and_units
+//! @{
+
 namespace internal {
 
 template <typename... RatiosT_>
@@ -91,32 +95,50 @@ struct Normalize {
 
 }  // namespace internal
 
-// The type of an mp-units unit object, e.g. UnitType<mp_units::si::metre / mp_units::si::second> or
-// UnitType<mp_units::si::newton>, normalized to the coherent SI unit built from the base units (see internal::Normalize), so
-// that equal units have the same type. Units that are not coherent SI units, e.g. km, are rejected.
+//! The type of an mp-units unit object, e.g. UnitType<mp_units::si::metre / mp_units::si::second> or
+//! UnitType<mp_units::si::newton>, normalized to the coherent SI unit built from the base units (see internal::Normalize), so
+//! that equal units have the same type, e.g. wuzp::Unit<UnitType<mp_units::si::pascal>> for pressures. Units that are not
+//! coherent SI units, e.g. km, are rejected.
 template <auto UnitV_>
 using UnitType = typename internal::Normalize<std::remove_cvref_t<decltype(UnitV_)>>::type;
 
 // Angles are dimensionless in every units backend (see "Angles are dimensionless" in DESIGN.md), so they are the unit one
 // rather than mp-units' radian, and angular velocity is 1 / s.
+//! The unit of acceleration, m/s^2.
 using Acceleration = wuzp::Unit<UnitType<mp_units::si::metre / mp_units::square(mp_units::si::second)>>;
+//! The unit of angles, rad, which is dimensionless (see "Angles are dimensionless" in \design{angles-are-dimensionless}): the
+//! type of Dimensionless.
 using Angle = wuzp::Unit<UnitType<mp_units::one>>;
+//! The unit of angular acceleration, rad/s^2 = 1/s^2.
 using AngularAcceleration = wuzp::Unit<UnitType<mp_units::one / mp_units::square(mp_units::si::second)>>;
+//! The unit of angular velocity, rad/s = 1/s, the type of Frequency.
 using AngularVelocity = wuzp::Unit<UnitType<mp_units::one / mp_units::si::second>>;
+//! The unit of area, m^2.
 using Area = wuzp::Unit<UnitType<mp_units::square(mp_units::si::metre)>>;
+//! The unit of dimensionless quantities, 1.
 using Dimensionless = wuzp::Unit<UnitType<mp_units::one>>;
+//! The unit of energy, J = kg m^2/s^2.
 using Energy =
     wuzp::Unit<UnitType<mp_units::si::kilogram * mp_units::square(mp_units::si::metre) / mp_units::square(mp_units::si::second)>>;
+//! The unit of force, N = kg m/s^2.
 using Force = wuzp::Unit<UnitType<mp_units::si::kilogram * mp_units::si::metre / mp_units::square(mp_units::si::second)>>;
+//! The unit of frequency, Hz = 1/s.
 using Frequency = wuzp::Unit<UnitType<mp_units::one / mp_units::si::second>>;
+//! The unit of length, m.
 using Length = wuzp::Unit<UnitType<mp_units::si::metre>>;
+//! The unit of mass, kg.
 using Mass = wuzp::Unit<UnitType<mp_units::si::kilogram>>;
+//! The unit of time, s.
 using Time = wuzp::Unit<UnitType<mp_units::si::second>>;
-// Torque is N m, the unit of energy, so that the cross product of a length and a force is a torque.
+//! The unit of torque, N m, the type of Energy, so that the cross product of a length and a force is a torque.
 using Torque =
     wuzp::Unit<UnitType<mp_units::si::kilogram * mp_units::square(mp_units::si::metre) / mp_units::square(mp_units::si::second)>>;
+//! The unit of velocity, m/s.
 using Velocity = wuzp::Unit<UnitType<mp_units::si::metre / mp_units::si::second>>;
+//! The unit of volume, m^3.
 using Volume = wuzp::Unit<UnitType<mp_units::cubic(mp_units::si::metre)>>;
+
+//! @}
 
 }  // namespace wuzp_mp_units
 

@@ -14,6 +14,9 @@
 
 namespace wuzp {
 
+//! \addtogroup spatial_vectors
+//! @{
+
 /**
  * The spatial acceleration A_MBp_E of the frame B, measured in the frame M, about the point Bp, expressed in the coordinate system
  * E, in the monogram notation of Drake's SpatialAcceleration
@@ -26,7 +29,7 @@ namespace wuzp {
  * and active transformations do not transform it. It has no adjoint map, since its shift needs the angular
  * velocity: re-express it and shift() it instead (see adjoint()). These are the accelerations of Drake, the derivatives of the
  * velocities of points, not the spatial accelerations of Featherstone, the derivatives of the spatial velocity about a point fixed
- * in M (see "Spatial vectors" in DESIGN.md).
+ * in M (see "Spatial vectors" in \design{spatial-vectors}).
  */
 template <template <typename, int, int> typename ValuesT_, typename ValueT_, EuclideanCoordinateSystem MeasuredInT_,
           EuclideanCoordinateSystem FrameT_, EuclideanCoordinateSystem PointT_, EuclideanCoordinateSystem ExpressedInT_>
@@ -142,5 +145,7 @@ template <template <typename, int, int> typename ValuesT_, typename ValueT_, typ
 struct GetCoordinateSystem<SpatialAcceleration<ValuesT_, ValueT_, MeasuredInT_, FrameT_, PointT_, ExpressedInT_>> {
   using type = ExpressedInT_;
 };
+
+//! @}
 
 }  // namespace wuzp

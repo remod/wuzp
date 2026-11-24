@@ -20,6 +20,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 template <int DimensionV_, template <typename, int, int> typename ValuesT_, typename ValueT_, AnyCoordinateSystem FromT_,
           AnyCoordinateSystem ToT_, typename... UnitsT_>
   requires AnyValueMatrix<ValuesT_>
@@ -236,5 +239,7 @@ std::ostream& operator<<(std::ostream& lhs,
   lhs << rhs.getQuantities();
   return lhs;
 }
+
+//! @}
 
 }  // namespace wuzp

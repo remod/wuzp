@@ -21,6 +21,9 @@
 
 namespace wuzp {
 
+//! \addtogroup quantities_and_units
+//! @{
+
 namespace internal {
 
 //! The pseudo-inverse of quantities with more columns than rows (1), more rows than columns (-1) or as many (0), see
@@ -654,8 +657,8 @@ auto applyCwise(const Quantities<ValuesT_, UnitsT_>& quantities, const FunctionT
 }
 
 //! Rejects the integer values of sin, cos, tan, asin, acos, atan, atan2, exp and log, whose results are not integers in general,
-//! and would be truncated: e.g. the sine of an angle, or an angle in radians (see "Integer values" in DESIGN.md). The value is
-//! always true.
+//! and would be truncated: e.g. the sine of an angle, or an angle in radians (see "Integer values" in \design{integer-values}). The value
+//! is always true.
 template <typename ValueT_>
 struct RequireFloatingPoint {
   static_assert(std::is_floating_point_v<ValueT_>,
@@ -665,8 +668,9 @@ struct RequireFloatingPoint {
 };
 
 //! A function of dimensionless quantities, sin, cos, tan, asin, acos, atan, exp or log, applied elementwise, whose results are
-//! dimensionless too, e.g. the angles of asin(). Angles are dimensionless (see "Angles are dimensionless" in DESIGN.md), so the
-//! functions take any dimensionless quantities, e.g. also ratios of lengths. The values must be floating point values.
+//! dimensionless too, e.g. the angles of asin(). Angles are dimensionless (see "Angles are dimensionless" in
+//! \design{angles-are-dimensionless}), so the functions take any dimensionless quantities, e.g. also ratios of lengths. The values must be
+//! floating point values.
 template <typename ValuesT_, typename UnitsT_, typename FunctionT_>
 auto dimensionlessFunction(const Quantities<ValuesT_, UnitsT_>& quantities, const FunctionT_& function) {
   using ValueT = typename ValuesT_::ValueT;
@@ -712,11 +716,11 @@ struct Max {
  * length and a time is an area and a squared time.
  * The power of floating point values is computed in their type, with std::sqrt for 1/2 and std::cbrt for 1/3. For integer
  * values, a result that is not an integer is truncated, like the norm of integer vectors, which follows Eigen's norm():
- * pow<1, 2>(QuantityI<Area>(5)) is 2 m (see "Integer values" in DESIGN.md). The truncation is exact, e.g. pow<2, 3>() of 8 m^3 is
- * 4 m^2, which is 3.9999999999999996 with std::pow (see internal::integerPower). A negative value has a real power if the reduced
- * denominator Q is odd, (-1)^P |x|^(P/Q): e.g. pow<1, 3>() of -8 m^3 is -2 m, like std::cbrt, where std::pow is NaN. If Q is
+ * pow<1, 2>(QuantityI<Area>(5)) is 2 m (see "Integer values" in \design{integer-values}). The truncation is exact, e.g. pow<2, 3>() of
+ * 8 m^3 is 4 m^2, which is 3.9999999999999996 with std::pow (see internal::integerPower). A negative value has a real power if the
+ * reduced denominator Q is odd, (-1)^P |x|^(P/Q): e.g. pow<1, 3>() of -8 m^3 is -2 m, like std::cbrt, where std::pow is NaN. If Q is
  * even, it has none: floating point values give NaN, like std::pow (https://en.cppreference.com/w/cpp/numeric/math/pow#Error_handling),
- * and integer values throw std::domain_error (see "Powers of negative quantities" in DESIGN.md).
+ * and integer values throw std::domain_error (see "Powers of negative quantities" in \design{powers-of-negative-quantities}).
  * The exponent comes first, as the values and the units can be deduced.
  * @throws std::domain_error For a negative integer value and an even Q, and for an integer zero and a negative P.
  * @throws std::range_error For an integer power that does not fit into the value type.
@@ -772,7 +776,7 @@ auto abs(const Quantities<ValuesT_, UnitsT_>& quantities) {
 }
 
 //! The sine of angles in radians, elementwise, like std::sin (https://en.cppreference.com/w/cpp/numeric/math/sin): dimensionless
-//! quantities. The angles can be any dimensionless quantities (see "Angles are dimensionless" in DESIGN.md).
+//! quantities. The angles can be any dimensionless quantities (see "Angles are dimensionless" in \design{angles-are-dimensionless}).
 template <typename ValuesT_, typename UnitsT_>
 auto sin(const Quantities<ValuesT_, UnitsT_>& angles) {
   return internal::dimensionlessFunction(angles, [](const auto value) { return std::sin(value); });
@@ -791,8 +795,8 @@ auto tan(const Quantities<ValuesT_, UnitsT_>& angles) {
 }
 
 //! The arc sine of dimensionless quantities, elementwise, like std::asin (https://en.cppreference.com/w/cpp/numeric/math/asin):
-//! the angles in [-pi/2, pi/2] in radians, which are dimensionless (see "Angles are dimensionless" in DESIGN.md). Values outside
-//! [-1, 1] give NaN.
+//! the angles in [-pi/2, pi/2] in radians, which are dimensionless (see "Angles are dimensionless" in \design{angles-are-dimensionless}).
+//! Values outside [-1, 1] give NaN.
 template <typename ValuesT_, typename UnitsT_>
 auto asin(const Quantities<ValuesT_, UnitsT_>& quantities) {
   return internal::dimensionlessFunction(quantities, [](const auto value) { return std::asin(value); });
@@ -830,7 +834,7 @@ auto log(const Quantities<ValuesT_, UnitsT_>& quantities) {
  * The angle of the point (x, y) from the positive x axis, in [-pi, pi] in radians, of two quantities with the same unit, e.g.
  * lengths, like std::atan2 (https://en.cppreference.com/w/cpp/numeric/math/atan2): y comes first, the angle is counterclockwise
  * from the x axis to the y axis, and its branch cut is the negative x axis, where it is pi for y = +0 and -pi for y = -0. The
- * angle is dimensionless (see "Angles are dimensionless" in DESIGN.md). The values must be floating point values.
+ * angle is dimensionless (see "Angles are dimensionless" in \design{angles-are-dimensionless}). The values must be floating point values.
  */
 template <typename ValuesYT_, typename UnitYT_, typename ValuesXT_, typename UnitXT_>
 auto atan2(const Quantity<ValuesYT_, UnitYT_>& y, const Quantity<ValuesXT_, UnitXT_>& x) {
@@ -842,7 +846,7 @@ auto atan2(const Quantity<ValuesYT_, UnitYT_>& y, const Quantity<ValuesXT_, Unit
 
 //! The length sqrt(x^2 + y^2) of two quantities with the same unit, e.g. the components of a vector, without overflow or
 //! underflow in the intermediate steps, like std::hypot (https://en.cppreference.com/w/cpp/numeric/math/hypot). For integer
-//! values, it is truncated exactly, like the powers (see internal::realHypot and "Integer values" in DESIGN.md).
+//! values, it is truncated exactly, like the powers (see internal::realHypot and "Integer values" in \design{integer-values}).
 //! @throws std::range_error For integer values whose length does not fit into the value type.
 template <typename ValuesXT_, typename UnitXT_, typename ValuesYT_, typename UnitYT_>
 auto hypot(const Quantity<ValuesXT_, UnitXT_>& x, const Quantity<ValuesYT_, UnitYT_>& y) {
@@ -873,5 +877,7 @@ template <typename ValuesT_, typename UnitT_>
 auto max(const Quantity<ValuesT_, UnitT_>& lhs, const Quantity<ValuesT_, UnitT_>& rhs) {
   return internal::binaryFunction<UnitT_>(lhs, rhs, internal::Max{});
 }
+
+//! @}
 
 }  // namespace wuzp

@@ -13,6 +13,9 @@
 
 namespace wuzp {
 
+//! \addtogroup transformations
+//! @{
+
 template <EuclideanCoordinateSystem FromT_, EuclideanCoordinateSystem ToT_, AnyRotation RotationT_, typename TranslationT_>
 class PassiveProperRigidTransformationTemplate;
 
@@ -51,7 +54,8 @@ using PassiveRigidWithFrames = PassiveRigidOf<typename RigidT_::Rotation, typena
  * V_MBp_B in A about the same point, by R_AB, unlike adjoint(), which also moves the point to the origin of A.
  * It is made of two matrices, so it has no getImplementation(): the matrices of the value matrix backend are those of its parts,
  * getRotation().getImplementation() and getTranslation().getImplementation(), e.g. R_AB and p_AoBo_A of an Eigen::Isometry3d,
- * and it is constructed from its parts, which are constructed from them (see "Data in and out" in the documentation).
+ * and it is constructed from its parts, which are constructed from them (see \guide{data-in-and-out/,Data in and out} in the user
+ * guide).
  */
 template <EuclideanCoordinateSystem FromT_, EuclideanCoordinateSystem ToT_, AnyRotation RotationT_, typename TranslationT_>
 class PassiveProperRigidTransformationTemplate
@@ -138,5 +142,7 @@ struct CompositionTraits<PassiveTranslation<DimensionLhsV_, ValuesLhsT_, ValueLh
     return internal::composeTranslationAndRigid<internal::PassiveRigidWithFrames<RhsT, FromRhsT_, ToLhsT_>>(lhs, rhs);
   }
 };
+
+//! @}
 
 }  // namespace wuzp

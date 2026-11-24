@@ -18,6 +18,9 @@
 
 namespace wuzp_mp_units {
 
+//! \addtogroup unit_conversions
+//! @{
+
 namespace internal {
 
 //! Whether mp-units converts the quantity QuantityT_ of mp-units into the unit UnitT_ of wuzp, e.g. a quantity in degrees into
@@ -31,9 +34,9 @@ concept ConvertibleInto = requires(const QuantityT_& quantity) { quantity.numeri
  * The quantities or the tensor TargetT_ of a single element, e.g. wuzp_eigen::QuantityD<Angle>, of a quantity of mp-units in
  * any unit that mp-units converts into the unit of the element, e.g. `fromQuantity<QuantityD<Angle>>(90.0 * si::degree)`: mp-units
  * computes the value in the coherent unit of wuzp with numerical_value_in(), e.g. the angle in radians, since angles are
- * dimensionless in wuzp (see "Angles are dimensionless" in DESIGN.md). So Hz and rad/s are the same unit in wuzp, and a quantity
- * in Hz converts into an angular velocity of the same value in rad/s, without the factor of 2 pi between them. The quantity and
- * TargetT_ must have floating point values, like the conversions of the core (see fromUnit()), and the conversion is computed in
+ * dimensionless in wuzp (see "Angles are dimensionless" in \design{angles-are-dimensionless}). So Hz and rad/s are the same unit in wuzp,
+ * and a quantity in Hz converts into an angular velocity of the same value in rad/s, without the factor of 2 pi between them. The quantity
+ * and TargetT_ must have floating point values, like the conversions of the core (see fromUnit()), and the conversion is computed in
  * their common type, e.g. in double for a quantity of float and double values: a quantity whose value would narrow into the value
  * type of TargetT_, e.g. a quantity of double values into float values, is rejected, like by the constructors (see
  * wuzp::isConvertedToValueType). A vector is built with fromUnit(), or from its converted quantities.
@@ -76,5 +79,7 @@ auto toQuantity(const wuzp::Quantity<ValuesT_, UnitT_>& quantity, MpUnitsUnitT_ 
                 "Units do not match: mp-units cannot convert the quantity into the unit.");
   return QuantityT(quantity.getValue() * typename UnitT_::ImplementationT{});
 }
+
+//! @}
 
 }  // namespace wuzp_mp_units

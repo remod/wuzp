@@ -12,6 +12,9 @@
 
 namespace wuzp {
 
+//! \addtogroup value_matrices
+//! @{
+
 namespace internal {
 
 // The checks of a conversion of values into the values ValuesT_. A conversion that passes them is implicit, e.g. of an
@@ -92,11 +95,13 @@ class ValuesWrapper {
              (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToValues<ThisT, std::remove_cvref_t<T0>>))
   explicit ValuesWrapper(T0&& t0, Ts&&... ts)
       : ValuesWrapper(typename GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
+  //! \cond
   //! The values of the result of a trait of the value matrix backend, e.g. of Sum<AccessImplementation<...>>::value(), only for the
   //! operations of the core, whose tag is internal: the results of the traits do not share the values of their operands (see
   //! internal::FromResult), so the result is moved, rather than copied like a matrix that a caller passes to the constructor above.
   ValuesWrapper(internal::FromResult /*tag*/, ImplementationT&& result)
       : implementation_(Move<AccessImplementation<ImplementationT>>::construct(result)) {}
+  //! \endcond
 
   //! Values that are all zero.
   static ThisT zero() {
@@ -271,7 +276,7 @@ class ValuesWrapper {
 
   //! The matrix inverse of a square matrix, like Eigen's MatrixBase::inverse(). It is rejected for integer matrices, whose inverse
   //! is not an integer matrix in general: a backend would truncate it, e.g. Eigen divides integers (see "Inverses and
-  //! determinants" in DESIGN.md), by Inverse<ValuesWrapper<...>>.
+  //! determinants" in \design{inverses-and-determinants}), by Inverse<ValuesWrapper<...>>.
   auto inverse() const {
     return typename Inverse<ThisT>::type{internal::FromResult{}, Inverse<AccessImplementation<ImplementationT>>::value(implementation_)}
         .evaluate();
@@ -301,7 +306,8 @@ class ValuesWrapper {
   /**
    * The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen and a blitz::Array with wuzp_blitz, to pass the
    * values to code of the backend's library, e.g. `getImplementation().matrix()` for an Eigen::Matrix. The constructor takes it
-   * back (see "Data in and out" in the documentation). It refers to the values: copy it before they are destroyed.
+   * back (see \guide{data-in-and-out/,Data in and out} in the user guide). It refers to the values: copy it before they are
+   * destroyed.
    */
   const ImplementationT& getImplementation() const& { return implementation_; }
   //! The matrix of a temporary is moved out of it, which avoids a copy and does not refer to the destroyed temporary.
@@ -574,9 +580,6 @@ struct Evaluate<ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>> {
   using type = ValuesWrapper<MatrixSizeT_, ValueT_, typename Evaluate<AccessImplementation<ImplementationT_>>::type>;
 };
 
-template <typename MatrixSizeT_, typename ValueT_, typename ImplementationT_, typename... Args>
-void initialize(ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>& values, Args&&... args);
-
 template <typename MatrixSizeLhsT_, typename ValueLhsT_, typename ImplementationLhsT_, typename MatrixSizeRhsT_, typename ValueRhsT_,
           typename ImplementationRhsT_>
 auto sum(const ValuesWrapper<MatrixSizeLhsT_, ValueLhsT_, ImplementationLhsT_>& lhs,
@@ -764,5 +767,7 @@ std::ostream& operator<<(std::ostream& lhs, const ValuesWrapper<MatrixSizeT_, Va
   lhs << rhs.evaluate().getImplementation();
   return lhs;
 }
+
+//! @}
 
 }  // namespace wuzp

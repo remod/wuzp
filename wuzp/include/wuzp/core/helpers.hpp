@@ -106,10 +106,12 @@ struct IsHomogeneous<std::tuple<Ts...>> {
 };
 
 //! Wrapper for partial specializations of trait for values types.
+//! \ingroup backend_interface
 template <typename T>
 struct ValueType;
 
 //! Type wrapper which is used to access traits partially specialized in the implementation header files.
+//! \ingroup backend_interface
 template <typename Implementation>
 struct AccessImplementation;
 
@@ -130,6 +132,7 @@ class Crtp : public BaseT_ {
 //! Applies the comma operator from left to right: applyCommas(a, b, c) evaluates ((a, b), c). The backends use it for the
 //! comma initializers of their libraries, e.g. (matrix << 1), 2, 3 with Eigen. All temporaries live until the end of the
 //! expression.
+//! \ingroup backend_interface
 template <typename First, typename... Rest>
 void applyCommas(First&& first, Rest&&... rest) {
   static_cast<void>((std::forward<First>(first), ..., std::forward<Rest>(rest)));
