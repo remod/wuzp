@@ -1,38 +1,57 @@
 # Wrong Unit? Zero Points!
 
-*wuzp* is a header-only C++20 library that adds compile-time checks to the linear algebra libraries [Eigen](https://eigen.tuxfamily.org/) and [Blitz++](https://github.com/blitzpp/blitz):
+In physics and robotics code, a number means more than its value: a length in metres, a force expressed in the frame of the camera, the position of a point rather than a displacement.
+Linear algebra libraries such as [Eigen](https://eigen.tuxfamily.org/) only see `double`s, so code that mixes these up compiles, runs, and computes nonsense.
 
-* **Units.** A force cannot be initialized with a mass, only with a mass times an acceleration, and every element of a matrix has its own unit, so heterogeneous matrices such as a mass matrix with `kg` and `kg m^2` entries are checked too.
-* **Coordinate systems.** Every tensor is expressed in a coordinate system, a type without runtime cost: adding a force expressed in `A` to a force expressed in `B` does not compile, until a transformation expresses one in the coordinate system of the other.
-* **Points and vectors.** Points follow the rules of affine spaces: `p - q` is a vector, `p + v` a point, and operations whose result depends on the origin, e.g. `p + q` or `2 * p`, do not compile.
-* **Index variance.** Tensors know whether each index is upper (a vector) or lower (a covector), so only contractions of an upper with a lower index compile, and a covector is not mistaken for a vector.
-* **Transformations.** Rotations, translations and proper rigid transformations, active and passive, Lorentz transformations and Jacobians, which compose with `*` in the order of [Drake's monogram notation](https://drake.mit.edu/doxygen_cxx/group__multibody__notation.html) and have an `inverse()`.
-* **Spatial vectors.** Spatial velocities, accelerations and forces (twists and wrenches) also know the frame a motion is measured in and the point it is about, like Drake's: the velocities of two different points cannot be added, until one is shifted to the other point.
+*wuzp* is a header-only C++20 library that puts units, coordinate systems and points vs. vectors into the types of Eigen and [Blitz++](https://github.com/blitzpp/blitz) matrices.
+With *wuzp*, these mistakes no longer compile:
 
-All checks happen at compile time: with Eigen, *wuzp* is as fast as plain Eigen (see the [benchmarks](https://github.com/remod/wuzp/blob/master/benchmarks/README.md)).
+| Zero points if you | Examples |
+| --- | --- |
+| **mix up units** | ❌ `QuantityD<Force> force{mass};`<br>✅ `QuantityD<Force> force{mass * acceleration};` |
+| **mix up units within a matrix**, e.g. in a mass matrix `M` with `kg`, `kg m` and `kg m²` entries ([example](cookbook/rotating-dumbbell.md)) | ❌ `M.setQuantity<0, 2>(mass);`<br>✅ `M.setQuantity<0, 2>(mass * length);` |
+| **mix up coordinate systems** | ❌ `forceInA + forceInB`<br>✅ `forceInA + X_AB.transform(forceInB)` |
+| **mix up points and vectors** | ❌ `p + q`<br>✅ `p + (q - p) * 0.5` is the midpoint |
+| **chain transformations in the wrong order**, in [Drake's monogram notation](https://drake.mit.edu/doxygen_cxx/group__multibody__notation.html) | ❌ `X_AB * X_CB`<br>✅ `X_AB * X_BC` is `X_AC` |
+| **mix up vectors and covectors** | ❌ `innerProduct(velocity, velocity)`<br>✅ `innerProduct(force.transpose(), velocity)` is the power |
+| **mix up the reference points of twists and wrenches** ([spatial vectors](concepts/spatial-vectors.md)) | ❌ `V_ABp == V_ABq`<br>✅ `V_ABp.shift<Q>(p_PQ) == V_ABq` |
 
-```cpp
-#include <wuzp/wuzp.hpp>
-#include <wuzp_eigen/ValueMatrix.hpp>
-#include <wuzp_units/Unit.hpp>
+The checks come with the transformations they need: rotations, as matrices, quaternions, angle-axis, rotation vectors or Euler angles, with the manifold operations of [kindr](https://github.com/ANYbotics/kindr), translations and rigid transformations, each active and passive, Lorentz transformations and Jacobians ([transformations](concepts/transformations.md)).
+None of this costs anything at run time: every check happens at compile time, and with Eigen, *wuzp* is as fast as plain Eigen ([benchmarks](https://github.com/remod/wuzp/blob/master/benchmarks/README.md)).
 
-struct A {};
-struct B {};
-using CoordinateSystemA = wuzp::CoordinateSystem<A>;
-using CoordinateSystemB = wuzp::CoordinateSystem<B>;
-using ForceInA = wuzp::ForceVector3<wuzp_eigen::ValueMatrix, double, CoordinateSystemA>;
-using ForceInB = wuzp::ForceVector3<wuzp_eigen::ValueMatrix, double, CoordinateSystemB>;
-using RotationFromAToB = wuzp::PassiveSpatialRotation3<wuzp_eigen::ValueMatrix, double, CoordinateSystemA, CoordinateSystemB>;
+## Supported
 
-int main() {
-  const ForceInA forceInA{1.0, 2.0, 3.0};
-  const ForceInB forceInB{4.0, 5.0, 6.0};
-  const RotationFromAToB rotation{1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.0, 0.0};  // B is A rotated by pi/2 around x.
-  // const ForceInB sum = forceInA + forceInB;  // Error: Coordinate systems do not match.
-  const ForceInB sum = rotation.transform(forceInA) + forceInB;
-  return 0;
-}
-```
+| | Supported |
+| --- | --- |
+| **Linear algebra** | [![Eigen 3.4, 5](https://img.shields.io/badge/Eigen-3.4%2C%205-blue)](https://eigen.tuxfamily.org/) [![Blitz++ 1.0.2+](https://img.shields.io/badge/Blitz%2B%2B-1.0.2%2B-blue)](https://github.com/blitzpp/blitz) |
+| **Units** | ![wuzp units built in](https://img.shields.io/badge/wuzp%20units-built%20in-blue) [![Boost.Units 1.74+](https://img.shields.io/badge/Boost.Units-1.74%2B-blue?logo=boost&logoColor=white)](https://www.boost.org/doc/libs/release/libs/units/) [![mp-units 2.5+](https://img.shields.io/badge/mp--units-2.5%2B-blue)](https://mpusz.github.io/mp-units/) |
+| **Compilers** | ![GCC 11–15](https://img.shields.io/badge/GCC-11%E2%80%9315-blue?logo=gnu&logoColor=white) ![Clang 14–21](https://img.shields.io/badge/Clang-14%E2%80%9321-blue?logo=llvm&logoColor=white) ![Apple Clang](https://img.shields.io/badge/Apple%20Clang-blue?logo=apple&logoColor=white) ![MSVC best effort](https://img.shields.io/badge/MSVC-best%20effort-blue) |
+| **Platforms** | ![Linux](https://img.shields.io/badge/Linux-blue?logo=linux&logoColor=white) ![macOS](https://img.shields.io/badge/macOS-blue?logo=apple&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-blue) |
+| **Build** | ![C++ 20](https://img.shields.io/badge/C%2B%2B-20-blue?logo=cplusplus&logoColor=white) ![CMake 3.22+](https://img.shields.io/badge/CMake-3.22%2B-blue?logo=cmake&logoColor=white) ![header-only](https://img.shields.io/badge/header--only-blue) |
+
+CI tests every combination of the backends on Linux with the oldest and the newest supported compilers and libraries (GCC 11 and 15, Clang 14 and 21), on macOS with Apple Clang and on Windows with MSVC; mp-units only on Linux, with GCC 15 and Clang 21 ([backends](backends.md)).
+
+## Examples
+
+Three examples of increasing complexity, which CI compiles and runs: units, then coordinate systems, points and vectors, then a matrix with mixed units.
+
+=== "1. Units"
+
+    ```cpp
+    --8<-- "examples/quantity.cpp"
+    ```
+
+=== "2. Coordinate systems, points and vectors"
+
+    ```cpp
+    --8<-- "examples/camera.cpp"
+    ```
+
+=== "3. Matrices with mixed units"
+
+    ```cpp
+    --8<-- "examples/cart_pole.cpp"
+    ```
 
 ## Where to go next
 

@@ -1,13 +1,15 @@
 name: Docs
 
 # Builds the documentation site with ci/docs.sh in the latest dev container image, and publishes it on GitHub Pages from master
-# (https://remod.github.io/wuzp/). Pull requests only build it. It runs when the pages, the public headers (the API reference)
-# or the build of the site change.
+# (https://remod.github.io/wuzp/). Pull requests only build it. It runs when the pages, the examples they embed and README.md
+# copies, the public headers (the API reference) or the build of the site change.
 on:
   push:
     branches: [master]
     paths:
       - "docs/**"
+      - "examples/**"
+      - "README.md"
       - "mkdocs.yml"
       - "Doxyfile"
       - "wuzp/include/**"
@@ -19,6 +21,8 @@ on:
   pull_request:
     paths:
       - "docs/**"
+      - "examples/**"
+      - "README.md"
       - "mkdocs.yml"
       - "Doxyfile"
       - "wuzp/include/**"

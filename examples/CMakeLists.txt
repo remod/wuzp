@@ -20,4 +20,7 @@ foreach(_example IN LISTS WUZP_EXAMPLES)
     target_compile_features(example_${_name} PRIVATE cxx_std_20)
     wuzp_set_warnings(example_${_name})
     target_link_libraries(example_${_name} PRIVATE wuzp::wuzp wuzp::eigen)
+    # With the tests, CTest runs every example too: the pages embed them and say that CI runs them.
+    add_test(NAME example.${_name} COMMAND example_${_name})
+    set_tests_properties(example.${_name} PROPERTIES LABELS example)
 endforeach()

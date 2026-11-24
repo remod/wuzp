@@ -50,6 +50,7 @@ cmake --build --preset gcc-wuzp-eigen
 ctest --preset gcc-wuzp-eigen
 ```
 
+The presets `<compiler>-<units>-eigen` also build the examples in `examples/`, and `ctest` runs them with the tests, labelled `example`.
 The test presets build in debug mode, so the tests also cover the checks that only run in debug builds, i.e. if `NDEBUG` is not defined, e.g. the validity checks of rotations and Lorentz transformations.
 The preset `gcc-wuzp-eigen-release` runs the tests in release mode, without these checks and with the warnings that only the optimizer finds; it skips the compile tests, which do not depend on the build type.
 The benchmarks build in release mode too.
@@ -182,10 +183,11 @@ docker run --rm -it --publish 127.0.0.1:8000:8000 --volume "$PWD:/src" --workdir
   "$(ci/image.sh ensure latest)" bash -c 'ci/docs.sh && mkdocs serve --dev-addr 0.0.0.0:8000'
 ```
 
-The site is then at http://127.0.0.1:8000/wuzp/. MkDocs rebuilds it when a page changes; to update the API reference, run the command again.
+The site is then at http://127.0.0.1:8000/wuzp/. MkDocs rebuilds it when a page or an example changes; to update the API reference, run the command again.
 
-The workflow `.github/workflows/docs.yml` builds the site for pull requests that change the pages, the public headers or the build of the site, and publishes it on GitHub Pages from `master`.
+The workflow `.github/workflows/docs.yml` builds the site for pull requests that change the pages, the examples, `README.md`, the public headers or the build of the site, and publishes it on GitHub Pages from `master`.
 Code in the pages must compile with the current API: take it from the examples and the tests, and keep the pages in sync with `README.md` and `DESIGN.md`.
+The home page embeds the examples of `examples/`, which CI builds and runs, with `--8<-- "examples/<name>.cpp"`, and `README.md` copies them after a comment `<!-- examples/<name>.cpp -->`, which `ci/docs.sh` checks against the files.
 In the API reference, the first sentence of a comment is its brief description, and Doxygen ends it at every period followed by a space or a line break. The `Doxyfile`'s filter keeps "e.g.", "i.e.", "eq." and "eqs." in doc comments from ending it, and `ci/docs.sh` fails if its escape shows in the reference, e.g. in a code span; write other abbreviations in the middle of a first sentence with an escaped space, e.g. `etc.\ `.
 
 ## Versioning

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds the documentation site: the API reference with Doxygen into docs/api/ (see Doxyfile), then the pages with MkDocs into
 # build/site/ (see mkdocs.yml). A Doxygen warning fails the build, except the known ones below, and MkDocs runs in strict mode,
-# so a broken link or a page missing from the navigation fails it too. To preview the site, see "Documentation" in
-# CONTRIBUTING.md.
+# so a broken link or a page missing from the navigation fails it too. So does a copy of an example in README.md that differs
+# from the file. To preview the site, see "Documentation" in CONTRIBUTING.md.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -35,6 +35,29 @@ if [[ -n ${SHOWN_ESCAPES} ]]; then
   echo "The API reference shows the escaped spaces of the Doxyfile's filter (INPUT_FILTER) in the pages above." >&2
   exit 1
 fi
+
+# The pages embed the examples (see pymdownx.snippets in mkdocs.yml), which GitHub cannot do for README.md: there, the code block
+# after each comment `<!-- examples/<name>.cpp -->` is a copy of that example, which must not drift from it, and the README shows
+# the same examples as the home page.
+python3 - <<'EOF_PYTHON'
+import pathlib
+import re
+import sys
+
+readme = pathlib.Path("README.md").read_text()
+markers = re.findall(r"<!-- (examples/\S+) -->", readme)
+copies = dict(re.findall(r"<!-- (examples/\S+) -->\n\s*```cpp\n(.*?)```\n", readme, re.S))
+embedded = re.findall(r'--8<-- "(examples/\S+)"', pathlib.Path("docs/index.md").read_text())
+errors = [f"{path}: no ```cpp block after its comment" for path in markers if path not in copies]
+errors += [f"{path}: no such file" for path in copies if not pathlib.Path(path).is_file()]
+errors += [f"{path}: differs from the file" for path, code in copies.items()
+           if pathlib.Path(path).is_file() and pathlib.Path(path).read_text() != code]
+if markers != embedded:
+    errors.append(f"README.md shows {markers}, but docs/index.md embeds {embedded}")
+print(f"README.md: {len(markers)} copies of examples, {len(errors)} errors.")
+if not markers or errors:
+    sys.exit("Copy the examples into README.md again:\n" + "\n".join(errors or ["no copies found"]))
+EOF_PYTHON
 
 mkdocs build --strict
 echo "The site is in build/site."

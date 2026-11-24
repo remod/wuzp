@@ -10,6 +10,9 @@ copyright: Copyright &copy; 2023 Remo Diethelm, MIT License
 docs_dir: docs
 site_dir: build/site
 strict: true
+# mkdocs serve also rebuilds the pages when an example that they embed changes.
+watch:
+  - examples
 
 theme:
   name: material
@@ -40,11 +43,17 @@ markdown_extensions:
       permalink: true
   - pymdownx.highlight
   - pymdownx.inlinehilite
+  # Embeds the examples into the pages (--8<-- "examples/..."), so that the pages show the code that CI compiles.
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
 
 validation:
   omitted_files: warn
