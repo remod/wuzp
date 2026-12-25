@@ -194,7 +194,7 @@ The values were only reachable through `getQuantities().getValues().getImplement
   They only use the members, so the tests check them with plain structs that mimic the messages (`tests/src/ros_messages.hpp`), and ROS 2 itself only appears in the documentation (`docs/data-in-and-out.md`).
   * A type with `x`, `y` and `z` must not have a member `w`, also not a member function, so that a quaternion, e.g. the orientation of a pose, does not convert into a vector by mistake.
     Bit-fields are not supported: `toXyz()` and `toXyzw()` assign the members through references.
-  * The members convert into the values like the elements of the constructor, and the values into the members only if their common type is the type of the member, the rule of `isConvertedToValueType` in both directions: e.g. not `double` values into the `float` members of `geometry_msgs::msg::Point32`.
+  * The members convert into the values like the elements of the constructor, and the values into the members only if their common type is the type of the member, the rule of `internal::isConvertedToValueType` in both directions: e.g. not `double` values into the `float` members of `geometry_msgs::msg::Point32`.
   * The quaternion `(x, y, z, w)` of ROS 2 is the quaternion `(w, x, y, z)` of *wuzp*: tf2 follows Hamilton's convention, with the Hamilton product, `quatRotate()`, which rotates `v` into `q v q^-1`, and `Matrix3x3::setRotation()`, whose matrix is that of Eigen's `toRotationMatrix()` ([tf2/LinearMath](https://github.com/ros2/geometry2/tree/rolling/tf2/include/tf2/LinearMath)), and the test compares with the formula of `setRotation()`.
     tf2 accepts quaternions whose squared norm differs from 1 by less than its `QUATERNION_NORMALIZATION_TOLERANCE` of 0.01, and does not normalize them (`BufferCore::setTransform()` in [buffer_core.cpp](https://github.com/ros2/geometry2/blob/rolling/tf2/src/buffer_core.cpp)), so messages, e.g. of float32 sensors or of `static_transform_publisher --qz 0.7071 --qw 0.7071`, are often slightly off unit length, which the `1e-9` of `fromQuaternion()` rejects: `fromXyzw()` normalizes the quaternion, and rejects only the quaternions that tf2 rejects, in debug builds, like the other validity checks.
     The quaternion of `PassiveSpatialRotation<From = B, To = A>` describes `R_AB`, like the rotation of a `TransformStamped` with the `frame_id` `A` and the `child_frame_id` `B`, so `lookupTransform("world", "camera")` is `X_WC`, `PassiveProperRigidTransformation<..., Camera, World>`.
@@ -209,7 +209,7 @@ Template parameters used to be unconstrained: a test passed a `TypeMatrix` of co
 Decision: the template parameters are constrained with C++20 concepts (`wuzp/core/concepts.hpp`, #36), e.g. the coordinate system of a tensor must be a `CoordinateSystem`.
 A parameter of the wrong kind fails with a constraint error, whose notes name the unsatisfied concept.
 Invalid combinations of valid types, e.g. matrix sizes that do not match, are rejected with a `static_assert` and a clear message instead.
-A function that rejects its arguments this way has a deduced return type, so that the message is the first error, also with MSVC, which reported a use of a `void` result instead (see `FailOnInstantiation`, [#85](https://github.com/remod/wuzp/issues/85)).
+A function that rejects its arguments this way has a deduced return type, so that the message is the first error, also with MSVC, which reported a use of a `void` result instead (see `internal::FailOnInstantiation`, [#85](https://github.com/remod/wuzp/issues/85)).
 
 ### Order of template parameters
 
@@ -224,7 +224,7 @@ Decision ([#86](https://github.com/remod/wuzp/issues/86)): every template takes 
 * A fixed-dimension alias drops the leading dimension: `PassiveSpatialRotation3<ValuesT, ValueT, From, To>` is `PassiveSpatialRotation<3, ValuesT, ValueT, From, To>`, and `PositionPoint3<ValuesT, ValueT, CoordinateSystem>` is `PositionPoint<3, ValuesT, ValueT, CoordinateSystem>`.
 * `<From, To>` keeps the direction of the map: `PassiveTransformation<From = B, To = A>` is Drake's `X_AB` (see [Conventions](#conventions)).
 * The two dimensions of a Jacobian, those of `From` and `To`, and of an active linear transformation are the number of columns and of rows of the matrix, whose units are given row by row, or as a single unit for every element (see `TypeMatrix`).
-* The value matrix backend keeps the order of Eigen's `Matrix<Scalar, Rows, Cols>`: its interface, `ValueMatrix<ValueT, Rows, Cols>`, `ValueVector<ValueT, Rows>`, `Rebind`, `ImplementationOf` and `ScalarValues`, takes the value type before the sizes.
+* The value matrix backend keeps the order of Eigen's `Matrix<Scalar, Rows, Cols>`: its interface, `ValueMatrix<ValueT, Rows, Cols>`, `ValueVector<ValueT, Rows>`, `Rebind` and `ImplementationOf`, and the core's `internal::ScalarValues` take the value type before the sizes.
 * `tests/src/TemplateParameterOrder.cpp` checks that every fixed-dimension alias is its template with the dimension in front, and that the homogeneous tensor aliases take the unit last.
 
 ### The backend interface

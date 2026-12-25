@@ -251,7 +251,7 @@ TEST(TestActiveLinearTransformation, Inverse) {  // NOLINT
   EXPECT_TRUE((inverse * scaling).isApprox(identity, 1e-12));
 }
 
-// The units of the inverse are the inverse units of the transposed matrix (see Inverse<TypeMatrixImpl<...>>).
+// The units of the inverse are the inverse units of the transposed matrix (see Inverse<wuzp::internal::TypeMatrixImpl<...>>).
 TEST(TestActiveLinearTransformation, InverseOfUnits) {  // NOLINT
   using FrequencyMap = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Frequency>;
   using TimeMap = ActiveLinearTransformation<3, 3, ValueMatrix, double, CoordinateSystemA, Time>;

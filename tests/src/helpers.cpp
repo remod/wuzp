@@ -16,25 +16,25 @@ template <typename T0, typename T1>
 using MyOtherTemplateAlias = MyOtherTemplate<T1, T0>;
 
 TEST(TestHelpers, IsSpecialization) {  // NOLINT
-  static_assert(IsSpecialization<MyTemplate<int>, MyTemplate>::value);
-  static_assert(!IsSpecialization<double, MyTemplate>::value);
+  static_assert(wuzp::internal::IsSpecialization<MyTemplate<int>, MyTemplate>::value);
+  static_assert(!wuzp::internal::IsSpecialization<double, MyTemplate>::value);
 
-  static_assert(IsSpecialization<MyTemplateAlias<int>, MyTemplateAlias>::value);
-  static_assert(IsSpecialization<MyTemplate<int>, MyTemplateAlias>::value);
-  static_assert(IsSpecialization<MyTemplateAlias<int>, MyTemplate>::value);
+  static_assert(wuzp::internal::IsSpecialization<MyTemplateAlias<int>, MyTemplateAlias>::value);
+  static_assert(wuzp::internal::IsSpecialization<MyTemplate<int>, MyTemplateAlias>::value);
+  static_assert(wuzp::internal::IsSpecialization<MyTemplateAlias<int>, MyTemplate>::value);
 
-  static_assert(!IsSpecialization<MyTemplate<int>, MyOtherTemplate>::value);
+  static_assert(!wuzp::internal::IsSpecialization<MyTemplate<int>, MyOtherTemplate>::value);
 
   // An alias template that changes the arguments is not recognized: the arguments of an alias cannot be deduced. E.g. a Quantity
   // is a Quantities, which IsQuantity in Quantities.hpp recognizes instead.
-  static_assert(!IsSpecialization<MyOtherTemplateAlias<int, double>, MyOtherTemplateAlias>::value);
+  static_assert(!wuzp::internal::IsSpecialization<MyOtherTemplateAlias<int, double>, MyOtherTemplateAlias>::value);
 }
 
 TEST(TestHelpers, AreSame) {  // NOLINT
-  static_assert(areSame<double>);
-  static_assert(areSame<double, double>);
-  static_assert(areSame<double, double, double>);
-  static_assert(!areSame<double, double, int>);
+  static_assert(wuzp::internal::areSame<double>);
+  static_assert(wuzp::internal::areSame<double, double>);
+  static_assert(wuzp::internal::areSame<double, double, double>);
+  static_assert(!wuzp::internal::areSame<double, double, int>);
 }
 
 // Records the values that its comma operator is applied to.

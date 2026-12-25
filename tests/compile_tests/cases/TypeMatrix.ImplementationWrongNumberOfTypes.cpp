@@ -9,7 +9,7 @@
 #include "Unit.hpp"
 
 int main() {
-  using Type = wuzp::TypeMatrixImpl<wuzp::MatrixSize<2, 2>, std::tuple<Length>>;
+  using Type = wuzp::internal::TypeMatrixImpl<wuzp::MatrixSize<2, 2>, std::tuple<Length>>;
   [[maybe_unused]] constexpr auto size = sizeof(Type);
   return 0;
 }

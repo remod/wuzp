@@ -101,9 +101,9 @@ class Jacobian
 
   //! The Jacobian whose matrix J is constructed from the arguments, e.g. its elements row by row, its quantities or a matrix of
   //! the value matrix backend, e.g. an Eigen::Matrix with wuzp_eigen (see getImplementation()). Copies and moves are left to the
-  //! implicit constructors, see CopiesOrMoves.
+  //! implicit constructors, see internal::CopiesOrMoves.
   template <typename... Args>
-    requires(!CopiesOrMoves<Jacobian, Args...>)
+    requires(!internal::CopiesOrMoves<Jacobian, Args...>)
   explicit Jacobian(Args&&... args) : quantities_{std::forward<Args>(args)...} {}
 
   //! The matrix J, whose element J_ij is the derivative of the coordinate x_i of To with respect to the coordinate q_j of From.
@@ -194,7 +194,7 @@ template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> 
           typename ToT_, typename... UnitsT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_>
 struct TransformationTraits<Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>,
                             Tensor<Indices<Up>, QuantitiesOtherT_, CoordinateSystemOtherT_, Absolute>> {
-  static_assert(FailOnInstantiation<QuantitiesOtherT_>::value,
+  static_assert(internal::FailOnInstantiation<QuantitiesOtherT_>::value,
                 "A Jacobian maps vectors, not points: the change of coordinates whose derivative it is maps the points.");
 };
 
@@ -203,7 +203,7 @@ template <int DimensionFromV_, int DimensionToV_, template <typename, int, int> 
           typename AbsoluteOtherT_>
 struct TransformationTraits<Jacobian<DimensionFromV_, DimensionToV_, ValuesT_, ValueT_, FromT_, ToT_, UnitsT_...>,
                             Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>> {
-  static_assert(FailOnInstantiation<IndicesOtherT_>::value,
+  static_assert(internal::FailOnInstantiation<IndicesOtherT_>::value,
                 "A Jacobian pushes forward vectors and tensors with two upper indices from From to To. Use pullback() for covectors and "
                 "tensors with two lower indices, which it pulls back from To to From.");
 };

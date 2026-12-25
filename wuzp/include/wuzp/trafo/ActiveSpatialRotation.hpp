@@ -95,10 +95,10 @@ class ActiveSpatialRotation : public ActiveTransformation<ActiveSpatialRotation<
   //! The rotation whose matrix is constructed from the arguments, e.g. its elements row by row, its quantities, or a matrix of the
   //! value matrix backend, e.g. an Eigen::Matrix3d with wuzp_eigen (see getImplementation()). The transpose of a rotation, e.g.
   //! its elements column by column, is a rotation too, the inverse one, so the check cannot catch it. Copies and moves are left to
-  //! the implicit constructors, see CopiesOrMoves.
+  //! the implicit constructors, see internal::CopiesOrMoves.
   //! @throws std::invalid_argument In debug builds, if the matrix is not a rotation (see isValid()).
   template <typename... Args>
-    requires(sizeof...(Args) > 0 && !CopiesOrMoves<ActiveSpatialRotation, Args...>)
+    requires(sizeof...(Args) > 0 && !internal::CopiesOrMoves<ActiveSpatialRotation, Args...>)
   explicit ActiveSpatialRotation(Args&&... args) : quantities_{std::forward<Args>(args)...} {
     internal::checkValidity(*this, "The matrix of a rotation must be orthogonal with determinant 1.");
   }

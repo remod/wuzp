@@ -76,12 +76,12 @@ class ValuesWrapper {
   }
   ~ValuesWrapper() = default;
 
-  // Copies and moves are left to the constructors above, see CopiesOrMoves.
+  // Copies and moves are left to the constructors above, see internal::CopiesOrMoves.
   //! Converts similar values of the same size, e.g. an unevaluated sum, implicitly (see internal::ConvertsImplicitlyToValues).
   template <typename T0>
-    requires(!CopiesOrMoves<ValuesWrapper, T0> && internal::ConvertsImplicitlyToValues<ThisT, std::remove_cvref_t<T0>>)
+    requires(!internal::CopiesOrMoves<ValuesWrapper, T0> && internal::ConvertsImplicitlyToValues<ThisT, std::remove_cvref_t<T0>>)
   // NOLINTNEXTLINE(google-explicit-constructor)
-  ValuesWrapper(T0&& t0) : ValuesWrapper(FromSimilar{}, std::forward<T0>(t0)) {}
+  ValuesWrapper(T0&& t0) : ValuesWrapper(internal::FromSimilar{}, std::forward<T0>(t0)) {}
   /**
    * Constructs the values from their elements, row by row, whatever the storage order of the backend, or from a matrix or an
    * expression of the implementation, i.e. anything that the implementation is constructible from, e.g. an Eigen::Vector3d for
@@ -91,10 +91,10 @@ class ValuesWrapper {
    * Blitz++ array or of a dynamic Eigen matrix, is not checked, except by the assertions of Eigen in its debug builds (#94).
    */
   template <typename T0, typename... Ts>
-    requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<ValuesWrapper, T0, Ts...> &&
+    requires(!internal::IsSpecialization<T0, internal::Tag>::value && !internal::CopiesOrMoves<ValuesWrapper, T0, Ts...> &&
              (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToValues<ThisT, std::remove_cvref_t<T0>>))
   explicit ValuesWrapper(T0&& t0, Ts&&... ts)
-      : ValuesWrapper(typename GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
+      : ValuesWrapper(typename internal::GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
   //! \cond
   //! The values of the result of a trait of the value matrix backend, e.g. of Sum<AccessImplementation<...>>::value(), only for the
   //! operations of the core, whose tag is internal: the results of the traits do not share the values of their operands (see
@@ -175,11 +175,11 @@ class ValuesWrapper {
   }
 
   //! Sets an element. Like the elements of the constructor, it is converted into the value type only if their common type is the
-  //! value type (see isConvertedToValueType), e.g. an int for double values, but not a double for int values, which could
+  //! value type (see internal::isConvertedToValueType), e.g. an int for double values, but not a double for int values, which could
   //! truncate it.
   template <typename ValueOtherT_>
   ThisT& set(int rowId, int colId, ValueOtherT_ value) {
-    static_assert(isConvertedToValueType<ValueOtherT_, ValueT>,
+    static_assert(internal::isConvertedToValueType<ValueOtherT_, ValueT>,
                   "The common type of the element and the value type is not the value type, e.g. a double element with int values.");
     Coefficient<AccessImplementation<ImplementationT>>::set(implementation_, rowId, colId, static_cast<ValueT>(value));
     return *this;
@@ -328,7 +328,7 @@ class ValuesWrapper {
  private:
   template <typename MatrixSizeOtherT_, typename ValueOtherT_, typename ImplementationOtherT_>
   // Allow other implementation types to support lazy evaluation.
-  ValuesWrapper(FromSimilar /*tag*/, const ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>& other)
+  ValuesWrapper(internal::FromSimilar /*tag*/, const ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>& other)
       : implementation_(copyImplementation(other.getImplementation())) {
     using OtherT = ValuesWrapper<MatrixSizeOtherT_, ValueOtherT_, ImplementationOtherT_>;
     static_assert(internal::RowsMatch<ThisT, OtherT>, "Number of rows do not match.");
@@ -338,22 +338,22 @@ class ValuesWrapper {
   //! Constructor for non-arithmetic types, e.g. expressions.
   template <typename T0>
     requires(!ArithmeticValue<std::remove_cvref_t<T0>>)
-  ValuesWrapper(FromImplementationArgs /*tag*/, T0&& t0) : implementation_(copyImplementation(std::forward<T0>(t0))) {}
+  ValuesWrapper(internal::FromImplementationArgs /*tag*/, T0&& t0) : implementation_(copyImplementation(std::forward<T0>(t0))) {}
   //! Constructor from the elements, row by row. They are converted into the value type, so that Initialize always gets
   //! RowsV_ * ColsV_ values of the value type, as ValueMatrixBackend requires, whatever the types of the arguments, e.g. const
   //! references or integers for floating point values. Like the scalars of operations, an element is only converted if its
-  //! common type with the value type is the value type (see isConvertedToValueType), e.g. a double element is rejected for int
+  //! common type with the value type is the value type (see internal::isConvertedToValueType), e.g. a double element is rejected for int
   //! values, which could truncate it.
   template <typename T0, typename... Ts>
-  ValuesWrapper(FromImplementationArgs /*tag*/, T0&& t0, Ts&&... ts) {
+  ValuesWrapper(internal::FromImplementationArgs /*tag*/, T0&& t0, Ts&&... ts) {
     static_assert(sizeof...(Ts) + 1 == MatrixSizeT::NumElementsV, "Number of arguments does not match size of matrix.");
-    static_assert(
-        isConvertedToValueType<std::remove_cvref_t<T0>, ValueT> && (isConvertedToValueType<std::remove_cvref_t<Ts>, ValueT> && ...),
-        "The common type of the element and the value type is not the value type, e.g. a double element with int values.");
+    static_assert(internal::isConvertedToValueType<std::remove_cvref_t<T0>, ValueT> &&
+                      (internal::isConvertedToValueType<std::remove_cvref_t<Ts>, ValueT> && ...),
+                  "The common type of the element and the value type is not the value type, e.g. a double element with int values.");
     // Only reports the static_assert above if the number does not match, not also that Initialize takes another number.
     if constexpr (sizeof...(Ts) + 1 == MatrixSizeT::NumElementsV) {
       ReserveMemory<ImplementationT_, MatrixSizeT_>::run(implementation_);
-      Initialize<ImplementationT_, HomogeneousTuple<MatrixSizeT::NumElementsV, ValueT>>::run(
+      Initialize<ImplementationT_, internal::HomogeneousTuple<MatrixSizeT::NumElementsV, ValueT>>::run(
           implementation_, static_cast<ValueT>(std::forward<T0>(t0)), static_cast<ValueT>(std::forward<Ts>(ts))...);
     }
   }
@@ -378,6 +378,8 @@ class ValuesWrapper {
   ImplementationT implementation_;
 };
 
+namespace internal {
+
 template <typename... Xs, typename... Ts>
 struct GetTag<ValuesWrapper<Xs...>, Ts...> {
  private:
@@ -388,6 +390,8 @@ struct GetTag<ValuesWrapper<Xs...>, Ts...> {
       typename IfThenElse<sizeof...(Ts) == 1, typename IfThenElse<AnyValuesWrapper<first>, FromSimilar, FromImplementationArgs>::type,
                           FromImplementationArgs>::type;
 };
+
+}  // namespace internal
 
 template <typename MatrixSizeT_, typename ValueT_, typename ImplementationT_>
 struct GetValue<ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>> {
@@ -401,10 +405,14 @@ struct Rebind<ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>, ValueOther
                              typename Rebind<AccessImplementation<ImplementationT_>, ValueOtherT_, RowsV_, ColsV_>::type>;
 };
 
+namespace internal {
+
 //! Evaluated 1x1 values of the value matrix backend of ValuesT_, with the value type ValueT_: e.g. a scalar that an operation
 //! combines with values of the type ValuesT_, which is converted into values of the same backend.
 template <typename ValuesT_, typename ValueT_>
 using ScalarValues = typename Rebind<ValuesT_, ValueT_, 1, 1>::type;
+
+}  // namespace internal
 
 template <typename MatrixSizeT_, typename ValueT_, typename ImplementationT_>
 struct Rows<ValuesWrapper<MatrixSizeT_, ValueT_, ImplementationT_>> {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "wuzp/core/helpers.hpp"
 #include "wuzp/core/internal/AbsoluteImpl.hpp"
 #include "wuzp/core/traits.hpp"
 
@@ -27,13 +28,13 @@ using Relative = internal::AbsoluteImpl<false>;
 template <bool ValueLhs_, bool ValueRhs_>
 struct Sum<internal::AbsoluteImpl<ValueLhs_>, internal::AbsoluteImpl<ValueRhs_>> {
   static_assert(!ValueLhs_ || !ValueRhs_, "Two absolute objects cannot be summed.");
-  using type = typename IfThenElse<ValueLhs_ || ValueRhs_, Absolute, Relative>::type;
+  using type = typename internal::IfThenElse<ValueLhs_ || ValueRhs_, Absolute, Relative>::type;
 };
 
 template <bool ValueLhs_, bool ValueRhs_>
 struct Difference<internal::AbsoluteImpl<ValueLhs_>, internal::AbsoluteImpl<ValueRhs_>> {
   static_assert(ValueLhs_ || !ValueRhs_, "An absolute object cannot be subtracted from a relative object.");
-  using type = typename IfThenElse<ValueLhs_, typename IfThenElse<ValueRhs_, Relative, Absolute>::type, Relative>::type;
+  using type = typename internal::IfThenElse<ValueLhs_, typename internal::IfThenElse<ValueRhs_, Relative, Absolute>::type, Relative>::type;
 };
 
 template <bool Value_>

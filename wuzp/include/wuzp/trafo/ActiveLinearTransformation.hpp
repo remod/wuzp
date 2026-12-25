@@ -70,9 +70,9 @@ class ActiveLinearTransformation
 
   //! The linear transformation whose matrix A is constructed from the arguments, e.g. its elements row by row, its quantities or
   //! a matrix of the value matrix backend, e.g. an Eigen::Matrix with wuzp_eigen (see getImplementation()). Copies and moves are
-  //! left to the implicit constructors, see CopiesOrMoves.
+  //! left to the implicit constructors, see internal::CopiesOrMoves.
   template <typename... Args>
-    requires(!CopiesOrMoves<ActiveLinearTransformation, Args...>)
+    requires(!internal::CopiesOrMoves<ActiveLinearTransformation, Args...>)
   explicit ActiveLinearTransformation(Args&&... args) : quantities_{std::forward<Args>(args)...} {}
 
   //! The matrix A, which transforms a vector v into A v.

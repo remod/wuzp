@@ -44,16 +44,17 @@ TEST(TestQuantities2, GetTag) {  // NOLINT
   using MyValue = ValueMatrix<int, 1, 1>;
   using MyUnitMatrix = TypeMatrix<4, 1, Length, Area, Volume, Mass>;
   using MyQuantityMatrix = Quantities<MyValueMatrix, MyUnitMatrix>;
-  static_assert(std::is_same_v<GetTag<MyQuantityMatrix, MyQuantityMatrix>::type, FromSimilar>);
-  static_assert(std::is_same_v<GetTag<MyQuantityMatrix, const MyQuantityMatrix&>::type, FromSimilar>);
-  static_assert(std::is_same_v<GetTag<MyQuantityMatrix, MyQuantityMatrix&&>::type, FromSimilar>);
-  static_assert(std::is_same_v<GetTag<MyQuantityMatrix, Quantity<MyValue, Length>>::type, FromSimilar>);
-  static_assert(std::is_same_v<GetTag<MyQuantityMatrix, Quantity<MyValue, Length>, Quantity<MyValue, Area>, Quantity<MyValue, Volume>,
-                                      Quantity<MyValue, Mass>>::type,
-                               FromImplementation>);
-  static_assert(std::is_same_v<GetTag<MyQuantityMatrix, MyValueMatrix>::type, FromImplementationArgs>);
-  static_assert(std::is_same_v<GetTag<MyQuantityMatrix, double>::type, FromImplementationArgs>);
-  static_assert(std::is_same_v<GetTag<MyQuantityMatrix, double, int, float, double>::type, FromImplementationArgs>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyQuantityMatrix, MyQuantityMatrix>::type, wuzp::internal::FromSimilar>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyQuantityMatrix, const MyQuantityMatrix&>::type, wuzp::internal::FromSimilar>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyQuantityMatrix, MyQuantityMatrix&&>::type, wuzp::internal::FromSimilar>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyQuantityMatrix, Quantity<MyValue, Length>>::type, wuzp::internal::FromSimilar>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyQuantityMatrix, Quantity<MyValue, Length>, Quantity<MyValue, Area>,
+                                                      Quantity<MyValue, Volume>, Quantity<MyValue, Mass>>::type,
+                               wuzp::internal::FromImplementation>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyQuantityMatrix, MyValueMatrix>::type, wuzp::internal::FromImplementationArgs>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyQuantityMatrix, double>::type, wuzp::internal::FromImplementationArgs>);
+  static_assert(
+      std::is_same_v<wuzp::internal::GetTag<MyQuantityMatrix, double, int, float, double>::type, wuzp::internal::FromImplementationArgs>);
 }
 
 TEST(TestQuantities2, EmptyConstructor) {  // NOLINT

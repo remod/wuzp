@@ -46,9 +46,9 @@ class PassiveTranslation
 
   //! The translation whose vector t is constructed from the arguments, e.g. its components, its tensor or a matrix of the value
   //! matrix backend, e.g. an Eigen::Vector3d p_AoBo_A with wuzp_eigen for From = B and To = A (see getImplementation()). Copies and
-  //! moves are left to the implicit constructors, see CopiesOrMoves.
+  //! moves are left to the implicit constructors, see internal::CopiesOrMoves.
   template <typename... Args>
-    requires(!CopiesOrMoves<PassiveTranslation, Args...>)
+    requires(!internal::CopiesOrMoves<PassiveTranslation, Args...>)
   explicit PassiveTranslation(Args&&... args) : tensor_{std::forward<Args>(args)...} {}
 
   //! The vector t from the origin of To to the origin of From, expressed in To.

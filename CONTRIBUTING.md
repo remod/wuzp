@@ -137,7 +137,7 @@ Compile tests verify this: each file in `tests/compile_tests/cases` is a small p
 A case that must fail to compile always names the expected error, as a regex (`wuzp-error`) or as a `static_assert` message (`wuzp-static-assert`).
 Expectations can depend on the configuration, e.g. `// wuzp-error(units=boost,compiler=clang|appleclang): ...`, and `// wuzp-requires: values=eigen` limits a case to some configurations.
 `// wuzp-note` expects a note in addition to the errors, e.g. the check that Clang names when a copy initialization fails; only Clang and AppleClang name the failed concept in their notes, so such a note needs `compiler=clang|appleclang`.
-`// wuzp-first-error` requires the first expected error to be the first error of the compiler, e.g. for a `static_assert` that a function with a deduced return type reports before any use of its result (see `FailOnInstantiation`).
+`// wuzp-first-error` requires the first expected error to be the first error of the compiler, e.g. for a `static_assert` that a function with a deduced return type reports before any use of its result (see `internal::FailOnInstantiation`).
 See `tests/compile_tests/CompileTest.cmake` for the details.
 Compile tests are labelled `compile`, so `ctest --preset <preset> -L compile` runs only them.
 
@@ -202,13 +202,14 @@ The reference shows the declarations that users and the authors of backends use.
 Every public declaration belongs to a topic, a group defined in `docs/api.dox`: a header adds its declarations to a topic with `//! \addtogroup <topic>` and `//! @{` before them and `//! @}` after them, and a single declaration with `\ingroup <topic>` in its comment.
 A blank line follows `//! @{`, since Doxygen merges consecutive `//!` comments, here that of the first declaration into that of the group.
 Inside such a block, `\ingroup` moves a function or an alias to its topic, e.g. `makeRelative()` in `wuzp/core/traits.hpp`, but lists a class or a concept in both topics.
-The reference hides the internal namespaces, the specializations of class templates, the helpers listed in `EXCLUDE_SYMBOLS` of the `Doxyfile`, to which a new helper outside of an `internal` namespace must be added, and the declarations between `//! \cond` and `//! \endcond`, e.g. forward declarations.
+The reference hides the internal namespaces, where every helper that is not part of the public API belongs (see [Versioning](#versioning)), the specializations of class templates, and the declarations between `//! \cond` and `//! \endcond`, e.g. forward declarations.
 In doc comments, `\design{<anchor>}` links a section of `DESIGN.md` by the anchor of its heading on GitHub, e.g. `(see "Angles are dimensionless" in \design{angles-are-dimensionless})`, and `\guide{<path>,<text>}` a page of the site, e.g. `\guide{concepts/units/,Units and quantities}`.
 
 ## Versioning
 
 *wuzp* follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-The public API consists of the headers in `wuzp/include/`, `wuzp_eigen/include/`, `wuzp_blitz/include/`, `wuzp_boost/include/` and `wuzp_mp_units/include/`, except those in `internal/` directories, and of the CMake package and targets.
+The public API consists of the headers in `wuzp/include/`, `wuzp_eigen/include/`, `wuzp_blitz/include/`, `wuzp_boost/include/` and `wuzp_mp_units/include/`, except those in `internal/` directories and the declarations in `internal` namespaces, e.g. `wuzp::internal`, and of the CMake package and targets.
+A public alias of an internal type, e.g. `TypeMatrix`, is part of it, but the name and the template parameters of that type are not.
 Breaking changes need a new major version, and are listed as such in [CHANGELOG.md](CHANGELOG.md).
 
 The oldest supported compiler and dependency versions are those of Ubuntu 22.04 (see the `min` dev container).

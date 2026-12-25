@@ -80,14 +80,16 @@ struct RequireSquareLinearMap {
  * values are invertible is only known at run time.
  */
 template <int RowsV_, int ColsV_, typename... UnitImplementationsT_>
-struct Inverse<TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<Unit<UnitImplementationsT_>...>>> {
+struct Inverse<internal::TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<Unit<UnitImplementationsT_>...>>> {
  private:
-  using UnitsT = TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<Unit<UnitImplementationsT_>...>>;
+  using UnitsT = internal::TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<Unit<UnitImplementationsT_>...>>;
 
  public:
   static_assert(internal::RequireSquareLinearMap<UnitsT>::value);
   using type = typename Transpose<typename CwiseInverse<UnitsT>::type>::type;
 };
+
+namespace internal {
 
 template <typename Matrix, typename IndexSequence>
 struct DiagonalProductImpl;
@@ -95,6 +97,8 @@ template <typename Matrix, size_t... Is>
 struct DiagonalProductImpl<Matrix, std::index_sequence<Is...>> {
   using type = typename Product<typename Element<Matrix, static_cast<int>(Is), static_cast<int>(Is)>::type...>::type;
 };
+
+}  // namespace internal
 
 /**
  * The unit of the determinant of a matrix.
@@ -104,13 +108,13 @@ struct DiagonalProductImpl<Matrix, std::index_sequence<Is...>> {
  * product of the units on the diagonal. For a matrix with a single unit u, this is u^n.
  */
 template <int RowsV_, int ColsV_, typename... UnitImplementationsT_>
-struct Determinant<TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<Unit<UnitImplementationsT_>...>>> {
+struct Determinant<internal::TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<Unit<UnitImplementationsT_>...>>> {
  private:
-  using UnitsT = TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<Unit<UnitImplementationsT_>...>>;
+  using UnitsT = internal::TypeMatrixImpl<MatrixSize<RowsV_, ColsV_>, std::tuple<Unit<UnitImplementationsT_>...>>;
 
  public:
   static_assert(internal::RequireSquareLinearMap<UnitsT>::value);
-  using type = typename DiagonalProductImpl<UnitsT, std::make_index_sequence<std::size_t{RowsV_}>>::type;
+  using type = typename internal::DiagonalProductImpl<UnitsT, std::make_index_sequence<std::size_t{RowsV_}>>::type;
 };
 
 //! @}

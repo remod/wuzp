@@ -39,7 +39,7 @@ concept ConvertibleInto = requires(const QuantityT_& quantity) { quantity.numeri
  * and TargetT_ must have floating point values, like the conversions of the core (see fromUnit()), and the conversion is computed in
  * their common type, e.g. in double for a quantity of float and double values: a quantity whose value would narrow into the value
  * type of TargetT_, e.g. a quantity of double values into float values, is rejected, like by the constructors (see
- * wuzp::isConvertedToValueType). A vector is built with fromUnit(), or from its converted quantities.
+ * wuzp::internal::isConvertedToValueType). A vector is built with fromUnit(), or from its converted quantities.
  *
  * A quantity of mp-units is a difference, e.g. a temperature difference of 20 degrees Celsius is one of 20 K, so a quantity in a unit with
  * an offset, e.g. the degree Celsius, converts as a difference. An absolute value in such a unit, e.g. a temperature of 20 degrees Celsius,

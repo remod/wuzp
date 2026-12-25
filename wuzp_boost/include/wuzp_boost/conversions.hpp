@@ -71,9 +71,9 @@ using UnitOf = wuzp::Unit<boost::units::unit<typename WithoutPlaneAngle<typename
  * between them. The quantity and TargetT_ must have floating point values, like the conversions of the core (see fromUnit()):
  * Boost.Units would truncate integers. The conversion is computed in their common type, e.g. in double for a quantity of float
  * and double values: a quantity whose value would narrow into the value type of TargetT_, e.g. a quantity of double values
- * into float values, is rejected, like by the constructors (see wuzp::isConvertedToValueType). Boost.Units converts degrees with 2 pi
- * rounded to 6.28318530718 (boost/units/base_units/angle/degree.hpp), which is accurate to a relative 1e-13, while wuzp::scales::degree
- * uses pi in the precision of the value type. A vector is built with fromUnit(), or from its converted quantities.
+ * into float values, is rejected, like by the constructors (see wuzp::internal::isConvertedToValueType). Boost.Units converts degrees with
+ * 2 pi rounded to 6.28318530718 (boost/units/base_units/angle/degree.hpp), which is accurate to a relative 1e-13, while
+ * wuzp::scales::degree uses pi in the precision of the value type. A vector is built with fromUnit(), or from its converted quantities.
  *
  * A quantity of Boost.Units is a difference, e.g. a temperature difference of 20 degrees Celsius is one of 20 K, so a quantity in
  * a unit with an offset, e.g. the degree Celsius, converts as a difference. An absolute value in such a unit, e.g. a temperature

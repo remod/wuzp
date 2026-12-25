@@ -66,22 +66,22 @@ class Quantities {
 
   Quantities() = default;
 
-  // Copies and moves are left to the implicit constructors, see CopiesOrMoves.
+  // Copies and moves are left to the implicit constructors, see internal::CopiesOrMoves.
   //! Converts similar quantities with the same units, e.g. an unevaluated sum, implicitly (see
   //! internal::ConvertsImplicitlyToQuantities).
   template <typename T0>
-    requires(!CopiesOrMoves<Quantities, T0> && internal::ConvertsImplicitlyToQuantities<ThisT, std::remove_cvref_t<T0>>)
+    requires(!internal::CopiesOrMoves<Quantities, T0> && internal::ConvertsImplicitlyToQuantities<ThisT, std::remove_cvref_t<T0>>)
   // NOLINTNEXTLINE(google-explicit-constructor)
-  Quantities(T0&& t0) : Quantities(FromSimilar{}, std::forward<T0>(t0)) {}
+  Quantities(T0&& t0) : Quantities(internal::FromSimilar{}, std::forward<T0>(t0)) {}
   //! Constructs the quantities from their values, from single quantities, or from what the values are constructed from, e.g.
   //! their elements, row by row, or a matrix of the value matrix backend, e.g. an Eigen::Vector3d for 3x1 quantities of
   //! wuzp_eigen (see getImplementation()), and converts quantities with other units explicitly, which fails with "Units do not
   //! match.".
   template <typename T0, typename... Ts>
-    requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<Quantities, T0, Ts...> &&
+    requires(!internal::IsSpecialization<T0, internal::Tag>::value && !internal::CopiesOrMoves<Quantities, T0, Ts...> &&
              (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToQuantities<ThisT, std::remove_cvref_t<T0>>))
   explicit Quantities(T0&& t0, Ts&&... ts)
-      : Quantities(typename GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
+      : Quantities(typename internal::GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
 
   static ThisT zero() { return ThisT(ValuesT::zero()); }
   static ThisT random() { return ThisT(ValuesT::random()); }
@@ -141,7 +141,7 @@ class Quantities {
 
   template <typename ValueT_, typename UnitT_>
   void set(const int rowId, const int colId, const Quantity<ValueT_, UnitT_>& quantity) {
-    static_assert(IsHomogeneous<ThisT>::value, "Quantities are not homogeneous.");
+    static_assert(internal::IsHomogeneous<ThisT>::value, "Quantities are not homogeneous.");
     static_assert(std::is_same<typename Element<UnitsT, 0, 0>::type, UnitT_>::value, "Units do not match.");
     values_.set(rowId, colId, quantity.getValue());
   }
@@ -168,7 +168,7 @@ class Quantities {
   }
 
   //! Sets the value of a quantity. Like ValuesWrapper::set(), it converts the value into the value type only if their common type
-  //! is the value type (see isConvertedToValueType), e.g. not a double for int values, which could truncate it.
+  //! is the value type (see internal::isConvertedToValueType), e.g. not a double for int values, which could truncate it.
   template <typename ValueOtherT_>
   void setValue(ValueOtherT_ value)
     requires(Dimension<ThisT>::value == 0)
@@ -240,7 +240,7 @@ class Quantities {
   }
 
   //! The matrix inverse of a square matrix, whose units must describe a linear map, M_ij = a_i / b_j: the units of the inverse are
-  //! (M^-1)_ij = b_i / a_j (see Inverse<TypeMatrixImpl<...>> in Units.hpp).
+  //! (M^-1)_ij = b_i / a_j (see Inverse<internal::TypeMatrixImpl<...>> in Units.hpp).
   auto inverse() const { return typename Evaluate<typename Inverse<ThisT>::type>::type{values_.inverse()}; }
 
   /**
@@ -273,7 +273,7 @@ class Quantities {
   auto squaredNorm() const { return typename Power<typename GetType<ThisT>::type, Integer<2>>::type{values_.squaredNorm()}; }
 
   //! Get the determinant of a square matrix, including a 1x1 matrix, whose units must describe a linear map. Its unit is the
-  //! product of the units on the diagonal, e.g. u^n for a matrix with a single unit u (see Determinant<TypeMatrixImpl<...>>).
+  //! product of the units on the diagonal, e.g. u^n for a matrix with a single unit u (see Determinant<internal::TypeMatrixImpl<...>>).
   auto determinant() const
     requires(Dimension<ThisT>::value != 1)
   {
@@ -286,7 +286,7 @@ class Quantities {
  private:
   template <typename ValuesOtherT_, typename UnitsOtherT_>
   // Allow other values types to support lazy evaluation.
-  Quantities(FromSimilar /*tag*/, const Quantities<ValuesOtherT_, UnitsOtherT_>& other) : values_(other.getValues()) {
+  Quantities(internal::FromSimilar /*tag*/, const Quantities<ValuesOtherT_, UnitsOtherT_>& other) : values_(other.getValues()) {
     static_assert(internal::UnitsMatch<ThisT, Quantities<ValuesOtherT_, UnitsOtherT_>>, "Units do not match.");
   }
 
@@ -296,16 +296,18 @@ class Quantities {
    * @param quantities Quantities.
    */
   template <typename... QuantityValueT_, typename... QuantityUnitsT_>
-  explicit Quantities(FromImplementation /*tag*/, const Quantity<QuantityValueT_, QuantityUnitsT_>&... quantities)
-      : Quantities(FromImplementationArgs(), quantities.getValue()...) {
+  explicit Quantities(internal::FromImplementation /*tag*/, const Quantity<QuantityValueT_, QuantityUnitsT_>&... quantities)
+      : Quantities(internal::FromImplementationArgs(), quantities.getValue()...) {
     static_assert(std::is_same<std::tuple<QuantityUnitsT_...>, typename GetTypes<UnitsT>::type>::value, "Units do not match.");
   }
 
   template <typename... Ts>
-  explicit Quantities(FromImplementationArgs /*tag*/, Ts&&... ts) : values_(std::forward<Ts>(ts)...) {}
+  explicit Quantities(internal::FromImplementationArgs /*tag*/, Ts&&... ts) : values_(std::forward<Ts>(ts)...) {}
 
   ValuesT values_;
 };
+
+namespace internal {
 
 template <typename ValuesT_, typename UnitsT_, typename... Ts>
 struct GetTag<Quantities<ValuesT_, UnitsT_>, Ts...> {
@@ -331,10 +333,12 @@ struct IsHomogeneous<Quantities<ValuesT_, UnitsT_>> {
   static constexpr bool value = IsHomogeneous<UnitsT_>::value;
 };
 
+}  // namespace internal
+
 template <typename ValuesT_, typename UnitsT_>
 struct GetType<Quantities<ValuesT_, UnitsT_>> {
-  static_assert(IsHomogeneous<Quantities<ValuesT_, UnitsT_>>::value, "Quantities are not homogeneous.");
-  using type = Quantity<ScalarValues<ValuesT_, typename ValuesT_::ValueT>, typename GetType<UnitsT_>::type>;
+  static_assert(internal::IsHomogeneous<Quantities<ValuesT_, UnitsT_>>::value, "Quantities are not homogeneous.");
+  using type = Quantity<internal::ScalarValues<ValuesT_, typename ValuesT_::ValueT>, typename GetType<UnitsT_>::type>;
 };
 
 template <typename ValuesT_, typename UnitsT_>
@@ -416,7 +420,8 @@ struct Transpose<Quantities<ValuesT_, UnitsT_>> {
 
 template <typename ValuesT_, typename UnitsT_, int ElementRowIdV_, int ElementColIdV_>
 struct Element<Quantities<ValuesT_, UnitsT_>, ElementRowIdV_, ElementColIdV_> {
-  using type = Quantity<ScalarValues<ValuesT_, typename ValuesT_::ValueT>, typename Element<UnitsT_, ElementRowIdV_, ElementColIdV_>::type>;
+  using type = Quantity<internal::ScalarValues<ValuesT_, typename ValuesT_::ValueT>,
+                        typename Element<UnitsT_, ElementRowIdV_, ElementColIdV_>::type>;
 };
 
 template <typename ValuesT_, typename UnitsT_>
@@ -433,7 +438,7 @@ struct CwiseInverse<Quantities<ValuesT_, UnitsT_>> {
 
 template <typename ValuesT_, typename UnitsT_>
 struct Determinant<Quantities<ValuesT_, UnitsT_>> {
-  using type = Quantity<ScalarValues<ValuesT_, typename ValuesT_::ValueT>, typename Determinant<UnitsT_>::type>;
+  using type = Quantity<internal::ScalarValues<ValuesT_, typename ValuesT_::ValueT>, typename Determinant<UnitsT_>::type>;
 };
 
 template <typename ValuesT_, typename UnitsT_, int BlockRowIdV_, int BlockColIdV_, int BlockRowsV_, int BlockColsV_>

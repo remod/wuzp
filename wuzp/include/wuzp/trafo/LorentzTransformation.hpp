@@ -72,10 +72,10 @@ class LorentzTransformation
 
   //! The Lorentz transformation whose matrix is constructed from the arguments, e.g. its elements row by row, its quantities, or
   //! a matrix of the value matrix backend, e.g. an Eigen::Matrix4d with wuzp_eigen (see getImplementation()). Copies and moves are
-  //! left to the implicit constructors, see CopiesOrMoves.
+  //! left to the implicit constructors, see internal::CopiesOrMoves.
   //! @throws std::invalid_argument In debug builds, if the matrix does not preserve the Minkowski metric (see isValid()).
   template <typename... Args>
-    requires(sizeof...(Args) > 0 && !CopiesOrMoves<LorentzTransformation, Args...>)
+    requires(sizeof...(Args) > 0 && !internal::CopiesOrMoves<LorentzTransformation, Args...>)
   explicit LorentzTransformation(Args&&... args) : quantities_{std::forward<Args>(args)...} {
     internal::checkValidity(*this, "The matrix of a Lorentz transformation must preserve the Minkowski metric: Lambda^T eta Lambda = eta.");
   }

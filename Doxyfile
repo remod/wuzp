@@ -24,20 +24,13 @@ FILE_PATTERNS          = *.hpp
 RECURSIVE              = YES
 EXCLUDE_PATTERNS       = */internal/*
 # The reference shows what users and the authors of backends use (see "Documentation" in CONTRIBUTING.md). EXCLUDE_SYMBOLS hides
-# the internal namespaces, the specializations of class templates ("*< *"), e.g. the specializations of the traits for the types
-# of the core and of the backends, such as Sum<Quantities<...>, Quantities<...>>, whose rules the primary templates, the class
-# templates and DESIGN.md describe, and the helpers of the core outside of the internal namespaces, e.g. TypeMatrixImpl, which
-# users and backends only name through TypeMatrix, TypeVector and TypeScalar: a new helper outside of an internal namespace must
-# be added to the list.
+# the internal namespaces, which hold the helpers of the core, e.g. TypeMatrixImpl, which users and backends only name through
+# TypeMatrix, TypeVector and TypeScalar, and the specializations of class templates ("*< *"), e.g. the specializations of the
+# traits for the types of the core and of the backends, such as Sum<Quantities<...>, Quantities<...>>, whose rules the primary
+# templates, the class templates and DESIGN.md describe. It also hides the macros that define some traits: \cond would hide their
+# definitions from the preprocessor too, which could not expand them (see EXPAND_AS_DEFINED).
 EXCLUDE_SYMBOLS        = internal *::internal *::internal::* "*< *" \
-                         FailOnInstantiation HomogeneousTuple Cat ExtractAndApply SelectIf IfThenElse Specializable \
-                         CopiesOrMoves IsSpecialization GetSubsetImpl GetSubset areSame isConvertedToValueType IsHomogeneous \
-                         Tag GetTag FromSimilarLabel FromSimilar FromImplementationLabel FromImplementation \
-                         FromImplementationArgsLabel FromImplementationArgs WUZP_DEFINE_RECURSIVE_TRAIT \
-                         WUZP_DEFINE_RECURSIVE_TRAIT_IMPL ToRowsImpl ToRows ToColsImpl ToCols AddTwoTuplesImpl AddTwoTuples \
-                         SubtractTwoTuplesImpl SubtractTwoTuples MultiplyTwoTuplesImpl MultiplyTwoTuples ContractTwoTuplesImpl \
-                         ContractTwoTuples ContractTuples CreateTypeMatrix BlockImpl CreateHomogeneousTupleImpl \
-                         CreateHomogeneousTuple DiagonalTypeMatrixImpl DiagonalProductImpl ScalarValues TypeMatrixImpl
+                         WUZP_DEFINE_RECURSIVE_TRAIT WUZP_DEFINE_RECURSIVE_TRAIT_IMPL
 # Removes the hidden classes from the lists of their namespaces, which otherwise show them without links, e.g. about 350 in the
 # namespace wuzp. The manual says that it has no effect with EXTRACT_ALL, which only holds for the classes without a comment,
 # which EXTRACT_ALL documents (Doxygen 1.18).

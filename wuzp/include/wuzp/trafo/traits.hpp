@@ -20,7 +20,7 @@ namespace wuzp {
  */
 template <typename TransformationT_, typename Object>
 struct TransformationTraits {
-  static_assert(AnyTransformation<Object> || FailOnInstantiation<TransformationTraits<TransformationT_, Object>>::value,
+  static_assert(AnyTransformation<Object> || internal::FailOnInstantiation<TransformationTraits<TransformationT_, Object>>::value,
                 "'TransformationTraits' trait not specialized.");
   static_assert(!AnyTransformation<Object>,
                 "This transformation does not transform this transformation. Compose transformations with operator*.");
@@ -40,7 +40,7 @@ struct TransformationTraits {
  */
 template <typename LhsT_, typename RhsT_>
 struct CompositionTraits {
-  static_assert(FailOnInstantiation<CompositionTraits<LhsT_, RhsT_>>::value, "These transformations cannot be composed.");
+  static_assert(internal::FailOnInstantiation<CompositionTraits<LhsT_, RhsT_>>::value, "These transformations cannot be composed.");
 };
 
 /**

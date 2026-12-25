@@ -42,9 +42,9 @@ class ActiveTranslation : public ActiveTransformation<ActiveTranslation<Dimensio
 
   //! The translation whose vector t is constructed from the arguments, e.g. its components, its tensor or a matrix of the value
   //! matrix backend, e.g. an Eigen::Vector3d with wuzp_eigen (see getImplementation()). Copies and moves are left to the implicit
-  //! constructors, see CopiesOrMoves.
+  //! constructors, see internal::CopiesOrMoves.
   template <typename... Args>
-    requires(!CopiesOrMoves<ActiveTranslation, Args...>)
+    requires(!internal::CopiesOrMoves<ActiveTranslation, Args...>)
   explicit ActiveTranslation(Args&&... args) : tensor_{std::forward<Args>(args)...} {}
 
   const TensorT& getTensor() const { return tensor_; }

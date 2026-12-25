@@ -246,8 +246,8 @@
  *
  * A value matrix backend adapts a linear algebra library by specializing the traits for wuzp::AccessImplementation of its
  * matrices, those that wuzp::ValueMatrixBackend and wuzp::InvertibleValueMatrixBackend check, and provides the alias template
- * ValueMatrix of the wuzp::ValuesWrapper of its matrices. A units backend specializes the arithmetic traits wuzp::Product,
- * wuzp::Division, wuzp::Power, wuzp::Inverse and wuzp::Identity for its units, and wuzp::AccessUnits with the units that
+ * ValueMatrix of the wuzp::ValuesWrapper of its matrices. A units backend specializes the arithmetic traits \ref wuzp::Product,
+ * \ref wuzp::Division, wuzp::Power, wuzp::Inverse and wuzp::Identity for its units, and wuzp::AccessUnits with the units that
  * wuzp::UnitSystem checks. The core specializes the traits for its own types, so that generic code can use them too, e.g.
  * `GetCoordinateSystem<T>::type` or `Rows<T>::value`. See \guide{backends/#writing-a-backend,Writing a backend} in the user
  * guide, and "The backend interface" in \design{the-backend-interface}.

@@ -144,22 +144,23 @@ class Tensor {
 
   Tensor() = default;
 
-  // Copies and moves are left to the implicit constructors, see CopiesOrMoves.
+  // Copies and moves are left to the implicit constructors, see internal::CopiesOrMoves.
   //! Converts similar tensors that pass the checks of the conversion, e.g. an unevaluated sum, implicitly (see
   //! internal::ConvertsImplicitlyToTensor).
   template <typename T0>
-    requires(!CopiesOrMoves<Tensor, T0> && internal::ConvertsImplicitlyToTensor<ThisT, std::remove_cvref_t<T0>>)
+    requires(!internal::CopiesOrMoves<Tensor, T0> && internal::ConvertsImplicitlyToTensor<ThisT, std::remove_cvref_t<T0>>)
   // NOLINTNEXTLINE(google-explicit-constructor)
-  Tensor(T0&& t0) : Tensor(FromSimilar{}, std::forward<T0>(t0)) {}
+  Tensor(T0&& t0) : Tensor(internal::FromSimilar{}, std::forward<T0>(t0)) {}
   //! Constructs the tensor from its quantities, its values, or what they are constructed from, e.g. its components, row by row,
   //! or a matrix of the value matrix backend, e.g. an Eigen::Vector3d for a three-dimensional vector of wuzp_eigen (see
   //! getImplementation()): explicitly, since it adds the units and the coordinate system. It converts the tensors that fail a
   //! check of the conversion explicitly, which fails with the static_assert of the failed check, e.g. "Coordinate systems do not
   //! match.".
   template <typename T0, typename... Ts>
-    requires(!IsSpecialization<T0, Tag>::value && !CopiesOrMoves<Tensor, T0, Ts...> &&
+    requires(!internal::IsSpecialization<T0, internal::Tag>::value && !internal::CopiesOrMoves<Tensor, T0, Ts...> &&
              (sizeof...(Ts) != 0 || !internal::ConvertsImplicitlyToTensor<ThisT, std::remove_cvref_t<T0>>))
-  explicit Tensor(T0&& t0, Ts&&... ts) : Tensor(typename GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
+  explicit Tensor(T0&& t0, Ts&&... ts)
+      : Tensor(typename internal::GetTag<ThisT, T0, Ts...>::type{}, std::forward<T0>(t0), std::forward<Ts>(ts)...) {}
 
   static ThisT zero() { return ThisT(QuantitiesT::zero()); }
   static ThisT random() { return ThisT(QuantitiesT::random()); }
@@ -343,7 +344,7 @@ class Tensor {
    * The matrix inverse of a tensor of rank 0 or 2, like Eigen's MatrixBase::inverse(): e.g. the inverse of a linear map T^i_j is
    * a linear map, and the inverse of a metric g_ij, or of a mass matrix M_ij, has two upper indices, g^ij (see
    * Inverse<Indices<...>>). The units of the components must describe a linear map, M_ij = a_i / b_j, and those of the inverse
-   * are (M^-1)_ij = b_i / a_j (see Inverse<TypeMatrixImpl<...>> in Units.hpp). Vectors, covectors and points have no inverse.
+   * are (M^-1)_ij = b_i / a_j (see Inverse<internal::TypeMatrixImpl<...>> in Units.hpp). Vectors, covectors and points have no inverse.
    */
   auto inverse() const { return typename Evaluate<typename Inverse<ThisT>::type>::type{quantities_.inverse()}; }
 
@@ -384,8 +385,8 @@ class Tensor {
   //! exists for every tensor, so that vectors, covectors and batches are rejected with a clear message.
   auto determinant() const { return typename Determinant<ThisT>::type{quantities_.determinant()}; }
 
-  //! Not implemented. The return type is deduced, so that the message is the first error (see FailOnInstantiation).
-  auto hyperdeterminant() const { static_assert(FailOnInstantiation<ThisT>::value, "Not implemented"); }
+  //! Not implemented. The return type is deduced, so that the message is the first error (see internal::FailOnInstantiation).
+  auto hyperdeterminant() const { static_assert(internal::FailOnInstantiation<ThisT>::value, "Not implemented"); }
 
   auto evaluate() const& { return typename Evaluate<ThisT>::type{quantities_.evaluate()}; }
   auto evaluate() && { return typename Evaluate<ThisT>::type{std::move(quantities_).evaluate()}; }
@@ -393,7 +394,7 @@ class Tensor {
  private:
   template <typename IndicesOtherT_, typename QuantitiesOtherT_, typename CoordinateSystemOtherT_, typename AbsoluteOtherT_>
   // Allow other tensor types to support lazy evaluation.
-  Tensor(FromSimilar /*tag*/, const Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>& other)
+  Tensor(internal::FromSimilar /*tag*/, const Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>& other)
       : quantities_(other.getQuantities()) {
     // The converting constructor of the quantities checks the units.
     using OtherT = Tensor<IndicesOtherT_, QuantitiesOtherT_, CoordinateSystemOtherT_, AbsoluteOtherT_>;
@@ -404,16 +405,20 @@ class Tensor {
   }
 
   template <typename... Ts>
-  explicit Tensor(FromImplementationArgs /*tag*/, Ts&&... ts) : quantities_{std::forward<Ts>(ts)...} {}
+  explicit Tensor(internal::FromImplementationArgs /*tag*/, Ts&&... ts) : quantities_{std::forward<Ts>(ts)...} {}
 
   QuantitiesT quantities_;
 };
+
+namespace internal {
 
 template <typename IndicesT_, typename QuantitiesT_, typename CoordinateSystemT_, typename AbsoluteT_, typename... Ts>
 struct GetTag<Tensor<IndicesT_, QuantitiesT_, CoordinateSystemT_, AbsoluteT_>, Ts...> {
   using first = std::decay_t<std::tuple_element_t<0, std::tuple<Ts...>>>;
   using type = typename IfThenElse<sizeof...(Ts) == 1 && AnyTensor<first>, FromSimilar, FromImplementationArgs>::type;
 };
+
+}  // namespace internal
 
 template <typename IndicesT_, typename QuantitiesT_, typename CoordinateSystemT_, typename AbsoluteT_>
 struct Dimension<Tensor<IndicesT_, QuantitiesT_, CoordinateSystemT_, AbsoluteT_>> {
@@ -845,9 +850,9 @@ auto vectorOfSkewSymmetricMatrix(const Tensor<IndicesT_, QuantitiesT_, Coordinat
                 "lower index.");
   using ValueT = typename QuantitiesT_::ValueT;
   const auto [first, second, third] = internal::vectorOfSkewSymmetricPart(matrix.getQuantities());
-  using UnitsT = TypeMatrixImpl<MatrixSize<3, 1>, std::tuple<typename GetType<typename decltype(first)::UnitsT>::type,
-                                                             typename GetType<typename decltype(second)::UnitsT>::type,
-                                                             typename GetType<typename decltype(third)::UnitsT>::type>>;
+  using UnitsT = internal::TypeMatrixImpl<MatrixSize<3, 1>, std::tuple<typename GetType<typename decltype(first)::UnitsT>::type,
+                                                                       typename GetType<typename decltype(second)::UnitsT>::type,
+                                                                       typename GetType<typename decltype(third)::UnitsT>::type>>;
   using VectorT = Tensor<Indices<Up>, Quantities<typename Rebind<typename QuantitiesT_::ValuesT, ValueT, 3, 1>::type, UnitsT>,
                          CoordinateSystemT_, Relative>;
   // The checks of the cross product, e.g. a Euclidean coordinate system.

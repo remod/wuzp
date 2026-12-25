@@ -77,9 +77,9 @@ class PassiveLinearTransformation
 
   //! The linear transformation whose matrix A is constructed from the arguments, e.g. its elements row by row, its quantities or
   //! a matrix of the value matrix backend, e.g. an Eigen::Matrix with wuzp_eigen (see getImplementation()). Copies and moves are
-  //! left to the implicit constructors, see CopiesOrMoves.
+  //! left to the implicit constructors, see internal::CopiesOrMoves.
   template <typename... Args>
-    requires(!CopiesOrMoves<PassiveLinearTransformation, Args...>)
+    requires(!internal::CopiesOrMoves<PassiveLinearTransformation, Args...>)
   explicit PassiveLinearTransformation(Args&&... args) : quantities_{std::forward<Args>(args)...} {}
 
   //! The matrix A, which transforms the components v of a vector in From into its components A v in To. It maps one coordinate

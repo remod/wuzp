@@ -221,7 +221,7 @@ struct Inverse<Indices<>> {
 };
 template <typename VarianceT_>
 struct Inverse<Indices<VarianceT_>> {
-  static_assert(FailOnInstantiation<VarianceT_>::value,
+  static_assert(internal::FailOnInstantiation<VarianceT_>::value,
                 "A vector or a covector has no inverse. Use cwiseInverse() for the reciprocals of its components.");
   using type = Indices<VarianceT_>;
 };
@@ -244,7 +244,7 @@ struct Determinant<Indices<>> {
 };
 template <typename VarianceT_>
 struct Determinant<Indices<VarianceT_>> {
-  static_assert(FailOnInstantiation<VarianceT_>::value, "A vector or a covector has no determinant.");
+  static_assert(internal::FailOnInstantiation<VarianceT_>::value, "A vector or a covector has no determinant.");
   using type = Indices<>;
 };
 template <typename Variance0T_, typename Variance1T_>

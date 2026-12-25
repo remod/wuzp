@@ -8,7 +8,7 @@
 #include "Unit.hpp"
 
 int main() {
-  using Type = wuzp::AddTwoTuples<std::tuple<Length>, std::tuple<Length, Length>>::type;
+  using Type = wuzp::internal::AddTwoTuples<std::tuple<Length>, std::tuple<Length, Length>>::type;
   [[maybe_unused]] constexpr auto size = sizeof(Type);
   return 0;
 }

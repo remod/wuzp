@@ -202,15 +202,16 @@ TEST(TestTensor2, GetTag) {  // NOLINT
   using MyUnitMatrix = TypeMatrix<3, 1, Length, Area, Volume>;
   using MyQuantityMatrix = Quantities<MyValueMatrix, MyUnitMatrix>;
   using MyTensor = Tensor<Indices<Up>, MyQuantityMatrix, CoordinateSystemA, Relative>;
-  static_assert(std::is_same_v<GetTag<MyTensor, MyTensor>::type, FromSimilar>);
-  static_assert(std::is_same_v<GetTag<MyTensor, const MyTensor&>::type, FromSimilar>);
-  static_assert(std::is_same_v<GetTag<MyTensor, MyTensor&&>::type, FromSimilar>);
-  static_assert(std::is_same_v<GetTag<MyTensor, MyQuantityMatrix>::type, FromImplementationArgs>);
-  static_assert(std::is_same_v<GetTag<MyTensor, QuantityD<Length>>::type, FromImplementationArgs>);
-  static_assert(std::is_same_v<GetTag<MyTensor, QuantityD<Length>, QuantityD<Length>>::type, FromImplementationArgs>);
-  static_assert(std::is_same_v<GetTag<MyTensor, MyValueMatrix>::type, FromImplementationArgs>);
-  static_assert(std::is_same_v<GetTag<MyTensor, double>::type, FromImplementationArgs>);
-  static_assert(std::is_same_v<GetTag<MyTensor, double, int>::type, FromImplementationArgs>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyTensor, MyTensor>::type, wuzp::internal::FromSimilar>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyTensor, const MyTensor&>::type, wuzp::internal::FromSimilar>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyTensor, MyTensor&&>::type, wuzp::internal::FromSimilar>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyTensor, MyQuantityMatrix>::type, wuzp::internal::FromImplementationArgs>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyTensor, QuantityD<Length>>::type, wuzp::internal::FromImplementationArgs>);
+  static_assert(
+      std::is_same_v<wuzp::internal::GetTag<MyTensor, QuantityD<Length>, QuantityD<Length>>::type, wuzp::internal::FromImplementationArgs>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyTensor, MyValueMatrix>::type, wuzp::internal::FromImplementationArgs>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyTensor, double>::type, wuzp::internal::FromImplementationArgs>);
+  static_assert(std::is_same_v<wuzp::internal::GetTag<MyTensor, double, int>::type, wuzp::internal::FromImplementationArgs>);
 }
 
 TEST(TestTensor2, EmptyConstructor) {  // NOLINT

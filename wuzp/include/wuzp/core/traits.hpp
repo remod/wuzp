@@ -12,24 +12,26 @@ namespace wuzp {
 
 // Some operations (sums, differences, products, divisions) require the corresponding trait to be defined for an arbitrary number of
 // arguments.
-#define WUZP_DEFINE_RECURSIVE_TRAIT_IMPL(Name, NameStr)                                                             \
-  template <typename... Ts>                                                                                         \
-  struct Name;                                                                                                      \
-  template <typename T0>                                                                                            \
-  struct Name<T0> {                                                                                                 \
-    using type = T0;                                                                                                \
-  };                                                                                                                \
-  template <typename T0, typename T1>                                                                               \
-  struct Name<T0, T1> {                                                                                             \
-    /* NOLINTNEXTLINE(bugprone-macro-parentheses) */                                                                \
-    static_assert(FailOnInstantiation<Name<T0, T1>>::value, "'" NameStr "' trait not specialized for given type."); \
-  };                                                                                                                \
-  template <typename T0, typename T1, typename T2, typename... Ts>                                                  \
-  struct Name<T0, T1, T2, Ts...> {                                                                                  \
-    /* NOLINTNEXTLINE(bugprone-macro-parentheses) */                                                                \
-    using type = typename Name<typename Name<T0, T1>::type, T2, Ts...>::type;                                       \
+#define WUZP_DEFINE_RECURSIVE_TRAIT_IMPL(Name, NameStr)                                                                       \
+  template <typename... Ts>                                                                                                   \
+  struct Name;                                                                                                                \
+  template <typename T0>                                                                                                      \
+  struct Name<T0> {                                                                                                           \
+    using type = T0;                                                                                                          \
+  };                                                                                                                          \
+  template <typename T0, typename T1>                                                                                         \
+  struct Name<T0, T1> {                                                                                                       \
+    /* NOLINTNEXTLINE(bugprone-macro-parentheses) */                                                                          \
+    static_assert(internal::FailOnInstantiation<Name<T0, T1>>::value, "'" NameStr "' trait not specialized for given type."); \
+  };                                                                                                                          \
+  template <typename T0, typename T1, typename T2, typename... Ts>                                                            \
+  struct Name<T0, T1, T2, Ts...> {                                                                                            \
+    /* NOLINTNEXTLINE(bugprone-macro-parentheses) */                                                                          \
+    using type = typename Name<typename Name<T0, T1>::type, T2, Ts...>::type;                                                 \
   };
 #define WUZP_DEFINE_RECURSIVE_TRAIT(Name) WUZP_DEFINE_RECURSIVE_TRAIT_IMPL(Name, #Name)
+
+namespace internal {
 
 template <typename Label>
 struct Tag {};
@@ -42,8 +44,6 @@ struct FromImplementationLabel {};
 using FromImplementation = Tag<FromImplementationLabel>;
 struct FromImplementationArgsLabel {};
 using FromImplementationArgs = Tag<FromImplementationArgsLabel>;
-
-namespace internal {
 
 //! The tag of the values of the result of a trait of a value matrix backend, e.g. of Sum<AccessImplementation<...>>::value(),
 //! which the operations of the core move into their results: the results of the traits do not share the values of their operands
@@ -58,32 +58,32 @@ using FromResult = Tag<FromResultLabel>;
 //! The types of a type matrix, row by row, as a std::tuple in `type`.
 template <typename T>
 struct GetTypes {
-  static_assert(FailOnInstantiation<GetTypes<T>>::value, "'GetTypes' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<GetTypes<T>>::value, "'GetTypes' trait not specialized for given type.");
 };
 
 //! The single type of a homogeneous matrix, in `type`: e.g. the type of a type matrix whose elements have the same type, or the
 //! quantity of quantities whose elements have the same unit.
 template <typename T>
 struct GetType {
-  static_assert(FailOnInstantiation<GetType<T>>::value, "'GetType' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<GetType<T>>::value, "'GetType' trait not specialized for given type.");
 };
 
 //! The value type of values, in `type`, e.g. double for wuzp_eigen::ValueMatrixD<3, 1>.
 template <typename T>
 struct GetValue {
-  static_assert(FailOnInstantiation<GetValue<T>>::value, "'GetValue' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<GetValue<T>>::value, "'GetValue' trait not specialized for given type.");
 };
 
 //! The number of rows of a matrix, e.g. of values, of units, of quantities or of the components of a tensor, in `value`.
 template <typename T>
 struct Rows {
-  static_assert(FailOnInstantiation<Rows<T>>::value, "'Rows' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Rows<T>>::value, "'Rows' trait not specialized for given type.");
 };
 
 //! The number of columns of a matrix, like Rows, in `value`.
 template <typename T>
 struct Cols {
-  static_assert(FailOnInstantiation<Cols<T>>::value, "'Cols' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Cols<T>>::value, "'Cols' trait not specialized for given type.");
 };
 
 //! The number of the sizes of a matrix that are larger than 1, in `value`: 0 for a scalar, 1 for a vector or a covector, and 2
@@ -97,7 +97,7 @@ struct Dimension {
 //! `approxEqual(lhs, rhs, precision)` whether they are equal up to the relative precision (see ValuesWrapper::isApprox()).
 template <typename Lhs, typename Rhs>
 struct Comparison {
-  static_assert(FailOnInstantiation<Comparison<Lhs, Rhs>>::value, "'Comparison' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Comparison<Lhs, Rhs>>::value, "'Comparison' trait not specialized for given type.");
 };
 
 //! The sum is performed elementwise.
@@ -128,7 +128,7 @@ auto difference(const Lhs& lhs, const Rhs& rhs);
 //! The negation is performed elementwise.
 template <typename Rhs>
 struct Negation {
-  static_assert(FailOnInstantiation<Negation<Rhs>>::value, "'Negation' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Negation<Rhs>>::value, "'Negation' trait not specialized for given type.");
 };
 //! \cond
 template <typename Rhs>
@@ -164,7 +164,7 @@ auto outerProduct(const Lhs& lhs, const Rhs& rhs);
 //! The dot product of two vectors of the same size, sum_i v_i w_i.
 template <typename Lhs, typename Rhs>
 struct DotProduct {
-  static_assert(FailOnInstantiation<DotProduct<Lhs, Rhs>>::value, "'DotProduct' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<DotProduct<Lhs, Rhs>>::value, "'DotProduct' trait not specialized for given type.");
 };
 //! \cond
 template <typename Lhs, typename Rhs>
@@ -174,7 +174,7 @@ auto dotProduct(const Lhs& lhs, const Rhs& rhs);
 //! The cross product of two three-dimensional vectors.
 template <typename Lhs, typename Rhs>
 struct CrossProduct {
-  static_assert(FailOnInstantiation<CrossProduct<Lhs, Rhs>>::value, "'CrossProduct' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<CrossProduct<Lhs, Rhs>>::value, "'CrossProduct' trait not specialized for given type.");
 };
 //! \cond
 template <typename Lhs, typename Rhs>
@@ -196,19 +196,19 @@ auto division(const Lhs& lhs, const Rhs& rhs);
 //! The power with the exponent ExponentT_, a Rational: of a unit, or elementwise of a matrix, in `type`.
 template <typename T, typename ExponentT_>
 struct Power {
-  static_assert(FailOnInstantiation<Power<T, ExponentT_>>::value, "'Power' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Power<T, ExponentT_>>::value, "'Power' trait not specialized for given type.");
 };
 
 //! The transpose of a matrix.
 template <typename T>
 struct Transpose {
-  static_assert(FailOnInstantiation<Transpose<T>>::value, "'Transpose' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Transpose<T>>::value, "'Transpose' trait not specialized for given type.");
 };
 
 //! The element in the row ElementRowIdV_ and the column ElementColIdV_ of a matrix of types, e.g. of units, in `type`.
 template <typename Object, int ElementRowIdV_, int ElementColIdV_>
 struct Element {
-  static_assert(FailOnInstantiation<Element<Object, ElementRowIdV_, ElementColIdV_>>::value,
+  static_assert(internal::FailOnInstantiation<Element<Object, ElementRowIdV_, ElementColIdV_>>::value,
                 "'Element' trait not specialized for given type.");
 };
 
@@ -216,38 +216,38 @@ struct Element {
 //! Eigen's block().
 template <typename Object, int BlockRowIdV_, int BlockColIdV_, int BlockRowsV_, int BlockColsV_>
 struct Block {
-  static_assert(FailOnInstantiation<Block<Object, BlockRowIdV_, BlockColIdV_, BlockRowsV_, BlockColsV_>>::value,
+  static_assert(internal::FailOnInstantiation<Block<Object, BlockRowIdV_, BlockColIdV_, BlockRowsV_, BlockColsV_>>::value,
                 "'Block' trait not specialized for given type.");
 };
 
 //! The Euclidean norm of a vector.
 template <typename T>
 struct Norm {
-  static_assert(FailOnInstantiation<Norm<T>>::value, "'Norm' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Norm<T>>::value, "'Norm' trait not specialized for given type.");
 };
 
 //! The squared Euclidean norm of a vector.
 template <typename T>
 struct SquaredNorm {
-  static_assert(FailOnInstantiation<SquaredNorm<T>>::value, "'SquaredNorm' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<SquaredNorm<T>>::value, "'SquaredNorm' trait not specialized for given type.");
 };
 
 //! The determinant of a square matrix.
 template <typename T>
 struct Determinant {
-  static_assert(FailOnInstantiation<Determinant<T>>::value, "'Determinant' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Determinant<T>>::value, "'Determinant' trait not specialized for given type.");
 };
 
 //! The inverse: the matrix inverse of a matrix, like Eigen's MatrixBase::inverse(), and the reciprocal of a single unit or number.
 template <typename T>
 struct Inverse {
-  static_assert(FailOnInstantiation<Inverse<T>>::value, "'Inverse' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Inverse<T>>::value, "'Inverse' trait not specialized for given type.");
 };
 
 //! The elementwise reciprocal of a matrix, like Eigen's ArrayBase::inverse() or cwiseInverse().
 template <typename T>
 struct CwiseInverse {
-  static_assert(FailOnInstantiation<CwiseInverse<T>>::value, "'CwiseInverse' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<CwiseInverse<T>>::value, "'CwiseInverse' trait not specialized for given type.");
 };
 
 //! A function applied to every element of a matrix, like Eigen's DenseBase::unaryExpr(): `value(impl, function)` returns the
@@ -256,25 +256,26 @@ struct CwiseInverse {
 //! pow<1, 2>() of a matrix, compute their values with it, so that they compute the same with every value matrix backend.
 template <typename T, typename FunctionT_>
 struct CwiseFunction {
-  static_assert(FailOnInstantiation<CwiseFunction<T, FunctionT_>>::value, "'CwiseFunction' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<CwiseFunction<T, FunctionT_>>::value,
+                "'CwiseFunction' trait not specialized for given type.");
 };
 
 //! The identity of the multiplication, in `type`: the dimensionless unit for a unit, and 1 for a Rational.
 template <typename T>
 struct Identity {
-  static_assert(FailOnInstantiation<Identity<T>>::value, "'Identity' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Identity<T>>::value, "'Identity' trait not specialized for given type.");
 };
 
 //! Sets a matrix of a value matrix backend to zero: `run(impl)`.
 template <typename T>
 struct Zero {
-  static_assert(FailOnInstantiation<Zero<T>>::value, "'Zero' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Zero<T>>::value, "'Zero' trait not specialized for given type.");
 };
 
 //! Sets a floating point matrix of a value matrix backend to random values: `run(impl)`.
 template <typename T>
 struct Random {
-  static_assert(FailOnInstantiation<Random<T>>::value, "'Random' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Random<T>>::value, "'Random' trait not specialized for given type.");
 };
 
 //! The evaluated type of T, in `type`, e.g. the matrix of a lazy expression of a value matrix backend, which specializes it for
@@ -304,7 +305,7 @@ struct Evaluate {
 //! expression may refer to the same operands, like the expression itself.
 template <typename T>
 struct Copy {
-  static_assert(FailOnInstantiation<Copy<T>>::value, "'Copy' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Copy<T>>::value, "'Copy' trait not specialized for given type.");
 };
 
 //! Moves a matrix of a value matrix backend: `construct` returns the moved matrix, `assign` moves it into another one. The
@@ -313,19 +314,19 @@ struct Copy {
 //! moved-from array empty, so that no two arrays share them.
 template <typename T>
 struct Move {
-  static_assert(FailOnInstantiation<Move<T>>::value, "'Move' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Move<T>>::value, "'Move' trait not specialized for given type.");
 };
 
 //! Whether an object is absolute, i.e. a point, in `value`.
 template <typename T>
 struct IsAbsolute {
-  static_assert(FailOnInstantiation<IsAbsolute<T>>::value, "'IsAbsolute' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<IsAbsolute<T>>::value, "'IsAbsolute' trait not specialized for given type.");
 };
 
 //! The relative object with the components of an absolute one: `make(object)` returns it (see makeRelative()).
 template <typename T>
 struct MakeRelative {
-  static_assert(FailOnInstantiation<MakeRelative<T>>::value, "'MakeRelative' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<MakeRelative<T>>::value, "'MakeRelative' trait not specialized for given type.");
 };
 //! The vector from the origin of the coordinate system to a point, p - o: the same components, as a relative object.
 //! \ingroup points_vectors_and_tensors
@@ -337,7 +338,7 @@ auto makeRelative(T t) {
 //! The absolute object with the components of a relative one: `make(object)` returns it (see makeAbsolute()).
 template <typename T>
 struct MakeAbsolute {
-  static_assert(FailOnInstantiation<MakeAbsolute<T>>::value, "'MakeAbsolute' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<MakeAbsolute<T>>::value, "'MakeAbsolute' trait not specialized for given type.");
 };
 //! The point at a vector from the origin of the coordinate system, o + v: the same components, as an absolute object.
 //! \ingroup points_vectors_and_tensors
@@ -349,13 +350,14 @@ auto makeAbsolute(T t) {
 //! The coordinate system of an object, e.g. of a tensor, of an active transformation or of a spatial vector, in `type`.
 template <typename T>
 struct GetCoordinateSystem {
-  static_assert(FailOnInstantiation<GetCoordinateSystem<T>>::value, "'GetCoordinateSystem' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<GetCoordinateSystem<T>>::value,
+                "'GetCoordinateSystem' trait not specialized for given type.");
 };
 
 //! The type of an object with its values in the coordinate system NewCoordinateSystemT_, in `type` (see castCoordinateSystem()).
 template <typename T, typename NewCoordinateSystemT_>
 struct CastCoordinateSystem {
-  static_assert(FailOnInstantiation<CastCoordinateSystem<T, NewCoordinateSystemT_>>::value,
+  static_assert(internal::FailOnInstantiation<CastCoordinateSystem<T, NewCoordinateSystemT_>>::value,
                 "'CastCoordinateSystem' trait not specialized for given types.");
 };
 //! The object t with the same values in the coordinate system To: nothing is transformed, e.g. for a coordinate system that is
@@ -373,7 +375,7 @@ struct ReserveMemory;
 
 //! Initializes an allocated matrix of a value matrix backend with its elements, row by row: `run(impl, values...)`, where
 //! ArgsTupleT_ is the std::tuple of their types. The core converts the elements into the value type first, so ArgsTupleT_ is
-//! always a HomogeneousTuple of the value type with one element per element of the matrix.
+//! always a std::tuple that repeats the value type once per element of the matrix, e.g. std::tuple<double, double> for two elements.
 template <typename ImplementationT_, typename ArgsTupleT_>
 struct Initialize;
 
@@ -381,7 +383,7 @@ struct Initialize;
 //! sets it. Eigen and Blitz++ both access elements with `impl(row, col)`.
 template <typename T>
 struct Coefficient {
-  static_assert(FailOnInstantiation<Coefficient<T>>::value, "'Coefficient' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Coefficient<T>>::value, "'Coefficient' trait not specialized for given type.");
 };
 
 //! The evaluated type of another value type and size, of the same backend as T: e.g. the 1x1 values of a scalar that an
@@ -390,7 +392,7 @@ struct Coefficient {
 //! the core never needs a default value matrix backend and several backends can be used in one program.
 template <typename T, typename ValueT_, int RowsV_, int ColsV_>
 struct Rebind {
-  static_assert(FailOnInstantiation<Rebind<T, ValueT_, RowsV_, ColsV_>>::value, "'Rebind' trait not specialized for given type.");
+  static_assert(internal::FailOnInstantiation<Rebind<T, ValueT_, RowsV_, ColsV_>>::value, "'Rebind' trait not specialized for given type.");
 };
 
 //! The units for values of the arithmetic type ValueT_, e.g. double, specialized for AccessImplementation<ValueT_> by the units
@@ -398,7 +400,7 @@ struct Rebind {
 //! specializations of the backends are the same template for every value type, so two of them cannot be used together.
 template <typename UnitT_>
 struct AccessUnits {
-  static_assert(FailOnInstantiation<AccessUnits<UnitT_>>::value,
+  static_assert(internal::FailOnInstantiation<AccessUnits<UnitT_>>::value,
                 "'AccessUnits' trait not specialized for given type. Make sure you included the necessary unit headers.");
 };
 
@@ -437,3 +439,7 @@ struct Precision<long double> {
 };
 
 }  // namespace wuzp
+
+// The macros only define the recursive traits of this header, and are not part of the API.
+#undef WUZP_DEFINE_RECURSIVE_TRAIT
+#undef WUZP_DEFINE_RECURSIVE_TRAIT_IMPL

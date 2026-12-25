@@ -9,6 +9,8 @@
 
 namespace wuzp {
 
+namespace internal {
+
 /**
  * False for every type, so that a `static_assert` on it fails only when the template that names it is instantiated, e.g. a
  * specialization or an overload that rejects its arguments with a message.
@@ -104,6 +106,8 @@ template <typename... Ts>
 struct IsHomogeneous<std::tuple<Ts...>> {
   static constexpr bool value = IsHomogeneous<Ts...>::value;
 };
+
+}  // namespace internal
 
 //! Wrapper for partial specializations of trait for values types.
 //! \ingroup backend_interface

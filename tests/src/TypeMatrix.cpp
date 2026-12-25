@@ -11,13 +11,13 @@
 using namespace wuzp;  // NOLINT
 
 template <int Size>
-using ValuesIdentity = DiagonalTypeMatrix<Size, Integer<0>, Integer<1>>;
+using ValuesIdentity = wuzp::internal::DiagonalTypeMatrix<Size, Integer<0>, Integer<1>>;
 
 TEST(TestTypeMatrix, Conversions) {  // NOLINT
-  static_assert(std::is_same<HomogeneousTuple<3, int>, std::tuple<int, int, int>>::value);
-  static_assert(std::is_same<ToRows<3, int, double, int, float, char, double>::type,
+  static_assert(std::is_same<wuzp::internal::HomogeneousTuple<3, int>, std::tuple<int, int, int>>::value);
+  static_assert(std::is_same<wuzp::internal::ToRows<3, int, double, int, float, char, double>::type,
                              std::tuple<std::tuple<int, double, int>, std::tuple<float, char, double>>>::value);
-  static_assert(std::is_same<ToCols<3, int, double, int, float, char, double>::type,
+  static_assert(std::is_same<wuzp::internal::ToCols<3, int, double, int, float, char, double>::type,
                              std::tuple<std::tuple<int, float>, std::tuple<double, char>, std::tuple<int, double>>>::value);
 }
 

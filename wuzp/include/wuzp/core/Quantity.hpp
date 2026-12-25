@@ -27,7 +27,7 @@ namespace wuzp {
  * \ingroup quantities_and_units
  */
 template <typename ValuesT_, typename UnitT_>
-using Quantity = Quantities<ValuesT_, TypeMatrixImpl<MatrixSize<1, 1>, std::tuple<UnitT_>>>;
+using Quantity = Quantities<ValuesT_, internal::TypeMatrixImpl<MatrixSize<1, 1>, std::tuple<UnitT_>>>;
 
 // The aliases of quantities with a value type, e.g. QuantityD<UnitT_>, are defined by the value matrix backends, e.g.
 // wuzp_eigen::QuantityD<UnitT_>, since they need a value matrix backend.

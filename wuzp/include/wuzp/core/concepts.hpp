@@ -28,7 +28,7 @@ namespace wuzp {
 //! Any coordinate system: a specialization of `CoordinateSystem`, including the intermediate ones of transformations.
 //! \ingroup coordinate_systems
 template <typename T>
-concept AnyCoordinateSystem = IsSpecialization<T, CoordinateSystem>::value;
+concept AnyCoordinateSystem = internal::IsSpecialization<T, CoordinateSystem>::value;
 
 //! A coordinate system with the Euclidean metric, the default, e.g. CoordinateSystem<World>: the coordinate system of rotations
 //! and proper rigid transformations, whose orthogonality is defined by this metric (see Metric).
@@ -50,7 +50,7 @@ concept AbsoluteOrRelative = std::same_as<T, Absolute> || std::same_as<T, Relati
 //! Any unit of any units backend: a specialization of `Unit`.
 //! \ingroup quantities_and_units
 template <typename T>
-concept AnyUnit = IsSpecialization<T, Unit>::value;
+concept AnyUnit = internal::IsSpecialization<T, Unit>::value;
 
 namespace internal {
 
@@ -89,7 +89,7 @@ class ValuesWrapper;
 //! Any value matrix: a specialization of `ValuesWrapper`.
 //! \ingroup value_matrices
 template <typename T>
-concept AnyValuesWrapper = IsSpecialization<T, ValuesWrapper>::value;
+concept AnyValuesWrapper = internal::IsSpecialization<T, ValuesWrapper>::value;
 
 //! The alias template ValueMatrix<ValueT_, RowsV_, ColsV_> of any value matrix backend, e.g. wuzp_eigen::ValueMatrix, rather
 //! than e.g. the matrices of its linear algebra library. It only checks the kind of the template, which costs no compile time;
@@ -104,7 +104,7 @@ class Quantities;
 //! Any quantity matrix: a specialization of `Quantities`, including `Quantity`.
 //! \ingroup quantities_and_units
 template <typename T>
-concept AnyQuantities = IsSpecialization<T, Quantities>::value;
+concept AnyQuantities = internal::IsSpecialization<T, Quantities>::value;
 
 // An upper and a lower index of a tensor, defined in Indices.hpp.
 struct Up;
@@ -121,7 +121,7 @@ struct Indices;
 //! Any indices of a tensor: a specialization of `Indices`, e.g. `Indices<Up, Down>`.
 //! \ingroup points_vectors_and_tensors
 template <typename T>
-concept AnyIndices = IsSpecialization<T, Indices>::value;
+concept AnyIndices = internal::IsSpecialization<T, Indices>::value;
 
 template <AnyIndices IndicesT_, AnyQuantities QuantitiesT_, AnyCoordinateSystem CoordinateSystemT_, AbsoluteOrRelative AbsoluteT_>
 class Tensor;
@@ -129,7 +129,7 @@ class Tensor;
 //! Any tensor: a specialization of `Tensor`, including points, vectors and their aliases.
 //! \ingroup points_vectors_and_tensors
 template <typename T>
-concept AnyTensor = IsSpecialization<T, Tensor>::value;
+concept AnyTensor = internal::IsSpecialization<T, Tensor>::value;
 
 //! Any quantity matrix or tensor, e.g. the objects whose values are converted from and into other units at the boundary (see
 //! fromUnit() and toUnit() in Scale.hpp).
