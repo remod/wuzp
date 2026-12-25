@@ -1,7 +1,7 @@
 # Design
 
 This document describes what *wuzp* models, the conventions it follows, the results of a review of its mathematical and physical soundness, and the design questions that are still open.
-Open questions are marked with **TODO** and must be decided before 1.0.
+Open questions are marked with **TODO**.
 
 ## What wuzp models
 

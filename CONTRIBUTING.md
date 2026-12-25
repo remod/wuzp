@@ -163,7 +163,6 @@ To format the code automatically before each commit, enable the [pre-commit](htt
 
 The CI workflow checks the format, runs clang-tidy, runs the tests for all backend combinations with GCC and Clang in both dev container variants (mp-units only in `latest`), for the archetypes in `latest`, and for one backend combination in release mode, runs them with AddressSanitizer and UndefinedBehaviorSanitizer, measures code coverage, tests the installed package and the use through `FetchContent`, follows the [quickstart](docs/quickstart.md) in a plain Ubuntu container with only the dependencies that it installs, and builds and runs the [benchmarks](benchmarks/README.md) and compares the code that the compilers generate with *wuzp* and with plain Eigen.
 It also tests every backend combination except mp-units on macOS with Apple Clang (Homebrew packages) and on Windows with MSVC (vcpkg packages).
-While the repository is private, these two jobs only run when the workflow is started manually with the `platforms` input, since GitHub bills their minutes at 10 and 2 times the Linux rate.
 Warnings are errors in CI (`WUZP_WARNINGS_AS_ERRORS`, on in all presets), and every public header is compiled on its own with strict warnings.
 Each job is a script in `ci/`, and `ci/local.sh` runs the Linux jobs locally in the same containers (requires Docker):
 
@@ -218,6 +217,6 @@ Raising a minimum compiler or dependency version breaks the build for some users
 
 ## Releasing
 
-1. Move the `Unreleased` entries in [CHANGELOG.md](CHANGELOG.md) to a new section `## [<version>] - <date>`, add its link to the release at the end of the file, point the `Unreleased` link to the changes since that release, and set the version in `CMakeLists.txt`.
+1. Move the `Unreleased` entries in [CHANGELOG.md](CHANGELOG.md) to a new section `## [<version>] - <date>`, add its link to the release at the end of the file, point the `Unreleased` link to the changes since that release, and set the version in `CMakeLists.txt` and in the installation commands: the `GIT_TAG` in `README.md` and `docs/quickstart/fetchcontent/CMakeLists.txt`, and the `git clone` in `README.md` and `docs/quickstart.md`.
 2. Once CI passed on that commit, push a tag `v<version>`, e.g. `v1.0.0`.
    The release workflow checks that the tag matches the version in `CMakeLists.txt`, and creates a GitHub release with the changelog section as release notes.

@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-26
+
 The first release.
 
 ### Added
@@ -21,4 +23,5 @@ The first release.
 - Values in and out: `getImplementation()` returns the value matrix backend's matrix of every type that wraps one, e.g. an `Eigen::Array`, their explicit constructors take one, and `fromXyz()`, `toXyz()`, `fromXyzw()` and `toXyzw()` convert from and to types with `x`, `y`, `z` (and `w`) members, such as the messages of ROS 2, without depending on ROS 2.
 - A CMake package with a component per backend, for `find_package()` and FetchContent, and a [documentation site](https://remod.github.io/wuzp/) with an API reference.
 
-[Unreleased]: https://github.com/remod/wuzp/commits/master
+[Unreleased]: https://github.com/remod/wuzp/compare/v1.0.0...master
+[1.0.0]: https://github.com/remod/wuzp/releases/tag/v1.0.0

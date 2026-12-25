@@ -57,7 +57,7 @@ The project is a directory with two files, `CMakeLists.txt` and `quantity.cpp`.
     Or install *wuzp* once, with the components whose dependencies were found, here `eigen`:
 
     ```bash
-    git clone https://github.com/remod/wuzp.git
+    git clone --branch v1.0.0 https://github.com/remod/wuzp.git
     cmake -S wuzp -B wuzp/build
     sudo cmake --install wuzp/build
     ```
