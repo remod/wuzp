@@ -229,3 +229,6 @@ Each backend is an optional component, e.g. `wuzp::eigen` ([backends](https://re
 Contributions are welcome! [CONTRIBUTING.md](CONTRIBUTING.md) describes the development environment, the tests and the CI, and how to write a backend.
 
 *wuzp* is licensed under the [MIT License](LICENSE.md).
+
+I started this project on March 22, 2021, without AI.
+Thanks to AI, I managed to finish and release it.
