@@ -5,7 +5,7 @@ The core only adds the checks, through traits that each backend specializes for 
 
 | Kind | Backend | Header | Namespace | Library |
 | --- | --- | --- | --- | --- |
-| Units | *wuzp*'s own units | `<wuzp_units/Unit.hpp>` | `wuzp_units` | none: seven SI exponents as reduced rationals |
+| Units | *wuzp*'s own units | `<wuzp_units/Unit.hpp>` | `wuzp_units` | none: products of powers of the seven SI base units, with reduced rationals as exponents |
 | Units | Boost.Units | `<wuzp_boost/Unit.hpp>` | `wuzp_boost` | [Boost.Units](https://www.boost.org/doc/libs/release/libs/units/), 1.74 or newer |
 | Units | mp-units | `<wuzp_mp_units/Unit.hpp>` | `wuzp_mp_units` | [mp-units](https://mpusz.github.io/mp-units/), 2.5 or newer |
 | Values | Eigen | `<wuzp_eigen/ValueMatrix.hpp>` | `wuzp_eigen` | [Eigen](https://eigen.tuxfamily.org/), 3.4 or 5 |

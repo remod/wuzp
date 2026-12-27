@@ -102,6 +102,31 @@ If an element could be in `mm` and another in `m`, every sum and every matrix pr
 mp-units and Boost.Units would need these factors too: they convert between the scales of a unit with a multiplication at run time.
 So *wuzp* converts where values enter and leave, once per value and visibly in the code, rather than inside every operation (see the [design notes](https://github.com/remod/wuzp/blob/master/DESIGN.md#coherent-units-inside-conversions-at-the-boundary)).
 
+## Units in compiler errors
+
+Most checks fail with a message, e.g. "Units do not match.", but some errors only show the types, above all those of a copy initialization, e.g. `const QuantityD<Force> force = mass * velocity;` (see [Limitations](../limitations.md)).
+Compilers print the units in them as the types of the units backend.
+With *wuzp*'s own units, these are the powers of the base units, without the ones with a zero exponent, so GCC reports for the example above, shortened by the namespaces:
+
+```text
+error: conversion from 'Quantities<[...],TypeMatrixImpl<[...],tuple<Unit<SiUnit<kg<1>, m<1>, s<-1> > >>>>' to
+non-scalar type 'Quantities<[...],TypeMatrixImpl<[...],tuple<Unit<SiUnit<kg<1>, m<1>, s<-2> > >>>>' requested
+```
+
+The expression is in `kg m/s`, and the force in `kg m/s^2`.
+Vectors and matrices list the unit of every element, row by row.
+
+| Type in the error | Unit |
+| --- | --- |
+| `SiUnit<kg<1>, m<1>, s<-2>>` | `kg m/s^2`, i.e. `N` |
+| `SiUnit<m<1, 2>>` | `m^(1/2)` |
+| `SiUnit<>` | `1`, i.e. dimensionless, also an angle |
+| `[2 * ...]` or `[...]` | Arguments that are the same in both types, which Clang (`[2 * ...]`) and GCC (`[...]`) leave out |
+
+mp-units prints its units similarly, e.g. `derived_unit<kilo_<gram>, metre, per<power<second, 2>>>`.
+Boost.Units prints a list of the dimensions, e.g. `dim<time_base_dimension, static_rational<-2, 1>>` for `1/s^2`, followed by its system of units, which is the same for every unit.
+If an error is hard to read, use braces, e.g. `const QuantityD<Force> force{mass * velocity};`: then the first error is "Units do not match.".
+
 ## Functions of quantities
 
 The functions compute the unit of the result, and reject invalid units at compile time, e.g. `sin()` of a length or `atan2()` of a length and a time:

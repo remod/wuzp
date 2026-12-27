@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Compiler errors name the base units of *wuzp*'s own units, e.g. `SiUnit<kg<1>, m<1>, s<-2>>` for a force, instead of seven `ReducedRational` exponents (see [Units in compiler errors](https://remod.github.io/wuzp/concepts/units/#units-in-compiler-errors)).
+  For this, `wuzp_units::UnitImpl` is now an alias of an internal type.
+  Code that names units with it or with `CreateIntegerUnitImpl` still compiles, but, as an exception to the versioning policy shortly after 1.0.0, code that specializes a template for `UnitImpl<...>`, deduces its exponents or forward-declares it does not.
+
 ## [1.0.0] - 2026-12-26
 
 The first release.

@@ -9,7 +9,7 @@ Open questions are marked with **TODO**.
 
 * **Units.** Every element of a matrix has its own unit, so heterogeneous matrices (e.g. mass matrices with `kg` and `kg m^2` entries) are supported.
   Elementwise operations combine units elementwise, matrix products require all summands of an element to have the same unit.
-  Units are either *wuzp*'s own implementation (seven SI exponents as reduced rationals), Boost.Units or mp-units, one of them per program (see [The backend interface](#the-backend-interface)).
+  Units are either *wuzp*'s own implementation (products of powers of the seven SI base units, with reduced rationals as exponents), Boost.Units or mp-units, one of them per program (see [The backend interface](#the-backend-interface)).
 * **Tensors.** `Tensor<Indices, Quantities, CoordinateSystem, Absolute>` has up to rank 2.
   `Indices` records the variance of each index in its order, e.g. `Indices<Up, Down>` for a linear map `T^i_j`, and the indices determine the shape of the matrix storing the components (see [Index variance and order](#index-variance-and-order)).
   `innerProduct` contracts the last index of the left-hand side with the first index of the right-hand side, `outerProduct` concatenates the indices, and `*` and `/` only take scalars (see [Products of tensors](#products-of-tensors)).
@@ -290,6 +290,17 @@ Copy initialization with the wrong units, e.g. `const ForceVector3<...> force = 
 Clang's notes expand the concept that the implicit constructor requires into the checks that its definition lists, so that they name the one that fails, e.g. "because 'UnitsMatch<...>' evaluated to false"; GCC prints no notes for this error.
 The message itself cannot be the first error: for `std::is_convertible` to be false, the implicit conversion must fail in overload resolution, before a `static_assert` is instantiated, and copy initialization runs the same overload resolution.
 A non-explicit constructor that is deleted with the message, `= delete("Units do not match.")` of C++26, which GCC 15 and Clang 19 also accept in C++20 with a warning, would be the first error, but the conversion would then be viable: an unevaluated sum would convert into both `VectorInA` and `VectorInB`, so that the call of `f(VectorInA)` and `f(VectorInB)` with it would be ambiguous again.
+
+### Units that compilers print
+
+GCC's conversion error for a copy initialization with the wrong units is only as good as the types it prints, and the seven exponents of *wuzp*'s own units, `UnitImpl<ReducedRational<-2, 1>, ReducedRational<1, 1>, ...>`, did not even name the base units (#93).
+
+Decision: the type of a unit is the product of the powers of its base units, `SiUnit<kg<1>, m<1>, s<-2>>`, in a fixed order and without zero exponents, so that equal units still have the same type.
+`UnitImpl`, with its seven exponents, is an alias that computes this type.
+
+* Names for the common units, e.g. `Newton`, would leave the units in between without one, e.g. the `kg m/s` of a mass times a velocity, and torques and energies have the same type.
+* Leaving out zero exponents and divisors of one as default template arguments does not help, since GCC prints them in its conversion errors.
+* The type and the base units are internal, so that they can change in a minor version.
 
 ### Index variance and order
 

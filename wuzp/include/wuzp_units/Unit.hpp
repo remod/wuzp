@@ -4,16 +4,18 @@
 #include "wuzp/core/Rational.hpp"
 #include "wuzp/core/Unit.hpp"
 #include "wuzp/core/traits.hpp"
+#include "wuzp_units/internal/SiUnit.hpp"
 
 namespace wuzp_units {
 
 //! \addtogroup quantities_and_units
 //! @{
 
-//! A unit, given by the rational exponents of the seven SI base units.
-template <typename TimeT_, typename LengthT_, typename MassT_, typename ElectricCurrentT_, typename ThermodynamicTemperatureT_,
-          typename AmountOfSubstanceT_, typename LuminousIntensityT_>
-struct UnitImpl;
+//! A unit, given by the rational exponents of the seven SI base units, in the order time, length, mass, electric current,
+//! thermodynamic temperature, amount of substance and luminous intensity, e.g. wuzp::Unit<UnitImpl<...>> with seven Rationals.
+//! Compilers print it as the product of its base units, e.g. SiUnit<kg<1>, m<1>, s<-2>> for a force.
+template <typename... ExponentsT_>
+using UnitImpl = typename internal::SiUnitFromExponents<internal::Exponents<ExponentsT_...>>::type;
 
 //! The UnitImpl with integer exponents of the seven SI base units, e.g. wuzp::Unit<CreateIntegerUnitImpl<-2, -1, 1, 0, 0, 0, 0>>
 //! for pressures, kg / (m s^2).
@@ -61,29 +63,32 @@ using Volume = wuzp::Unit<CreateIntegerUnitImpl<0, 3, 0, 0, 0, 0, 0>>;
 
 namespace wuzp {
 
-template <typename... ExponentsLhsT_, typename... ExponentsRhsT_>
-struct Product<Unit<wuzp_units::UnitImpl<ExponentsLhsT_...>>, Unit<wuzp_units::UnitImpl<ExponentsRhsT_...>>> {
-  using type = Unit<wuzp_units::UnitImpl<typename Sum<ExponentsLhsT_, ExponentsRhsT_>::type...>>;
+template <typename... BaseUnitPowersLhsT_, typename... BaseUnitPowersRhsT_>
+struct Product<Unit<wuzp_units::internal::SiUnit<BaseUnitPowersLhsT_...>>, Unit<wuzp_units::internal::SiUnit<BaseUnitPowersRhsT_...>>> {
+  using type = Unit<typename wuzp_units::internal::CombineExponents<Sum, wuzp_units::internal::ExponentsOf<BaseUnitPowersLhsT_...>,
+                                                                    wuzp_units::internal::ExponentsOf<BaseUnitPowersRhsT_...>>::type>;
 };
 
-template <typename... ExponentsLhsT_, typename... ExponentsRhsT_>
-struct Division<Unit<wuzp_units::UnitImpl<ExponentsLhsT_...>>, Unit<wuzp_units::UnitImpl<ExponentsRhsT_...>>> {
-  using type = Unit<wuzp_units::UnitImpl<typename Difference<ExponentsLhsT_, ExponentsRhsT_>::type...>>;
+template <typename... BaseUnitPowersLhsT_, typename... BaseUnitPowersRhsT_>
+struct Division<Unit<wuzp_units::internal::SiUnit<BaseUnitPowersLhsT_...>>, Unit<wuzp_units::internal::SiUnit<BaseUnitPowersRhsT_...>>> {
+  using type = Unit<typename wuzp_units::internal::CombineExponents<Difference, wuzp_units::internal::ExponentsOf<BaseUnitPowersLhsT_...>,
+                                                                    wuzp_units::internal::ExponentsOf<BaseUnitPowersRhsT_...>>::type>;
 };
 
-template <typename... ExponentsT_, typename ExponentT_>
-struct Power<Unit<wuzp_units::UnitImpl<ExponentsT_...>>, ExponentT_> {
-  using type = Unit<wuzp_units::UnitImpl<typename Product<ExponentT_, ExponentsT_>::type...>>;
+template <typename... BaseUnitPowersT_, typename ExponentT_>
+struct Power<Unit<wuzp_units::internal::SiUnit<BaseUnitPowersT_...>>, ExponentT_> {
+  using type =
+      Unit<typename wuzp_units::internal::ScaleExponents<ExponentT_, wuzp_units::internal::ExponentsOf<BaseUnitPowersT_...>>::type>;
 };
 
-template <typename... ExponentsT_>
-struct Identity<Unit<wuzp_units::UnitImpl<ExponentsT_...>>> {
-  using type = Unit<wuzp_units::CreateIntegerUnitImpl<0, 0, 0, 0, 0, 0, 0>>;
+template <typename... BaseUnitPowersT_>
+struct Identity<Unit<wuzp_units::internal::SiUnit<BaseUnitPowersT_...>>> {
+  using type = Unit<wuzp_units::internal::SiUnit<>>;
 };
 
-template <typename... ExponentsT_>
-struct Inverse<Unit<wuzp_units::UnitImpl<ExponentsT_...>>> {
-  using type = Unit<wuzp_units::UnitImpl<typename Negation<ExponentsT_>::type...>>;
+template <typename... BaseUnitPowersT_>
+struct Inverse<Unit<wuzp_units::internal::SiUnit<BaseUnitPowersT_...>>> {
+  using type = typename Power<Unit<wuzp_units::internal::SiUnit<BaseUnitPowersT_...>>, Integer<-1>>::type;
 };
 
 template <typename ValueT_>

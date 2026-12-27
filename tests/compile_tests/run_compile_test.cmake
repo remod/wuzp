@@ -46,6 +46,8 @@ if(NOT _result EQUAL 0)
     message(FATAL_ERROR "Configuring the compile test failed, which is never expected:\n${_output}")
 endif()
 
+# GCC quotes with ' in the C locale, which the expected errors use, but with typographic quotes in UTF-8 locales.
+set(ENV{LC_ALL} C)
 execute_process(
     COMMAND "${CMAKE_COMMAND}" --build "${BUILD_DIR}/build"
     RESULT_VARIABLE _result
