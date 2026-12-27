@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="616" viewBox="0 104 1400 616">
+<rect y="104" width="1400" height="616" rx="18" fill="#161b22"/>
+<line x1="205" y1="320" x2="355" y2="320" stroke="#98a2b3" stroke-width="2.5" stroke-dasharray="7 6"/>
+<line x1="311.5" y1="245.4" x2="98.5" y2="394.6" stroke="#e9ecef" stroke-width="7"/>
+<circle cx="311.5" cy="245.4" r="22" fill="#98a2b3"/><circle cx="98.5" cy="394.6" r="34" fill="#98a2b3"/>
+<circle cx="205" cy="320" r="8" fill="#161b22" stroke="#5aa9ff" stroke-width="4"/>
+<path d="M283 320 A78 78 0 0 0 268.9 275.3" fill="none" stroke="#ffa94d" stroke-width="4"/>
+<text x="297" y="302" fill="#ffa94d" font-size="27" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="normal" font-style="italic" text-anchor="start" xml:space="preserve">φ</text>
+<text x="239" y="358" fill="#5aa9ff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="normal" font-style="italic" text-anchor="middle" xml:space="preserve">(x, y)</text>
+<text x="48" y="148" fill="#e9ecef" font-size="24" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="start" xml:space="preserve">A rotating dumbbell</text>
+<rect x="474" y="180" width="104" height="78" rx="10" fill="#5aa9ff" fill-opacity="0.16" stroke="#5aa9ff" stroke-width="2.5"/>
+<text x="526.0" y="227.0" fill="#5aa9ff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg</text>
+<rect x="586" y="180" width="104" height="78" rx="10" fill="#5aa9ff" fill-opacity="0.16" stroke="#5aa9ff" stroke-width="2.5"/>
+<text x="638.0" y="227.0" fill="#5aa9ff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg</text>
+<rect x="698" y="180" width="104" height="78" rx="10" fill="#cc9cff" fill-opacity="0.16" stroke="#cc9cff" stroke-width="2.5"/>
+<text x="750.0" y="227.0" fill="#cc9cff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg m</text>
+<rect x="474" y="266" width="104" height="78" rx="10" fill="#5aa9ff" fill-opacity="0.16" stroke="#5aa9ff" stroke-width="2.5"/>
+<text x="526.0" y="313.0" fill="#5aa9ff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg</text>
+<rect x="586" y="266" width="104" height="78" rx="10" fill="#5aa9ff" fill-opacity="0.16" stroke="#5aa9ff" stroke-width="2.5"/>
+<text x="638.0" y="313.0" fill="#5aa9ff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg</text>
+<rect x="698" y="266" width="104" height="78" rx="10" fill="#cc9cff" fill-opacity="0.16" stroke="#cc9cff" stroke-width="2.5"/>
+<text x="750.0" y="313.0" fill="#cc9cff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg m</text>
+<rect x="474" y="352" width="104" height="78" rx="10" fill="#cc9cff" fill-opacity="0.16" stroke="#cc9cff" stroke-width="2.5"/>
+<text x="526.0" y="399.0" fill="#cc9cff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg m</text>
+<rect x="586" y="352" width="104" height="78" rx="10" fill="#cc9cff" fill-opacity="0.16" stroke="#cc9cff" stroke-width="2.5"/>
+<text x="638.0" y="399.0" fill="#cc9cff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg m</text>
+<rect x="698" y="352" width="104" height="78" rx="10" fill="#ffa94d" fill-opacity="0.16" stroke="#ffa94d" stroke-width="2.5"/>
+<text x="750.0" y="399.0" fill="#ffa94d" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg m²</text>
+<text x="638" y="148" fill="#e9ecef" font-size="24" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">mass matrix M</text>
+<circle cx="832" cy="305.0" r="6" fill="#e9ecef"/>
+<rect x="862" y="180" width="104" height="78" rx="10" fill="#5aa9ff" fill-opacity="0.16" stroke="#5aa9ff" stroke-width="2.5"/>
+<text x="914.0" y="227.0" fill="#5aa9ff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">m/s</text>
+<rect x="862" y="266" width="104" height="78" rx="10" fill="#5aa9ff" fill-opacity="0.16" stroke="#5aa9ff" stroke-width="2.5"/>
+<text x="914.0" y="313.0" fill="#5aa9ff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">m/s</text>
+<rect x="862" y="352" width="104" height="78" rx="10" fill="#ffa94d" fill-opacity="0.16" stroke="#ffa94d" stroke-width="2.5"/>
+<text x="914.0" y="399.0" fill="#ffa94d" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">1/s</text>
+<text x="914" y="148" fill="#e9ecef" font-size="24" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">velocity</text>
+<text x="998" y="318.0" fill="#e9ecef" font-size="40" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="normal" font-style="normal" text-anchor="middle" xml:space="preserve">=</text>
+<rect x="1030" y="180" width="142" height="78" rx="10" fill="#5aa9ff" fill-opacity="0.16" stroke="#5aa9ff" stroke-width="2.5"/>
+<text x="1101.0" y="227.0" fill="#5aa9ff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg m/s</text>
+<rect x="1030" y="266" width="142" height="78" rx="10" fill="#5aa9ff" fill-opacity="0.16" stroke="#5aa9ff" stroke-width="2.5"/>
+<text x="1101.0" y="313.0" fill="#5aa9ff" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg m/s</text>
+<rect x="1030" y="352" width="142" height="78" rx="10" fill="#ffa94d" fill-opacity="0.16" stroke="#ffa94d" stroke-width="2.5"/>
+<text x="1101.0" y="399.0" fill="#ffa94d" font-size="23" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">kg m²/s</text>
+<text x="1101" y="148" fill="#e9ecef" font-size="24" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle" xml:space="preserve">momentum</text>
+<text x="1190" y="226.0" fill="#5aa9ff" font-size="20" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve">linear in x</text>
+<text x="1190" y="312.0" fill="#5aa9ff" font-size="20" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve">linear in y</text>
+<text x="1190" y="398.0" fill="#ffa94d" font-size="20" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve">angular</text>
+<rect x="48" y="472" width="640" height="166" rx="12" fill="#0d1117" stroke="#ff6b6b" stroke-width="2.5"/>
+<path d="M76 504 l20 20 M96 504 l-20 20" stroke="#ff6b6b" stroke-width="5.5" stroke-linecap="round"/>
+<text x="112" y="521" fill="#e9ecef" font-size="20" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve"><tspan fill="#e9ecef">innerProduct(M, angleFirst);</tspan></text>
+<text x="112" y="555" fill="#98a2b3" font-size="17" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve">Wrong order (1/s, m/s, m/s): row 1 would add kg/s to kg m/s.</text>
+<text x="112" y="593" fill="#ff6b6b" font-size="18" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve">error: static assertion failed:</text>
+<text x="112" y="618" fill="#ff6b6b" font-size="18" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="bold" font-style="normal" text-anchor="start" xml:space="preserve">Units do not match.</text>
+<rect x="712" y="472" width="640" height="166" rx="12" fill="#0d1117" stroke="#51cf66" stroke-width="2.5"/>
+<path d="M738 514 l8 10 l17 -21" fill="none" stroke="#51cf66" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="776" y="521" fill="#e9ecef" font-size="20" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve"><tspan fill="#e9ecef">innerProduct(M, velocity);</tspan></text>
+<text x="776" y="555" fill="#98a2b3" font-size="17" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve">Right order (m/s, m/s, 1/s): every row adds up.</text>
+<text x="776" y="593" fill="#51cf66" font-size="18" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve">compiles, and the result knows its units</text>
+<text x="48" y="684" fill="#98a2b3" font-size="20" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="normal" font-style="normal" text-anchor="start" xml:space="preserve">Every element has its own unit, and matrix products check them all. Angles are dimensionless, so rad/s is 1/s.</text>
+</svg>

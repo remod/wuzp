@@ -7,6 +7,7 @@ Tensors have rank 0, 1 or 2: e.g. the outer product of two vectors is supported,
 
 **Coordinate systems** are axes, an origin and a constant metric, Euclidean, i.e. orthonormal axes, or Minkowski.
 Other metrics, e.g. of axes that are not orthonormal or of curvilinear coordinates, whose metric depends on the position, are not modeled (see [Coordinate systems and metrics](concepts/coordinate-systems.md)).
+Coordinate systems are types, fixed at compile time, so frame names that are only known at run time, e.g. the `frame_id` of a ROS 2 message, cannot be checked.
 
 **Moving frames** are only tracked by the spatial vectors: a passive transformation of a tensor, e.g. of a velocity, re-expresses it, without adding the velocity of the frame or `ω × r`, and a torque tensor is not shifted to another point.
 `SpatialVelocity`, `SpatialAcceleration` and `SpatialForce` record the frames and the point, and their shifts and compositions apply the transport formulas; `velocityOfBodyFixedPoint()` and `accelerationOfBodyFixedPoint()` apply them to vectors (see [Spatial vectors](concepts/spatial-vectors.md) and the [design notes](https://github.com/remod/wuzp/blob/master/DESIGN.md#spatial-vectors)).

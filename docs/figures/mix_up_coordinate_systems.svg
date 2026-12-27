@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+<rect width="360" height="200" rx="14" fill="#161b22"/>
+<line x1="44.0" y1="146.0" x2="109.0" y2="146.0" stroke="#5aa9ff" stroke-width="4" stroke-linecap="round"/>
+<polygon fill="#5aa9ff" points="124.0,146.0 111.0,139.5 111.0,152.5"/>
+<line x1="44.0" y1="146.0" x2="44.0" y2="81.0" stroke="#5aa9ff" stroke-width="4" stroke-linecap="round"/>
+<polygon fill="#5aa9ff" points="44.0,66.0 37.5,79.0 50.5,79.0"/>
+<line x1="44.0" y1="146.0" x2="105.4" y2="105.1" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/>
+<polygon fill="#e9ecef" points="122.0,94.0 103.1,96.4 112.6,110.5"/>
+<text x="28.0" y="174.0" fill="#5aa9ff" font-size="26" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle">A</text>
+<line x1="278.0" y1="152.0" x2="319.8" y2="102.2" stroke="#ffa94d" stroke-width="4" stroke-linecap="round"/>
+<polygon fill="#ffa94d" points="329.4,90.7 316.1,96.5 326.0,104.9"/>
+<line x1="278.0" y1="152.0" x2="228.2" y2="110.2" stroke="#ffa94d" stroke-width="4" stroke-linecap="round"/>
+<polygon fill="#ffa94d" points="216.7,100.6 222.5,113.9 230.9,104.0"/>
+<line x1="278.0" y1="152.0" x2="286.1" y2="78.7" stroke="#e9ecef" stroke-width="6" stroke-linecap="round"/>
+<polygon fill="#e9ecef" points="288.3,58.8 278.0,74.8 294.9,76.7"/>
+<text x="278.0" y="186.0" fill="#ffa94d" font-size="26" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle">B</text>
+<text x="172.0" y="122.0" fill="#ff6b6b" font-size="40" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle">≠</text>
+</svg>

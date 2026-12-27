@@ -11,20 +11,26 @@ In physics and robotics code, a number means more than its value: a length in me
 Linear algebra libraries such as [Eigen](https://eigen.tuxfamily.org/) only see `double`s, so code that mixes these up compiles, runs, and computes nonsense.
 
 *wuzp* is a header-only C++20 library that puts units, coordinate systems and points vs. vectors into the types of Eigen and [Blitz++](https://github.com/blitzpp/blitz) matrices.
+Eigen or Blitz++ still does the arithmetic, *wuzp* adds the checks.
+The name stands for "Wrong Unit? Zero Points!", a quote from my former physics teacher.
+
 With *wuzp*, these mistakes no longer compile:
 
 | Zero points if you | Examples |
 | --- | --- |
-| **mix up units** | ❌ `QuantityD<Force> force{mass};`<br>✅ `QuantityD<Force> force{mass * acceleration};` |
-| **mix up units within a matrix**, e.g. in a mass matrix `M` with `kg`, `kg m` and `kg m²` entries ([example](https://remod.github.io/wuzp/cookbook/rotating-dumbbell/)) | ❌ `M.setQuantity<0, 2>(mass);`<br>✅ `M.setQuantity<0, 2>(mass * length);` |
-| **mix up coordinate systems** | ❌ `forceInA + forceInB`<br>✅ `forceInA + X_AB.transform(forceInB)` |
-| **mix up points and vectors** | ❌ `p + q`<br>✅ `p + (q - p) * 0.5` is the midpoint |
-| **chain transformations in the wrong order**, in [Drake's monogram notation](https://drake.mit.edu/doxygen_cxx/group__multibody__notation.html) | ❌ `X_AB * X_CB`<br>✅ `X_AB * X_BC` is `X_AC` |
-| **mix up vectors and covectors** | ❌ `innerProduct(velocity, velocity)`<br>✅ `innerProduct(force.transpose(), velocity)` is the power |
-| **mix up the reference points of twists and wrenches** ([spatial vectors](https://remod.github.io/wuzp/concepts/spatial-vectors/)) | ❌ `V_ABp == V_ABq`<br>✅ `V_ABp.shift<Q>(p_PQ) == V_ABq` |
+| **mix up units**<br><img src="docs/figures/mix_up_units.svg" width="162" alt="A mass in kg is not a force in N"> | ❌ `QuantityD<Force> force{mass};`<br>✅ `QuantityD<Force> force{mass * acceleration};` |
+| **mix up units within a matrix**, e.g. in a mass matrix `M` with `kg`, `kg m` and `kg m²` entries ([example](https://remod.github.io/wuzp/cookbook/rotating-dumbbell/))<br><img src="docs/figures/mix_up_units_within_matrix.svg" width="162" alt="A mass in kg does not fit into an element in kg m"> | ❌ `M.setQuantity<0, 2>(mass);`<br>✅ `M.setQuantity<0, 2>(mass * length);` |
+| **mix up coordinate systems**<br><img src="docs/figures/mix_up_coordinate_systems.svg" width="162" alt="The same components in frames A and B are different arrows"> | ❌ `forceInA + forceInB`<br>✅ `forceInA + X_AB.transform(forceInB)` |
+| **mix up points and vectors**<br><img src="docs/figures/mix_up_points_and_vectors.svg" width="162" alt="The midpoint lies between p and q, p + q depends on the origin"> | ❌ `p + q`<br>✅ `p + (q - p) * 0.5` is the midpoint |
+| **chain transformations in the wrong order**, in [Drake's monogram notation](https://drake.mit.edu/doxygen_cxx/group__multibody__notation.html)<br><img src="docs/figures/chain_transformations_in_wrong_order.svg" width="162" alt="Like dominoes, AB fits BC but not CB"> | ❌ `X_AB * X_CB`<br>✅ `X_AB * X_BC` is `X_AC` |
+| **mix up vectors and covectors**<br><img src="docs/figures/mix_up_vectors_and_covectors.svg" width="162" alt="A row times a column is an inner product, a column times a column is not"> | ❌ `innerProduct(velocity, velocity)`<br>✅ `innerProduct(force.transpose(), velocity)` is the power |
+| **mix up the reference points of twists and wrenches** ([spatial vectors](https://remod.github.io/wuzp/concepts/spatial-vectors/))<br><img src="docs/figures/mix_up_reference_points.svg" width="162" alt="Two points of a rotating bar have different velocities"> | ❌ `V_ABp == V_ABq`<br>✅ `V_ABp.shift<Q>(p_PQ) == V_ABq` |
 
 The checks come with the transformations they need: rotations, as matrices, quaternions, angle-axis, rotation vectors or Euler angles, with the manifold operations of [kindr](https://github.com/ANYbotics/kindr), translations and rigid transformations, each active and passive, Lorentz transformations and Jacobians ([transformations](https://remod.github.io/wuzp/concepts/transformations/)).
 None of this costs anything at run time: every check happens at compile time, and with Eigen, *wuzp* is as fast as plain Eigen ([benchmarks](benchmarks/README.md)).
+
+*wuzp* converts from and to the points, vectors and quaternions of ROS 2's `geometry_msgs`, without an explicit dependency on ROS 2 ([data in and out](https://remod.github.io/wuzp/data-in-and-out/#ros-2)).
+Coordinate systems are compile-time types, so frame names that are only known at run time cannot be checked ([limitations](https://remod.github.io/wuzp/limitations/)).
 
 ## Supported
 

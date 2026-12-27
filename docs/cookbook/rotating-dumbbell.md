@@ -78,6 +78,11 @@ const MassMatrix massMatrix{massSum, noMass, coupling0, noMass, massSum, couplin
 const QuantityD<Energy> energy{0.5 * innerProduct(innerProduct(massMatrix, velocities), velocities).getQuantity()};
 ```
 
+The inner product of the mass matrix `M` with the velocities is the momentum.
+Each of its elements is a sum of three products, whose units must match, so velocities with the angular one first do not compile:
+
+![The mass matrix of a rotating dumbbell times its velocity is its momentum, with the unit of every element. A velocity with the angle first does not compile.](../figures/mass_matrix_times_velocity.svg)
+
 `innerProduct(massMatrix, massMatrix)` does not compile, since it would contract two lower indices, and neither does a mass matrix whose units are not consistent with the coordinates.
 
 ## The mass matrix is a pullback

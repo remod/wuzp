@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+<rect width="360" height="200" rx="14" fill="#161b22"/>
+<path d="M58 62 a20 20 0 0 1 40 0" fill="none" stroke="#5aa9ff" stroke-width="8"/><path d="M42 62 h72 l22 90 h-116 z" fill="#5aa9ff" fill-opacity="0.18" stroke="#5aa9ff" stroke-width="4" stroke-linejoin="round"/>
+<text x="78.0" y="120.0" fill="#5aa9ff" font-size="30" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle">kg</text>
+<text x="180.0" y="118.0" fill="#ff6b6b" font-size="38" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle">≠</text>
+<line x1="266.0" y1="40.0" x2="266.0" y2="121.5" stroke="#ffa94d" stroke-width="9" stroke-linecap="round"/>
+<polygon fill="#ffa94d" points="266.0,154.0 280.0,126.0 252.0,126.0"/>
+<text x="306.0" y="108.0" fill="#ffa94d" font-size="30" font-family="DejaVu Sans, Verdana, sans-serif" font-weight="bold" font-style="normal" text-anchor="middle">N</text>
+</svg>
