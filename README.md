@@ -209,13 +209,13 @@ With CMake's FetchContent, in your `CMakeLists.txt`:
 
 ```cmake
 include(FetchContent)
-FetchContent_Declare(wuzp GIT_REPOSITORY https://github.com/remod/wuzp.git GIT_TAG v1.0.0)
+FetchContent_Declare(wuzp GIT_REPOSITORY https://github.com/remod/wuzp.git GIT_TAG v1.1.0)
 set(WUZP_WITH_EIGEN ON)  # Fail if Eigen is missing, instead of leaving out wuzp::eigen.
 FetchContent_MakeAvailable(wuzp)
 target_link_libraries(my_target PRIVATE wuzp::wuzp wuzp::eigen)
 ```
 
-Or install it, `git clone --branch v1.0.0 https://github.com/remod/wuzp.git && cmake -S wuzp -B wuzp/build && sudo cmake --install wuzp/build`, and use `find_package(wuzp CONFIG REQUIRED COMPONENTS eigen)`.
+Or install it, `git clone --branch v1.1.0 https://github.com/remod/wuzp.git && cmake -S wuzp -B wuzp/build && sudo cmake --install wuzp/build`, and use `find_package(wuzp CONFIG REQUIRED COMPONENTS eigen)`.
 Each backend is an optional component, e.g. `wuzp::eigen` ([backends](https://remod.github.io/wuzp/backends/)).
 
 ## Documentation

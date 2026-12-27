@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 project(quickstart LANGUAGES CXX)
 
 include(FetchContent)
-FetchContent_Declare(wuzp GIT_REPOSITORY https://github.com/remod/wuzp.git GIT_TAG v1.0.0)
+FetchContent_Declare(wuzp GIT_REPOSITORY https://github.com/remod/wuzp.git GIT_TAG v1.1.0)
 # Require the Eigen backend, so that configuring fails if Eigen is missing, instead of leaving out wuzp::eigen.
 set(WUZP_WITH_EIGEN ON)
 FetchContent_MakeAvailable(wuzp)

@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
 ### Changed
 
 - Compiler errors name the base units of *wuzp*'s own units, e.g. `SiUnit<kg<1>, m<1>, s<-2>>` for a force, instead of seven `ReducedRational` exponents (see [Units in compiler errors](https://remod.github.io/wuzp/concepts/units/#units-in-compiler-errors)).
@@ -13,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- A `blitz::Array` of the wrong size is rejected with `std::invalid_argument` when values, quantities, tensors or transformations are built from it, instead of being read and written out of its bounds.
+- A `blitz::Array` of the wrong size is rejected with `std::invalid_argument` when values, quantities, tensors or transformations are built from it or it is passed to `setImplementation()`, instead of being read and written out of its bounds.
   A value matrix backend whose matrices know their size only at run time specializes the new, optional trait `HasMatrixSize` for this.
 - Values built from an expression of `blitz::Array`s whose indices do not start at zero are no longer read out of bounds, and `setImplementation()` also works on moved-from values and with matrices that cannot be assigned.
 
@@ -35,5 +37,6 @@ The first release.
 - Values in and out: `getImplementation()` returns the value matrix backend's matrix of every type that wraps one, e.g. an `Eigen::Array`, their explicit constructors take one, and `fromXyz()`, `toXyz()`, `fromXyzw()` and `toXyzw()` convert from and to types with `x`, `y`, `z` (and `w`) members, such as the messages of ROS 2, without depending on ROS 2.
 - A CMake package with a component per backend, for `find_package()` and FetchContent, and a [documentation site](https://remod.github.io/wuzp/) with an API reference.
 
-[Unreleased]: https://github.com/remod/wuzp/compare/v1.0.0...master
+[Unreleased]: https://github.com/remod/wuzp/compare/v1.1.0...master
+[1.1.0]: https://github.com/remod/wuzp/releases/tag/v1.1.0
 [1.0.0]: https://github.com/remod/wuzp/releases/tag/v1.0.0

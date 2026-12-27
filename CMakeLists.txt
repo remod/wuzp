@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22...3.31)
 
 project(wuzp
-    VERSION 1.0.0
+    VERSION 1.1.0
     DESCRIPTION "Wrong Unit? Zero Points! Compile-time unit and coordinate system safety for linear algebra."
     HOMEPAGE_URL "https://github.com/remod/wuzp"
     LANGUAGES CXX
