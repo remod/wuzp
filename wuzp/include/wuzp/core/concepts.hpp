@@ -349,6 +349,7 @@ concept BackendDeterminant = requires(const ImplementationOf<ValueMatrixT_, Valu
  * of quantities, e.g. pow<1, 2>(), Transpose, Block, InnerProduct, OuterProduct and CrossProduct, Norm and SquaredNorm,
  * Comparison and printing. Random and the relative comparison Comparison::approxEqual are only checked for double: the core
  * only uses them for floating point values. The matrix inverse and the determinant are checked by InvertibleValueMatrixBackend.
+ * HasMatrixSize is not checked, since it is optional: only matrices whose size is not part of their type need it.
  *
  * A backend checks it in its tests, e.g. `static_assert(wuzp::ValueMatrixBackend<wuzp_eigen::ValueMatrix>);`: the check
  * instantiates many expressions of the backend, which takes about 0.7 s with Eigen. The core constrains its parameters with

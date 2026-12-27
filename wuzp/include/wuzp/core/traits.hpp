@@ -373,6 +373,16 @@ auto castCoordinateSystem(T t) {
 template <typename ImplementationT_, typename MatrixSizeT_>
 struct ReserveMemory;
 
+//! Whether a matrix of a value matrix backend has the size MatrixSizeT_: `value(impl)`. The core checks a matrix that a caller passes
+//! with it. A backend only specializes it if its matrices know their size only at run time, e.g. Blitz++: a size that is part of
+//! the type of the matrix, e.g. of the fixed-size arrays of Eigen, always matches.
+template <typename T, typename MatrixSizeT_>
+struct HasMatrixSize;
+template <typename ImplementationT_, typename MatrixSizeT_>
+struct HasMatrixSize<AccessImplementation<ImplementationT_>, MatrixSizeT_> {
+  static constexpr bool value(const ImplementationT_& /*impl*/) { return true; }
+};
+
 //! Initializes an allocated matrix of a value matrix backend with its elements, row by row: `run(impl, values...)`, where
 //! ArgsTupleT_ is the std::tuple of their types. The core converts the elements into the value type first, so ArgsTupleT_ is
 //! always a std::tuple that repeats the value type once per element of the matrix, e.g. std::tuple<double, double> for two elements.

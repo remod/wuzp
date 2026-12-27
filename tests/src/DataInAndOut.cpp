@@ -12,9 +12,11 @@
 #include <Eigen/Geometry>
 
 #include "wuzp/core/CoordinateSystem.hpp"
+#include "wuzp/core/MatrixSize.hpp"
 #include "wuzp/core/Quantities.hpp"
 #include "wuzp/core/Tensor.hpp"
 #include "wuzp/core/TypeMatrix.hpp"
+#include "wuzp/core/ValuesWrapper.hpp"
 #include "wuzp/core/traits.hpp"
 #include "wuzp/core/xyz.hpp"
 #include "wuzp/trafo/ActiveLinearTransformation.hpp"
@@ -209,6 +211,62 @@ TEST(TestDataInAndOut, ConstructFromBlitzArrayNeverSharesIt) {  // NOLINT
   EXPECT_EQ(fromTemporaryView, (PointInWorld{1.0, 2.0, 3.0}));
   EXPECT_EQ(fromView, (PointInWorld{1.0, 2.0, 3.0}));
   EXPECT_EQ(fromMoved, (PointInWorld{1.0, 2.0, 3.0}));
+}
+#endif
+
+// setImplementation() copies the matrix like the constructor, also into moved-from values, which are empty with Blitz++.
+TEST(TestDataInAndOut, SetImplementation) {  // NOLINT
+  using Values = ValueMatrix<double, 3, 1>;
+  Values::ImplementationT matrix = Values{1.0, 2.0, 3.0}.getImplementation();
+  Values values{4.0, 5.0, 6.0};
+  const Values movedTo = std::move(values);
+  values.setImplementation(matrix);  // NOLINT(bugprone-use-after-move,clang-analyzer-cplusplus.Move)
+  Coefficient<AccessImplementation<Values::ImplementationT>>::set(matrix, 0, 0, 7.0);
+  EXPECT_EQ(values, (Values{1.0, 2.0, 3.0}));
+  EXPECT_EQ(movedTo, (Values{4.0, 5.0, 6.0}));
+}
+
+// The size of a Blitz++ array is only known at run time: one of another size, whose elements the operations would read out of
+// bounds, is rejected in every build (#94). The sizes of Eigen's and the archetype's matrices are part of their types.
+#if VALUES_IMPLEMENTATION == VALUES_IMPLEMENTATION_BLITZ
+TEST(TestDataInAndOut, ConstructFromBlitzArrayChecksItsSize) {  // NOLINT
+  using Array = PointInWorld::ImplementationT;
+  Array tooShort(2, 1);
+  tooShort = 1.0;
+  Array tooLong(4, 1);
+  tooLong = 1.0;
+  Array tooWide(3, 2);
+  tooWide = 1.0;
+  Array row(1, 3);
+  row = 1.0;
+  Array matching(3, 1);
+  matching = 1.0;
+  for (const Array& array : {tooShort, tooLong, tooWide, row, Array{}}) {
+    EXPECT_TRUE(throwsInvalidArgument([&array] { return PointInWorld{array}; }));
+    EXPECT_TRUE(throwsInvalidArgument([&array] { return ValueMatrix<double, 3, 1>{array + array}; }));
+    EXPECT_TRUE(throwsInvalidArgument([&array] { return RotationWC::makeUnchecked(array); }));
+    ValueMatrix<double, 3, 1> values{1.0, 2.0, 3.0};
+    EXPECT_TRUE(throwsInvalidArgument([&array, &values] { return values.setImplementation(array); }));
+    EXPECT_EQ(values, (ValueMatrix<double, 3, 1>{1.0, 2.0, 3.0}));
+  }
+  EXPECT_EQ(PointInWorld{matching}, (PointInWorld{1.0, 1.0, 1.0}));
+  EXPECT_EQ((ValueMatrix<double, 3, 1>{matching + matching}), (ValueMatrix<double, 3, 1>{2.0, 2.0, 2.0}));
+  EXPECT_EQ((ValueMatrix<double, 3, 1>{}.setImplementation(matching)), (ValueMatrix<double, 3, 1>{1.0, 1.0, 1.0}));
+
+  // The size counts, not the indices, which need not start at zero.
+  Array shifted(blitz::Range(1, 3), blitz::Range(1, 1));
+  shifted = 1.0, 2.0, 3.0;
+  EXPECT_EQ(PointInWorld{shifted}, (PointInWorld{1.0, 2.0, 3.0}));
+  const ValueMatrix<double, 3, 1> doubled{shifted + shifted};
+  EXPECT_EQ(doubled.get(0, 0), 2.0);
+  EXPECT_EQ(doubled.get(2, 0), 6.0);
+
+  // Unevaluated values of an expression are checked too.
+  const auto expression = matching + matching;
+  using Unevaluated = ValuesWrapper<MatrixSize<3, 1>, double, std::remove_const_t<decltype(expression)>>;
+  EXPECT_EQ(Unevaluated{expression}.evaluate(), (ValueMatrix<double, 3, 1>{2.0, 2.0, 2.0}));
+  const auto expressionOfOtherSize = tooLong + tooLong;
+  EXPECT_TRUE(throwsInvalidArgument([&] { return Unevaluated{expressionOfOtherSize}; }));
 }
 #endif
 

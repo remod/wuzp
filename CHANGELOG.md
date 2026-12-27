@@ -11,6 +11,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   For this, `wuzp_units::UnitImpl` is now an alias of an internal type.
   Code that names units with it or with `CreateIntegerUnitImpl` still compiles, but, as an exception to the versioning policy shortly after 1.0.0, code that specializes a template for `UnitImpl<...>`, deduces its exponents or forward-declares it does not.
 
+### Fixed
+
+- A `blitz::Array` of the wrong size is rejected with `std::invalid_argument` when values, quantities, tensors or transformations are built from it, instead of being read and written out of its bounds.
+  A value matrix backend whose matrices know their size only at run time specializes the new, optional trait `HasMatrixSize` for this.
+- Values built from an expression of `blitz::Array`s whose indices do not start at zero are no longer read out of bounds, and `setImplementation()` also works on moved-from values and with matrices that cannot be assigned.
+
 ## [1.0.0] - 2026-12-26
 
 The first release.

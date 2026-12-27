@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ostream>
+#include <stdexcept>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -87,8 +88,9 @@ class ValuesWrapper {
    * expression of the implementation, i.e. anything that the implementation is constructible from, e.g. an Eigen::Vector3d for
    * wuzp_eigen::ValueMatrix<double, 3, 1> (see getImplementation()), which it copies, and converts values of another size
    * explicitly, which fails with the static_assert of the failed check. A pointer or a C array is rejected: Eigen would read it
-   * column by column, and as far as the matrix reaches. The size of a matrix whose size is only known at run time, e.g. of a
-   * Blitz++ array or of a dynamic Eigen matrix, is not checked, except by the assertions of Eigen in its debug builds (#94).
+   * column by column, and as far as the matrix reaches. A Blitz++ array, whose size is only known at run time, of another size
+   * throws std::invalid_argument (see HasMatrixSize). The size of a dynamic Eigen matrix is only checked by the assertions of
+   * Eigen in its debug builds.
    */
   template <typename T0, typename... Ts>
     requires(!internal::IsSpecialization<T0, internal::Tag>::value && !internal::CopiesOrMoves<ValuesWrapper, T0, Ts...> &&
@@ -298,10 +300,10 @@ class ValuesWrapper {
         .evaluate();
   }
 
-  ThisT& setImplementation(const ImplementationT& implementation) {
-    implementation_ = implementation;
-    return *this;
-  }
+  //! Assigns a copy of a matrix of the value matrix backend, which is checked like by the constructor.
+  ThisT& setImplementation(const ImplementationT& implementation) { return *this = ThisT{implementation}; }
+  //! The matrix of the value matrix backend, to modify its elements. A matrix whose size is only known at run time, e.g. a Blitz++
+  //! array, must keep it: only the constructor and setImplementation() check it.
   ImplementationT& implementation() { return implementation_; }
   /**
    * The matrix of the value matrix backend, e.g. an Eigen::Array with wuzp_eigen and a blitz::Array with wuzp_blitz, to pass the
@@ -335,10 +337,16 @@ class ValuesWrapper {
     static_assert(internal::ColsMatch<ThisT, OtherT>, "Number of cols do not match.");
   }
 
-  //! Constructor for non-arithmetic types, e.g. expressions.
+  //! Constructor for non-arithmetic types, e.g. expressions. The size of the matrix is also checked in release builds, since the
+  //! operations would read and write out of the bounds of a matrix of another size, and the check costs nothing for matrices whose
+  //! size is part of their type.
   template <typename T0>
     requires(!ArithmeticValue<std::remove_cvref_t<T0>>)
-  ValuesWrapper(internal::FromImplementationArgs /*tag*/, T0&& t0) : implementation_(copyImplementation(std::forward<T0>(t0))) {}
+  ValuesWrapper(internal::FromImplementationArgs /*tag*/, T0&& t0) : implementation_(copyImplementation(std::forward<T0>(t0))) {
+    if (!HasMatrixSize<AccessImplementation<ImplementationT>, MatrixSizeT>::value(implementation_)) {
+      throw std::invalid_argument("The size of the matrix does not match the size of the values.");
+    }
+  }
   //! Constructor from the elements, row by row. They are converted into the value type, so that Initialize always gets
   //! RowsV_ * ColsV_ values of the value type, as ValueMatrixBackend requires, whatever the types of the arguments, e.g. const
   //! references or integers for floating point values. Like the scalars of operations, an element is only converted if its
@@ -362,7 +370,9 @@ class ValuesWrapper {
   //! An object of the same type is copied with Copy, also a temporary or a moved one, so that the values never share their
   //! elements with it, also not with a Blitz++ array that is a view of another one, e.g. its transpose, or whose elements its copies
   //! share. Other types, e.g. expressions or the matrices of the library of the backend, e.g. an Eigen::Vector3d, are converted.
-  //! The operations of the core move the results of the traits instead (see internal::FromResult).
+  //! The converted matrix is copied too, since it may keep properties of the expression that the backend does not expect, e.g. a
+  //! Blitz++ array those of its operands: indices that do not start at zero. The operations of the core move the results of the
+  //! traits instead (see internal::FromResult).
   template <typename ImplementationOtherT_>
   static ImplementationT copyImplementation(ImplementationOtherT_&& other) {
     static_assert(!std::is_pointer_v<std::decay_t<ImplementationOtherT_>>,
@@ -371,7 +381,7 @@ class ValuesWrapper {
     if constexpr (std::is_same_v<std::remove_cvref_t<ImplementationOtherT_>, ImplementationT>) {
       return Copy<AccessImplementation<ImplementationT>>::value(other);
     } else {
-      return ImplementationT(std::forward<ImplementationOtherT_>(other));
+      return Copy<AccessImplementation<ImplementationT>>::value(ImplementationT(std::forward<ImplementationOtherT_>(other)));
     }
   }
 

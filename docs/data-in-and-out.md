@@ -58,7 +58,8 @@ The constructors take what `getImplementation()` returns, and everything that th
 They are explicit, since they add the units and the coordinate systems, which the matrix does not have.
 They copy the matrix, also a temporary or a moved one, so the object never shares its elements with it, also not with a `blitz::Array` that is a view of another one, e.g. its transpose, or shares its elements with its copies.
 Rotations and Lorentz transformations check their matrix in debug builds, like the matrix of their elements, and `makeUnchecked()` skips the check (see [Validity of rotations and Lorentz transformations](concepts/transformations.md#validity-of-rotations-and-lorentz-transformations)).
-A size that is only known at run time is not checked: that of a `blitz::Array` not at all ([#94](https://github.com/remod/wuzp/issues/94)), and that of a dynamic Eigen matrix or map, e.g. an `Eigen::VectorXd` or an `Eigen::Map<const Eigen::VectorXd>`, only by Eigen's assertions in debug builds (see [Limitations](limitations.md)).
+The size of a `blitz::Array` is only known at run time: an array of another size throws `std::invalid_argument`, in every build.
+That of a dynamic Eigen matrix or map, e.g. an `Eigen::VectorXd` or an `Eigen::Map<const Eigen::VectorXd>`, is only checked by Eigen's assertions in debug builds (see [Limitations](limitations.md)).
 A pointer or a C array does not compile, e.g. `RotationWC{rowMajor.data()}`: Eigen would read it column by column, which gives the transpose of a rotation, and as far as the matrix reaches, also beyond a buffer that is too short.
 Map it with the storage order of the buffer instead, or pass its elements (see [Raw arrays](#raw-arrays)).
 

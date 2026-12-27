@@ -96,6 +96,12 @@ using ArrayOf = blitz::Array<typename ImplementationT_::T_numtype, 2>;
 template <typename ImplementationT_>
 inline constexpr bool isArray = std::is_same_v<ImplementationT_, ArrayOf<ImplementationT_>>;
 
+//! The number of rows (dimension 0) or columns (dimension 1) of a Blitz++ array or expression: only arrays have extent().
+template <typename ImplementationT_>
+int extentOf(const ImplementationT_& impl, const int dimension) {
+  return impl.ubound(dimension) - impl.lbound(dimension) + 1;
+}
+
 //! The values of a Blitz++ array or expression in a new array, which shares them with no other array. Blitz++'s copy
 //! constructor makes a shared view of an array instead (see "Referencing another array" in
 //! https://github.com/blitzpp/blitz/blob/main/doc/arrays-ctors.texi), and so do transpose() and slicing.
@@ -105,7 +111,7 @@ ArrayOf<ImplementationT_> copyToArray(const ImplementationT_& impl) {
   // backend. impl.copy() would keep the storage order of a transposed view, and the constructor from an expression derives the
   // storage order from the operands and evaluates the expression into a temporary array that it then references, which costs
   // about as much as evaluating a small expression (#58).
-  ArrayOf<ImplementationT_> result(impl.ubound(0) - impl.lbound(0) + 1, impl.ubound(1) - impl.lbound(1) + 1);
+  ArrayOf<ImplementationT_> result(extentOf(impl, 0), extentOf(impl, 1));
   result = impl;
   return result;
 }
@@ -210,6 +216,14 @@ namespace wuzp {
 template <wuzp_blitz::BlitzArray ImplementationT_, int... SizesV_>
 struct ReserveMemory<ImplementationT_, MatrixSize<SizesV_...>> {
   static void run(ImplementationT_& impl) { impl.resize(SizesV_...); }
+};
+
+// The type of an array does not contain its size.
+template <wuzp_blitz::BlitzArray ImplementationT_, int RowsV_, int ColsV_>
+struct HasMatrixSize<AccessImplementation<ImplementationT_>, MatrixSize<RowsV_, ColsV_>> {
+  static bool value(const ImplementationT_& impl) {
+    return wuzp_blitz::internal::extentOf(impl, 0) == RowsV_ && wuzp_blitz::internal::extentOf(impl, 1) == ColsV_;
+  }
 };
 
 template <wuzp_blitz::BlitzArray ImplementationT_, typename Arg0T_, typename... ArgsT_>
